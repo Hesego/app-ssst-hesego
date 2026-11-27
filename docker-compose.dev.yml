@@ -1,0 +1,38 @@
+# App SST Hesego · local development services.
+# The apps run on the host with `pnpm dev`; this file only starts their dependencies.
+#   docker compose -f docker-compose.dev.yml up -d
+
+name: sst-hesego-dev
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sst}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sst_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-sst_hesego}
+      TZ: America/Bogota
+    ports:
+      - '127.0.0.1:${DB_HOST_PORT:-5432}:5432'
+    volumes:
+      - pgdata-dev:/var/lib/postgresql/data
+      # Creates the extra database used by e2e tests on first start.
+      - ./infra/db/init-test-db.sql:/docker-entrypoint-initdb.d/10-init-test-db.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Catches outgoing mail locally (web UI on http://localhost:8025). Mail alerts are out of Phase 1,
+  # but the mail service is prepared and can be pointed here.
+  mailpit:
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:1025:1025'
+      - '127.0.0.1:8025:8025'
+
+volumes:
+  pgdata-dev:

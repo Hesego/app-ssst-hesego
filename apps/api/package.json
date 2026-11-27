@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "description": "App SST Hesego API (NestJS)",
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "nest build",
     "dev": "nest start --watch",
@@ -35,6 +38,7 @@
     "ts-jest": "^29.4.15",
     "ts-loader": "^9.5.2",
     "ts-node": "^10.9.2",
-    "tsconfig-paths": "^4.2.0"
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "~6.0.3"
   }
 }

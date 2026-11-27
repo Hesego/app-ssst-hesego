@@ -1,0 +1,18 @@
+**/node_modules
+**/dist
+**/.next
+**/coverage
+**/*.tsbuildinfo
+.git
+.env
+.env.*
+!.env.example
+storage
+backups
+*.md
+# Only brand assets are needed from docs (logo and fonts for the web image).
+docs/*
+!docs/fuentes
+docs/fuentes/*
+!docs/fuentes/logo
+!docs/fuentes/fonts
