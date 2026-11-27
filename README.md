@@ -26,7 +26,7 @@ Aplicación web del área SST de **Hesego Ingeniería S.A.S.** Unifica el Checkl
 ## Estructura
 
 ```
-apps/web         Next.js 16 (App Router) + Tailwind 4 + Lucide
+apps/web         Next.js 16 (App Router) + Tailwind 3.4 (sin binarios nativos) + Lucide
 apps/api         NestJS 12 + Prisma + PostgreSQL 16 + Swagger (/api/docs)
 packages/shared  Enums, etiquetas es-CO y esquemas Zod compartidos
 infra/           init de producción (sst-init) y de la BD de desarrollo

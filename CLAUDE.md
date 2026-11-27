@@ -7,6 +7,7 @@ Especificación completa: `PROMPT_CLAUDE_CODE_APP_SST_HESEGO.md`. Plan de la Fas
 ## Stack
 
 - Monorepo pnpm: `apps/web` (Next.js App Router + Tailwind + Lucide), `apps/api` (NestJS + Prisma + PostgreSQL 16), `packages/shared` (Zod, tipos, máquina de estados).
+- Tailwind se queda en la **3.4** (solo JavaScript). No actualizar a la 4: su escáner nativo (`@tailwindcss/oxide`) lo bloquea el antivirus de los equipos (Acronis Cyber Protect) y la app queda sin estilos. Los tokens de marca viven en `apps/web/tailwind.config.ts` y como variables CSS en `globals.css`; mantenlos iguales.
 - Interfaz en español de Colombia. Código, variables y comentarios en inglés. Las entidades de dominio pueden ir en español (`Hallazgo`, `Inspeccion`, `Accion`).
 - Secretos solo en variables de entorno. Nunca en el código ni en las imágenes.
 

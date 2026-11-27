@@ -1,4 +1,6 @@
-@import 'tailwindcss';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 /*
  * Glacial Indifference (body text) is not on Google Fonts: it is served from /fonts.
@@ -21,10 +23,10 @@
 }
 
 /*
- * Brand tokens · Manual de Marca Hesego v1.1 (application palette).
- * Logo colors (#006C79, #008797, #00A3B3, #00AFBA) live only inside the logo file.
+ * Brand tokens as CSS variables (for inline styles and arbitrary values). The same palette is
+ * registered in tailwind.config.ts for utility classes; keep both in sync.
  */
-@theme {
+:root {
   --color-ink: #14313b;
   --color-teal-vivo: #00aec6; /* fills, bars, gradients only: never text on light (2.7:1) */
   --color-teal-profundo: #0a7d8c; /* teal text only on white (4.9:1) */
@@ -59,6 +61,13 @@
 
 :root {
   color-scheme: light;
+}
+
+/* Tailwind 3 preflight defaults borders to gray-200; the brand line color is the default. */
+*,
+::before,
+::after {
+  border-color: var(--color-linea);
 }
 
 html {
