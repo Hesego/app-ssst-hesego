@@ -32,7 +32,7 @@ const NAV: NavItem[] = [
   { href: '/', label: 'Panel', icon: LayoutDashboard },
   {
     href: '/auditorias',
-    label: 'Auditoría legal',
+    label: 'Auditorías',
     icon: ClipboardCheck,
     roles: ['ADMIN', 'PROFESIONAL_SST'],
   },
@@ -87,14 +87,17 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link href="/" aria-label="Ir al panel" className="-my-2 -ml-5">
             <Logo alto={80} />
           </Link>
-          <nav aria-label="Principal" className="hidden flex-1 items-center gap-1 lg:flex">
+          <nav
+            aria-label="Principal"
+            className="hidden min-w-0 flex-1 items-center gap-0.5 xl:flex"
+          >
             {items.map(({ href, label, icon: Icon }) => (
               <Link
                 key={href}
                 href={href}
                 aria-current={activo(href) ? 'page' : undefined}
                 className={cn(
-                  'etiqueta flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm',
+                  'etiqueta flex min-h-11 items-center gap-2 whitespace-nowrap rounded-xl px-2.5 text-sm',
                   activo(href)
                     ? 'bg-papel text-teal-profundo'
                     : 'text-texto-secundario hover:text-ink',
@@ -105,26 +108,31 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-1 lg:ml-0">
+          <div className="ml-auto flex items-center gap-1 xl:ml-0">
             <AlertasMenu />
           </div>
-          <div className="hidden items-center gap-4 lg:flex">
-            <Link href="/cuenta" className="rounded-xl px-2 py-1 text-right hover:bg-papel">
-              <span className="block font-bold leading-tight">{user.nombre}</span>
-              <span className="block text-sm text-metadatos">{roleLabel[user.role]}</span>
+          <div className="hidden items-center gap-1 xl:flex">
+            <Link
+              href="/cuenta"
+              title="Mi cuenta"
+              className="max-w-44 rounded-xl px-2 py-1 text-right hover:bg-papel"
+            >
+              <span className="block truncate font-bold leading-tight">{user.nombre}</span>
+              <span className="block truncate text-sm text-metadatos">{roleLabel[user.role]}</span>
             </Link>
             <button
               type="button"
               onClick={() => void logout()}
-              className="etiqueta flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-texto-secundario hover:text-ink"
+              title="Cerrar sesión"
+              aria-label="Cerrar sesión"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-texto-secundario hover:bg-papel hover:text-ink"
             >
-              <LogOut aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
-              Cerrar sesión
+              <LogOut aria-hidden="true" className="h-5 w-5" strokeWidth={2} />
             </button>
           </div>
           <button
             type="button"
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-xl lg:hidden"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-xl xl:hidden"
             aria-expanded={menuAbierto}
             aria-controls="menu-movil"
             aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'}
@@ -141,7 +149,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <nav
             id="menu-movil"
             aria-label="Principal"
-            className="border-t-[1.5px] border-linea px-4 py-3 lg:hidden"
+            className="border-t-[1.5px] border-linea px-4 py-3 xl:hidden"
           >
             {items.map(({ href, label, icon: Icon }) => (
               <Link
