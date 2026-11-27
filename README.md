@@ -6,6 +6,23 @@ Aplicación web del área SST de **Hesego Ingeniería S.A.S.** Unifica el Checkl
 - Reglas permanentes (marca, léxico, reglas de negocio): [`CLAUDE.md`](CLAUDE.md)
 - Fuentes (Excel, manual de marca, logo, tipografías): `docs/fuentes/`
 
+## Qué hace
+
+| Rol             | Puede                                                                                                                                                            |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Administrador   | Usuarios, áreas y sedes (`/administracion`), auditorías, inspecciones, listas de chequeo y panel. Asignar y verificar acciones le corresponde al profesional SST |
+| Profesional SST | Auditorías legales, inspecciones, listas de chequeo versionadas, asignar acciones y verificar su eficacia, panel de indicadores                                  |
+| Inspector       | Inspecciones en campo desde el celular (SI / NO / N/A, fotos con la cámara)                                                                                      |
+| Responsable     | Ver y gestionar solo sus acciones: avance, evidencias y marcarlas como ejecutadas                                                                                |
+
+- **Auditoría legal** (escritorio): bloques numerados con avance, evidencias esperadas y marco legal a la vista.
+- **Inspección en campo** (celular): un ítem a la vez, avance por grupo, “Otros” con descripción obligatoria y fotos con fecha, hora y área automáticas.
+- **Cada “NO” crea un hallazgo** en la tabla única (`/hallazgos`), con filtros por estado, origen, área y vencimiento.
+- **Ciclo de acciones**: asignar → avance → evidencia → ejecutada → verificación por otra persona → eficaz (cierra) o no eficaz (nueva acción). Todo queda en el historial, que la base de datos no deja editar ni borrar.
+- **Listas de chequeo administrables**: borradores versionados de la lista oficial y ajustes por auditoría (excluir con motivo, agregar criterios).
+- **Panel e indicadores**: cumplimiento por bloque y por área, hallazgos abiertos y cerrados, acciones vencidas por responsable.
+- **Alertas**: acción asignada, por vencer, vencida (revisión diaria a las 6:00 a. m.) y lista para verificar. El correo está preparado y apagado.
+
 ## Estructura
 
 ```
@@ -18,7 +35,7 @@ infra/           init de producción (sst-init) y de la BD de desarrollo
 ## Requisitos
 
 - Node.js 24 (mínimo 22.12) y pnpm 9.15 (`npm i -g pnpm@9.15.0`)
-- Docker con Compose v2
+- PostgreSQL 16 o superior (instalado en el equipo, o con `docker-compose.dev.yml` si Docker funciona)
 
 ## Desarrollo local
 
@@ -28,6 +45,22 @@ docker compose -f docker-compose.dev.yml up -d        # o usa un PostgreSQL loca
 pnpm install
 pnpm dev                                              # web en http://localhost:3000, api en http://localhost:4000/api
 ```
+
+**Primera vez con la base de datos.** Con PostgreSQL 16 o superior (en Docker o instalado en el equipo), crea el rol y las bases que usa `.env.example` y luego carga el esquema, el catálogo y el administrador:
+
+```sql
+-- como superusuario (psql o pgAdmin)
+CREATE ROLE sst LOGIN PASSWORD 'sst_dev_password';
+CREATE DATABASE sst_hesego OWNER sst;
+CREATE DATABASE sst_hesego_test OWNER sst;
+```
+
+```bash
+pnpm --filter @hesego/api db:migrate     # esquema, triggers del historial y del catálogo
+pnpm --filter @hesego/api db:seed        # catálogo FO-GH-33 e inspección + administrador (ADMIN_EMAIL / ADMIN_PASSWORD de .env)
+```
+
+Para la base de prueba: `DATABASE_URL=<DATABASE_URL_TEST> pnpm --filter @hesego/api db:migrate` y después `pnpm --filter @hesego/api test:e2e:db`.
 
 En desarrollo, la web reenvía `/api/*` al api, así que el navegador siempre llama a `/api` en el mismo origen, igual que en producción.
 
@@ -56,7 +89,17 @@ Variables, primer despliegue, actualizaciones y restauración de respaldos: [`do
 
 ## Pendientes
 
-- Archivos de la tipografía Glacial Indifference en `docs/fuentes/fonts/`.
-- Validación jurídica de las referencias normativas marcadas en el catálogo.
+Del área SST, jurídica o Comunicaciones:
+
+- Archivos de la tipografía Glacial Indifference en `docs/fuentes/fonts/` (mientras tanto, el cuerpo usa Arial).
+- Validación jurídica de las referencias normativas marcadas como “Por validar” (ver `docs/seed-report.md`).
+- Texto y normas del grupo “Equipos de emergencia” (versión 2 de la inspección, en borrador).
+- Código oficial del formato de inspección (provisional: `INSP-SEG`).
 - Color `danger` definitivo (Comunicaciones).
 - Foto real para la pantalla de inicio de sesión.
+
+Técnicos:
+
+- Crear la base de datos local y correr `db:migrate`, `db:seed` y `test:e2e:db` (los triggers y el ciclo completo solo se han probado con dobles de prueba en local; en CI corren contra PostgreSQL).
+- Primer despliegue en Portainer: repositorio en GitHub, secretos de Docker Hub y variables de [`docs/despliegue.md`](docs/despliegue.md). Las imágenes nunca se construyeron en local.
+- Activar el correo (`SST_MAIL_ENABLED=true` y SMTP) cuando se decida.
