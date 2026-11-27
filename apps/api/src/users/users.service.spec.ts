@@ -1,0 +1,146 @@
+import { BadRequestException, ConflictException } from '@nestjs/common';
+import type { AuthService } from '../auth/auth.service';
+import type { PasswordService } from '../auth/password.service';
+import type { HistorialService } from '../historial/historial.service';
+import { asPrismaService, createPrismaMock, type PrismaMock } from '../testing/prisma-mock';
+import { CANNOT_CHANGE_SELF, EMAIL_TAKEN, LAST_ADMIN, UsersService } from './users.service';
+
+const ADMIN_ID = '0190a000-0000-7000-8000-00000000000a';
+const OTHER_ID = '0190a000-0000-7000-8000-00000000000b';
+
+const row = (overrides: Record<string, unknown> = {}) => ({
+  id: OTHER_ID,
+  email: 'otro@hesego.co',
+  nombre: 'Otro',
+  cargo: null,
+  role: 'RESPONSABLE',
+  areaId: null,
+  activo: true,
+  lastLoginAt: null,
+  createdAt: new Date('2026-11-27T00:00:00Z'),
+  area: null,
+  deletedAt: null,
+  ...overrides,
+});
+
+describe('UsersService', () => {
+  let prisma: PrismaMock;
+  let auth: { revokeAll: jest.Mock };
+  let historial: { record: jest.Mock };
+  let service: UsersService;
+
+  beforeEach(() => {
+    prisma = createPrismaMock();
+    auth = { revokeAll: jest.fn() };
+    historial = { record: jest.fn() };
+    const passwords = { hash: jest.fn().mockResolvedValue('hash') };
+    service = new UsersService(
+      asPrismaService(prisma),
+      passwords as unknown as PasswordService,
+      auth as unknown as AuthService,
+      historial as unknown as HistorialService,
+    );
+  });
+
+  describe('create', () => {
+    const input = {
+      email: 'nuevo@hesego.co',
+      nombre: 'Nuevo',
+      cargo: null,
+      role: 'INSPECTOR' as const,
+      areaId: null,
+      password: 'una-clave-larga',
+    };
+
+    it('stores only the password hash and records the history', async () => {
+      prisma.user.findUnique.mockResolvedValue(null);
+      prisma.user.create.mockResolvedValue(row({ email: input.email, role: 'INSPECTOR' }));
+
+      await service.create(input, ADMIN_ID);
+
+      const data = prisma.user.create.mock.calls[0][0].data;
+      expect(data.passwordHash).toBe('hash');
+      expect(data).not.toHaveProperty('password');
+      expect(historial.record).toHaveBeenCalledWith(
+        expect.objectContaining({ entidad: 'USUARIO', tipo: 'CREADO', userId: ADMIN_ID }),
+      );
+      expect(JSON.stringify(historial.record.mock.calls)).not.toContain('una-clave-larga');
+    });
+
+    it('rejects a repeated email', async () => {
+      prisma.user.findUnique.mockResolvedValue(row());
+      await expect(service.create(input, ADMIN_ID)).rejects.toThrow(
+        new ConflictException(EMAIL_TAKEN),
+      );
+    });
+  });
+
+  describe('update', () => {
+    it('does not let an admin deactivate themselves', async () => {
+      prisma.user.findFirst.mockResolvedValue(row({ id: ADMIN_ID, role: 'ADMIN' }));
+      await expect(service.update(ADMIN_ID, { activo: false }, ADMIN_ID)).rejects.toThrow(
+        new BadRequestException(CANNOT_CHANGE_SELF),
+      );
+    });
+
+    it('does not let an admin remove their own admin role', async () => {
+      prisma.user.findFirst.mockResolvedValue(row({ id: ADMIN_ID, role: 'ADMIN' }));
+      await expect(service.update(ADMIN_ID, { role: 'PROFESIONAL_SST' }, ADMIN_ID)).rejects.toThrow(
+        CANNOT_CHANGE_SELF,
+      );
+    });
+
+    it('keeps at least one active administrator', async () => {
+      prisma.user.findFirst.mockResolvedValue(row({ role: 'ADMIN' }));
+      prisma.user.count.mockResolvedValue(0);
+      await expect(service.update(OTHER_ID, { activo: false }, ADMIN_ID)).rejects.toThrow(
+        LAST_ADMIN,
+      );
+    });
+
+    it('ends the sessions of a deactivated user', async () => {
+      prisma.user.findFirst.mockResolvedValue(row());
+      prisma.user.update.mockResolvedValue(row({ activo: false }));
+
+      await service.update(OTHER_ID, { activo: false }, ADMIN_ID);
+
+      expect(auth.revokeAll).toHaveBeenCalledWith(OTHER_ID);
+      expect(historial.record).toHaveBeenCalledWith(
+        expect.objectContaining({ tipo: 'DESACTIVADO' }),
+      );
+    });
+
+    it('ends the sessions when the role changes', async () => {
+      prisma.user.findFirst.mockResolvedValue(row());
+      prisma.user.update.mockResolvedValue(row({ role: 'INSPECTOR' }));
+
+      await service.update(OTHER_ID, { role: 'INSPECTOR' }, ADMIN_ID);
+
+      expect(auth.revokeAll).toHaveBeenCalledWith(OTHER_ID);
+    });
+  });
+
+  describe('remove', () => {
+    it('soft-deletes: sets deletedAt instead of deleting the row', async () => {
+      prisma.user.findFirst.mockResolvedValue(row());
+
+      await service.remove(OTHER_ID, ADMIN_ID);
+
+      expect(prisma.user.update).toHaveBeenCalledWith({
+        where: { id: OTHER_ID },
+        data: { deletedAt: expect.any(Date), activo: false },
+      });
+      expect(auth.revokeAll).toHaveBeenCalledWith(OTHER_ID);
+    });
+
+    it('does not let users delete themselves', async () => {
+      await expect(service.remove(ADMIN_ID, ADMIN_ID)).rejects.toThrow(CANNOT_CHANGE_SELF);
+    });
+
+    it('does not delete the last administrator', async () => {
+      prisma.user.findFirst.mockResolvedValue(row({ role: 'ADMIN' }));
+      prisma.user.count.mockResolvedValue(0);
+      await expect(service.remove(OTHER_ID, ADMIN_ID)).rejects.toThrow(LAST_ADMIN);
+    });
+  });
+});

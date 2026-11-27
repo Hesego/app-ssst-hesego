@@ -8,7 +8,11 @@ const config: Config = {
   transform: {
     '^.+\\.(t|j)s$': 'ts-jest',
   },
-  collectCoverageFrom: ['src/**/*.(t|j)s'],
+  // The generated Prisma client imports its own .ts files with a .js extension (ESM style).
+  moduleNameMapper: {
+    '^(\\.{1,2}/.*)\\.js$': '$1',
+  },
+  collectCoverageFrom: ['src/**/*.(t|j)s', '!src/generated/**'],
   coverageDirectory: './coverage',
   testEnvironment: 'node',
 };

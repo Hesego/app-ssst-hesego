@@ -1,13 +1,21 @@
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import cookieParser from 'cookie-parser';
+import { API_PREFIX } from './app.constants';
 import { AppModule } from './app.module';
 
-export const API_PREFIX = 'api';
+export function configureApp(app: NestExpressApplication): void {
+  app.setGlobalPrefix(API_PREFIX);
+  // Behind the VM reverse proxy: trust the first hop so rate limiting sees the real client IP.
+  app.set('trust proxy', 1);
+  app.use(cookieParser());
+  app.enableShutdownHooks();
+}
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  app.setGlobalPrefix(API_PREFIX);
-  app.enableShutdownHooks();
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  configureApp(app);
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('App SST Hesego API')
@@ -19,4 +27,7 @@ async function bootstrap() {
 
   await app.listen(process.env.API_PORT ?? 4000);
 }
-void bootstrap();
+
+if (require.main === module) {
+  void bootstrap();
+}
