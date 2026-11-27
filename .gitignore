@@ -26,3 +26,6 @@ Thumbs.db
 
 # office temp files
 ~$*
+
+# next
+next-env.d.ts

@@ -1,0 +1,18 @@
+@import 'tailwindcss';
+
+/*
+ * Brand tokens (Manual de Marca Hesego v1.1) are defined in step 11 (design system).
+ * Only the page background and ink text are set here so the scaffold is on-brand.
+ */
+:root {
+  --color-papel: #f1f5f7;
+  --color-ink: #14313b;
+}
+
+body {
+  background: var(--color-papel);
+  color: var(--color-ink);
+  font-family: Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+}

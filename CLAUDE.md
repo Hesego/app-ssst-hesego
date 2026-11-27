@@ -5,14 +5,17 @@ App web para Hesego Ingeniería S.A.S. que unifica el Checklist de Requisitos Le
 Especificación completa: `PROMPT_CLAUDE_CODE_APP_SST_HESEGO.md`. Plan de la Fase 1: ver README. Fuentes: `docs/fuentes/`.
 
 ## Stack
+
 - Monorepo pnpm: `apps/web` (Next.js App Router + Tailwind + Lucide), `apps/api` (NestJS + Prisma + PostgreSQL 16), `packages/shared` (Zod, tipos, máquina de estados).
 - Interfaz en español de Colombia. Código, variables y comentarios en inglés. Las entidades de dominio pueden ir en español (`Hallazgo`, `Inspeccion`, `Accion`).
 - Secretos solo en variables de entorno. Nunca en el código ni en las imágenes.
 
 ## No inventar normas
+
 **Nunca inventes normas, artículos ni cifras.** Si algo no está en `docs/fuentes/` o en la especificación, déjalo como pendiente y pregúntale al usuario. Toda referencia normativa actualizada lleva `requiereValidacionJuridica = true`. El catálogo (formatos, bloques, ítems y normas) vive en tablas versionadas, nunca fijo en el código.
 
 ## Reglas de negocio (obligatorias y con pruebas)
+
 1. Cada respuesta "NO" (de auditoría o inspección) crea un hallazgo con referencia a su origen (formato, ítem, ejecución).
 2. Ciclo: Abierto → acción Pendiente → En proceso → Ejecutada → En verificación → Eficaz (cierra el hallazgo) o No eficaz (nueva acción; la anterior queda en el historial).
 3. No se puede marcar una acción como ejecutada sin la descripción de lo realizado y al menos una evidencia.
@@ -26,6 +29,7 @@ Especificación completa: `PROMPT_CLAUDE_CODE_APP_SST_HESEGO.md`. Plan de la Fas
 Roles: ADMIN, PROFESIONAL_SST, INSPECTOR, RESPONSABLE (solo ve y gestiona lo suyo).
 
 ## Marca (Manual de Marca Hesego v1.1)
+
 - Los colores del logo (#006C79, #008797, #00A3B3, #00AFBA) **solo** existen dentro del archivo del logo. La UI usa estos tokens:
   - `ink` #14313B, `teal-vivo` #00AEC6 (solo rellenos, nunca texto sobre claro), `teal-profundo` #0A7D8C (texto teal solo sobre blanco)
   - `naranja` #FF6B1A (CTA, rellenos o texto grande), `naranja-profundo` #B45309 (texto pequeño), `ambar` #E0A00E (solo en degradados con naranja)
@@ -43,16 +47,19 @@ Roles: ADMIN, PROFESIONAL_SST, INSPECTOR, RESPONSABLE (solo ve y gestiona lo suy
 - Movimiento: solo como respuesta a acciones del usuario. Respeta `prefers-reduced-motion`. Las alertas de seguridad son estáticas.
 
 ## Voz y microtexto
+
 - Tono cercano, claro y profesional. Al colaborador se le habla de tú.
 - Los botones dicen lo que hacen ("Registrar evidencia", "Verificar eficacia", "Cerrar hallazgo") y conservan el mismo nombre en todo el flujo.
 - Léxico: "colaborador" (nunca "obrero"), "cuadrilla", "operador de red", "sin energía" (nunca "sin luz").
 - Los errores dicen qué pasó y cómo resolverlo. Las pantallas vacías invitan a actuar.
 
 ## UX
+
 - Inspección en campo: mobile-first, botones SI/NO/N/A grandes, captura con la cámara, avance por ítem o por grupo.
 - Auditoría legal: escritorio, vista por bloques con progreso y evidencias esperadas a la vista.
 - Foco de teclado visible, etiquetas accesibles y diseño responsive.
 
 ## Forma de trabajo
+
 - Si una decisión no está cubierta (librería, estructura de datos, texto normativo), pregunta antes de asumir.
 - Al cerrar cada paso: lint y pruebas, resumen de lo hecho y lo pendiente, y un commit pequeño con mensaje claro.
