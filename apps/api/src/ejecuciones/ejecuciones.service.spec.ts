@@ -1,0 +1,330 @@
+import { BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
+import { ReglaNegocioError, type Actor, type EjecucionDetalleDto } from '@hesego/shared';
+import type { CatalogoService } from '../catalogo/catalogo.service';
+import type { HallazgosService } from '../hallazgos/hallazgos.service';
+import { HistorialService } from '../historial/historial.service';
+import { asPrismaService, createPrismaMock, type PrismaMock } from '../testing/prisma-mock';
+import {
+  AREA_REQUERIDA,
+  CRITERIO_EXCLUIDO,
+  CRITERIO_YA_RESPONDIDO,
+  EjecucionesService,
+  SIN_VERSION_VIGENTE,
+} from './ejecuciones.service';
+
+const SST: Actor = { id: 'sst-1', role: 'PROFESIONAL_SST' };
+const INSP: Actor = { id: 'insp-1', role: 'INSPECTOR' };
+const OTRO_INSP: Actor = { id: 'insp-2', role: 'INSPECTOR' };
+
+class TestEjecucionesService extends EjecucionesService {
+  override async get(): Promise<EjecucionDetalleDto> {
+    return {} as EjecucionDetalleDto;
+  }
+}
+
+const ejecucion = (overrides: Record<string, unknown> = {}) => ({
+  id: 'e-1',
+  tipo: 'INSPECCION',
+  consecutivo: 7,
+  versionId: 'v-1',
+  responsableId: INSP.id,
+  estado: 'EN_CURSO',
+  deletedAt: null,
+  ...overrides,
+});
+
+const item = (overrides: Record<string, unknown> = {}) => ({
+  id: 'i-1',
+  clave: 'INSP-27',
+  esAbierto: false,
+  ejecucionId: null,
+  texto: 'Existen barandas',
+  ...overrides,
+});
+
+describe('EjecucionesService', () => {
+  let prisma: PrismaMock;
+  let hallazgos: { crearDesdeRespuesta: jest.Mock; anularPorCambioDeRespuesta: jest.Mock };
+  let service: TestEjecucionesService;
+
+  beforeEach(() => {
+    prisma = createPrismaMock();
+    hallazgos = { crearDesdeRespuesta: jest.fn(), anularPorCambioDeRespuesta: jest.fn() };
+    const p = asPrismaService(prisma);
+    service = new TestEjecucionesService(
+      p,
+      new HistorialService(p),
+      hallazgos as unknown as HallazgosService,
+      {
+        nuevaClaveItem: jest.fn().mockResolvedValue('INS-0007-A01'),
+        asignarNormas: jest.fn(),
+      } as unknown as CatalogoService,
+    );
+  });
+
+  const historialTipos = () =>
+    prisma.historialEvento.create.mock.calls.map(
+      (c) => (c[0] as { data: { tipo: string } }).data.tipo,
+    );
+
+  describe('crear', () => {
+    const formato = (tipo: string, versiones = [{ id: 'v-vig' }]) => ({
+      id: 'f-1',
+      codigo: 'X',
+      tipo,
+      versiones,
+    });
+
+    it('uses the current version of the format and records the history', async () => {
+      prisma.formato.findUnique.mockResolvedValue(formato('INSPECCION'));
+      prisma.area.findFirst.mockResolvedValue({ id: 'area-1' });
+      prisma.ejecucion.create.mockResolvedValue({ id: 'e-new' });
+
+      await service.crear({ formatoId: 'f-1', areaId: 'area-1', observaciones: null }, INSP);
+
+      expect(prisma.ejecucion.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          tipo: 'INSPECCION',
+          versionId: 'v-vig',
+          areaId: 'area-1',
+          responsableId: INSP.id,
+        }),
+      });
+      expect(historialTipos()).toEqual(['CREADA']);
+    });
+
+    it('inspectors cannot create legal audits', async () => {
+      prisma.formato.findUnique.mockResolvedValue(formato('AUDITORIA_LEGAL'));
+      await expect(
+        service.crear({ formatoId: 'f-1', observaciones: null }, INSP),
+      ).rejects.toBeInstanceOf(ReglaNegocioError);
+    });
+
+    it('an inspection needs an area', async () => {
+      prisma.formato.findUnique.mockResolvedValue(formato('INSPECCION'));
+      await expect(service.crear({ formatoId: 'f-1', observaciones: null }, INSP)).rejects.toThrow(
+        new BadRequestException(AREA_REQUERIDA),
+      );
+    });
+
+    it('needs a published version', async () => {
+      prisma.formato.findUnique.mockResolvedValue(formato('AUDITORIA_LEGAL', []));
+      await expect(service.crear({ formatoId: 'f-1', observaciones: null }, SST)).rejects.toThrow(
+        SIN_VERSION_VIGENTE,
+      );
+    });
+  });
+
+  describe('responder', () => {
+    beforeEach(() => {
+      prisma.ejecucion.findFirst.mockResolvedValue(ejecucion());
+      prisma.item.findFirst.mockResolvedValue(item());
+      prisma.ejecucionExclusion.findFirst.mockResolvedValue(null);
+      prisma.respuesta.create.mockResolvedValue({ id: 'r-1' });
+      prisma.respuesta.update.mockResolvedValue({ id: 'r-1' });
+    });
+
+    it('a NO creates the finding in the same transaction', async () => {
+      prisma.respuesta.findUnique.mockResolvedValue(null);
+
+      await service.responder(
+        'e-1',
+        'i-1',
+        {
+          valor: 'NO',
+          observaciones: 'Baranda suelta',
+          textoAbierto: null,
+          responsableTexto: null,
+        },
+        INSP,
+      );
+
+      expect(prisma.respuesta.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          ejecucionId: 'e-1',
+          itemId: 'i-1',
+          valor: 'NO',
+          autorId: INSP.id,
+        }),
+      });
+      expect(hallazgos.crearDesdeRespuesta).toHaveBeenCalledWith('r-1', INSP.id, expect.anything());
+      expect(historialTipos()).toEqual(['RESPUESTA_REGISTRADA']);
+    });
+
+    it('a SI does not create a finding', async () => {
+      prisma.respuesta.findUnique.mockResolvedValue(null);
+      await service.responder(
+        'e-1',
+        'i-1',
+        { valor: 'SI', observaciones: null, textoAbierto: null, responsableTexto: null },
+        INSP,
+      );
+      expect(hallazgos.crearDesdeRespuesta).not.toHaveBeenCalled();
+    });
+
+    it('changing NO to SI voids the finding (or fails if it already has actions)', async () => {
+      prisma.respuesta.findUnique.mockResolvedValue({ id: 'r-1', valor: 'NO' });
+
+      await service.responder(
+        'e-1',
+        'i-1',
+        { valor: 'SI', observaciones: null, textoAbierto: null, responsableTexto: null },
+        INSP,
+      );
+
+      expect(hallazgos.anularPorCambioDeRespuesta).toHaveBeenCalledWith(
+        'r-1',
+        INSP.id,
+        expect.anything(),
+      );
+      expect(historialTipos()).toEqual(['RESPUESTA_CAMBIADA']);
+    });
+
+    it('rejects answers on a finished execution', async () => {
+      prisma.ejecucion.findFirst.mockResolvedValue(ejecucion({ estado: 'FINALIZADA' }));
+      await expect(
+        service.responder(
+          'e-1',
+          'i-1',
+          { valor: 'SI', observaciones: null, textoAbierto: null, responsableTexto: null },
+          INSP,
+        ),
+      ).rejects.toBeInstanceOf(ReglaNegocioError);
+    });
+
+    it('rejects answers from another inspector', async () => {
+      await expect(
+        service.responder(
+          'e-1',
+          'i-1',
+          { valor: 'SI', observaciones: null, textoAbierto: null, responsableTexto: null },
+          OTRO_INSP,
+        ),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+    });
+
+    it('rejects answering an excluded criterion', async () => {
+      prisma.ejecucionExclusion.findFirst.mockResolvedValue({ id: 'x-1' });
+      await expect(
+        service.responder(
+          'e-1',
+          'i-1',
+          { valor: 'SI', observaciones: null, textoAbierto: null, responsableTexto: null },
+          INSP,
+        ),
+      ).rejects.toThrow(CRITERIO_EXCLUIDO);
+    });
+
+    it('an "(Otros)" criterion marked NO needs a description', async () => {
+      prisma.item.findFirst.mockResolvedValue(item({ esAbierto: true }));
+      await expect(
+        service.responder(
+          'e-1',
+          'i-1',
+          { valor: 'NO', observaciones: null, textoAbierto: null, responsableTexto: null },
+          INSP,
+        ),
+      ).rejects.toThrow(/Otros/);
+    });
+  });
+
+  describe('per-execution adjustments', () => {
+    beforeEach(() => {
+      prisma.ejecucion.findFirst.mockResolvedValue(ejecucion({ responsableId: SST.id }));
+    });
+
+    it('excludes an official criterion with its reason, without touching the catalog', async () => {
+      prisma.item.findFirst.mockResolvedValue(item());
+      prisma.ejecucionExclusion.findFirst.mockResolvedValue(null);
+      prisma.respuesta.findUnique.mockResolvedValue(null);
+      prisma.ejecucionExclusion.create.mockResolvedValue({ id: 'x-1' });
+
+      await service.excluirCriterio(
+        'e-1',
+        { itemId: 'i-1', motivo: 'La sede no tiene tanques' },
+        SST,
+      );
+
+      expect(prisma.ejecucionExclusion.create).toHaveBeenCalledWith({
+        data: {
+          ejecucionId: 'e-1',
+          itemId: 'i-1',
+          motivo: 'La sede no tiene tanques',
+          userId: SST.id,
+        },
+      });
+      expect(prisma.item.update).not.toHaveBeenCalled();
+      expect(historialTipos()).toEqual(['CRITERIO_EXCLUIDO']);
+    });
+
+    it('cannot exclude a criterion that was already answered', async () => {
+      prisma.item.findFirst.mockResolvedValue(item());
+      prisma.ejecucionExclusion.findFirst.mockResolvedValue(null);
+      prisma.respuesta.findUnique.mockResolvedValue({ id: 'r-1' });
+      await expect(
+        service.excluirCriterio('e-1', { itemId: 'i-1', motivo: 'No aplica aquí' }, SST),
+      ).rejects.toThrow(new ConflictException(CRITERIO_YA_RESPONDIDO));
+    });
+
+    it('adds a criterion only for this execution', async () => {
+      prisma.bloque.findFirst.mockResolvedValue({ id: 'b-1' });
+      prisma.item.count.mockResolvedValue(40);
+      prisma.item.create.mockResolvedValue({ id: 'i-extra' });
+
+      await service.agregarCriterio(
+        'e-1',
+        {
+          bloqueId: 'b-1',
+          texto: 'Escalera portátil en buen estado',
+          evidenciasEsperadas: null,
+          normas: [],
+        },
+        SST,
+      );
+
+      expect(prisma.item.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          bloqueId: 'b-1',
+          ejecucionId: 'e-1',
+          clave: 'INS-0007-A01',
+          orden: 41,
+        }),
+      });
+      expect(historialTipos()).toEqual(['CRITERIO_AGREGADO']);
+    });
+
+    it('inspectors cannot adjust criteria', async () => {
+      await expect(
+        service.excluirCriterio('e-1', { itemId: 'i-1', motivo: 'No aplica aquí' }, INSP),
+      ).rejects.toBeInstanceOf(ReglaNegocioError);
+    });
+  });
+
+  describe('finalizar', () => {
+    it('requires every applicable criterion to be answered', async () => {
+      prisma.ejecucion.findFirst.mockResolvedValue(ejecucion());
+      prisma.item.findMany.mockResolvedValue([{ id: 'a' }, { id: 'b' }, { id: 'c' }]);
+      prisma.ejecucionExclusion.findMany.mockResolvedValue([{ itemId: 'c' }]);
+      prisma.respuesta.findMany.mockResolvedValue([{ itemId: 'a', valor: 'SI' }]);
+
+      await expect(service.finalizar('e-1', null, INSP)).rejects.toThrow('Falta 1 criterio');
+      expect(prisma.ejecucion.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('finishes when everything applicable is answered (excluded criteria do not count)', async () => {
+      prisma.ejecucion.findFirst.mockResolvedValue(ejecucion());
+      prisma.item.findMany.mockResolvedValue([{ id: 'a' }, { id: 'c' }]);
+      prisma.ejecucionExclusion.findMany.mockResolvedValue([{ itemId: 'c' }]);
+      prisma.respuesta.findMany.mockResolvedValue([{ itemId: 'a', valor: 'NA' }]);
+      prisma.ejecucion.updateMany.mockResolvedValue({ count: 1 });
+
+      await service.finalizar('e-1', null, INSP);
+
+      expect(prisma.ejecucion.updateMany).toHaveBeenCalledWith({
+        where: { id: 'e-1', estado: 'EN_CURSO' },
+        data: { estado: 'FINALIZADA', finalizadaAt: expect.any(Date) },
+      });
+      expect(historialTipos()).toEqual(['FINALIZADA']);
+    });
+  });
+});

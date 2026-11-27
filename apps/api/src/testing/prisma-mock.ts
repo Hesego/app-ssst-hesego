@@ -17,6 +17,7 @@ const METHODS = [
   'deleteMany',
   'createMany',
   'delete',
+  'groupBy',
 ] as const;
 
 const MODELS = [
@@ -34,6 +35,8 @@ const MODELS = [
   'norma',
   'accion',
   'evidencia',
+  'ejecucion',
+  'ejecucionExclusion',
 ] as const;
 
 export type PrismaMock = Record<(typeof MODELS)[number], ModelMock> & {

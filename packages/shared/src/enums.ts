@@ -50,3 +50,9 @@ export const CatalogoVersionEstado = {
 } as const;
 export type CatalogoVersionEstado =
   (typeof CatalogoVersionEstado)[keyof typeof CatalogoVersionEstado];
+
+export const EjecucionEstado = {
+  EN_CURSO: 'EN_CURSO',
+  FINALIZADA: 'FINALIZADA',
+} as const;
+export type EjecucionEstado = (typeof EjecucionEstado)[keyof typeof EjecucionEstado];

@@ -36,3 +36,13 @@ export const codigoHallazgo = (consecutivo: number) => `H-${String(consecutivo).
 /** Display code for an execution, e.g. AUD-0003 / INS-0012. */
 export const codigoEjecucion = (tipo: 'AUDITORIA_LEGAL' | 'INSPECCION', consecutivo: number) =>
   `${tipo === 'AUDITORIA_LEGAL' ? 'AUD' : 'INS'}-${String(consecutivo).padStart(4, '0')}`;
+
+export const tipoFormatoLabel: Record<'AUDITORIA_LEGAL' | 'INSPECCION', string> = {
+  AUDITORIA_LEGAL: 'Auditoría legal',
+  INSPECCION: 'Inspección en campo',
+};
+
+export const ejecucionEstadoLabel: Record<'EN_CURSO' | 'FINALIZADA', string> = {
+  EN_CURSO: 'En curso',
+  FINALIZADA: 'Finalizada',
+};

@@ -1,0 +1,194 @@
+/**
+ * Executions: a legal audit (FO-GH-33) or a field inspection, filled with the version of the
+ * catalog that was current when it started, plus its own adjustments (excluded / added criteria).
+ */
+import { z } from 'zod';
+import type { NormaDto } from './catalogo';
+import type { EjecucionEstado, RespuestaValor, Role, TipoFormato } from './enums';
+import { ReglaNegocioError } from './workflow';
+
+// ---------------------------------------------------------------------------
+// Permissions
+// ---------------------------------------------------------------------------
+
+/** Who can start each kind of execution. */
+export const ROLES_CREAN_EJECUCION: Record<TipoFormato, readonly Role[]> = {
+  AUDITORIA_LEGAL: ['ADMIN', 'PROFESIONAL_SST'],
+  INSPECCION: ['ADMIN', 'PROFESIONAL_SST', 'INSPECTOR'],
+};
+
+/** Roles that see and manage every execution (others only their own). */
+export const ROLES_SUPERVISAN_EJECUCIONES: readonly Role[] = ['ADMIN', 'PROFESIONAL_SST'];
+
+export function puedeCrearEjecucion(role: Role, tipo: TipoFormato): boolean {
+  return ROLES_CREAN_EJECUCION[tipo].includes(role);
+}
+
+export function puedeDiligenciarEjecucion(
+  actor: { id: string; role: Role },
+  ejecucion: { responsableId: string },
+): boolean {
+  return actor.id === ejecucion.responsableId || ROLES_SUPERVISAN_EJECUCIONES.includes(actor.role);
+}
+
+// ---------------------------------------------------------------------------
+// Rules
+// ---------------------------------------------------------------------------
+
+export function assertEjecucionEnCurso(estado: EjecucionEstado): void {
+  if (estado !== 'EN_CURSO') {
+    throw new ReglaNegocioError(
+      'TRANSICION_INVALIDA',
+      'Esta auditoría o inspección ya está finalizada y no admite cambios.',
+    );
+  }
+}
+
+export function assertRespuestaValida(input: {
+  valor: RespuestaValor;
+  esAbierto: boolean;
+  textoAbierto?: string | null;
+}): void {
+  if (input.esAbierto && input.valor === 'NO' && !input.textoAbierto?.trim()) {
+    throw new ReglaNegocioError(
+      'TRANSICION_INVALIDA',
+      'Describe la condición encontrada en "Otros" antes de marcarla como NO.',
+    );
+  }
+}
+
+export interface Progreso {
+  /** Applicable criteria (official not excluded + added to this execution). */
+  total: number;
+  respondidos: number;
+  si: number;
+  no: number;
+  na: number;
+  /** % of SI over SI + NO (N/A does not count). Null while nothing applicable was answered. */
+  cumplimiento: number | null;
+}
+
+export function calcularProgreso(valores: (RespuestaValor | null)[]): Progreso {
+  const si = valores.filter((v) => v === 'SI').length;
+  const no = valores.filter((v) => v === 'NO').length;
+  const na = valores.filter((v) => v === 'NA').length;
+  const evaluados = si + no;
+  return {
+    total: valores.length,
+    respondidos: si + no + na,
+    si,
+    no,
+    na,
+    cumplimiento: evaluados === 0 ? null : Math.round((si / evaluados) * 1000) / 10,
+  };
+}
+
+export function assertPuedeFinalizar(progreso: Progreso): void {
+  const pendientes = progreso.total - progreso.respondidos;
+  if (pendientes > 0) {
+    throw new ReglaNegocioError(
+      'TRANSICION_INVALIDA',
+      pendientes === 1
+        ? 'Falta 1 criterio por responder. Respóndelo antes de finalizar.'
+        : `Faltan ${pendientes} criterios por responder. Respóndelos antes de finalizar.`,
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Schemas
+// ---------------------------------------------------------------------------
+
+const textoOpcional = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, { error: `El texto puede tener máximo ${max} caracteres.` })
+    .optional()
+    .nullable()
+    .transform((v) => (v ? v : null));
+
+export const crearEjecucionSchema = z.object({
+  formatoId: z.uuid({ error: 'Elige el formato.' }),
+  areaId: z.uuid({ error: 'Elige el área o sede.' }).optional().nullable(),
+  observaciones: textoOpcional(2000),
+});
+export type CrearEjecucionInput = z.infer<typeof crearEjecucionSchema>;
+
+export const responderSchema = z.object({
+  valor: z.enum(['SI', 'NO', 'NA'], { error: 'Elige SI, NO o N/A.' }),
+  observaciones: textoOpcional(2000),
+  textoAbierto: textoOpcional(1000),
+  responsableTexto: textoOpcional(200),
+});
+export type ResponderInput = z.infer<typeof responderSchema>;
+
+export const finalizarEjecucionSchema = z.object({ observaciones: textoOpcional(2000) });
+export type FinalizarEjecucionInput = z.infer<typeof finalizarEjecucionSchema>;
+
+// ---------------------------------------------------------------------------
+// DTOs
+// ---------------------------------------------------------------------------
+
+export interface EjecucionResumenDto {
+  id: string;
+  codigo: string;
+  tipo: TipoFormato;
+  estado: EjecucionEstado;
+  formato: { id: string; codigo: string; nombre: string };
+  version: { id: string; version: number };
+  area: { id: string; nombre: string } | null;
+  responsable: { id: string; nombre: string };
+  fecha: string;
+  finalizadaAt: string | null;
+  progreso: Progreso;
+  hallazgos: number;
+}
+
+export interface RespuestaDto {
+  id: string;
+  valor: RespuestaValor;
+  observaciones: string | null;
+  textoAbierto: string | null;
+  responsableTexto: string | null;
+  evidencias: number;
+  hallazgo: { id: string; codigo: string; estado: string } | null;
+  autor: { id: string; nombre: string };
+  updatedAt: string;
+}
+
+export interface CriterioEjecucionDto {
+  id: string;
+  clave: string;
+  orden: number;
+  texto: string;
+  evidenciasEsperadas: string | null;
+  esAbierto: boolean;
+  normas: NormaDto[];
+  /** Added only to this execution. */
+  adicional: boolean;
+  /** Present when the criterion does not apply to this execution. */
+  exclusion: {
+    id: string;
+    motivo: string;
+    user: { id: string; nombre: string };
+    createdAt: string;
+  } | null;
+  respuesta: RespuestaDto | null;
+  /** Evidence that closed findings of this requirement before (legal audits). */
+  evidenciasPrevias: number;
+}
+
+export interface BloqueEjecucionDto {
+  id: string;
+  clave: string;
+  orden: number;
+  titulo: string;
+  criterios: CriterioEjecucionDto[];
+  progreso: Progreso;
+}
+
+export interface EjecucionDetalleDto extends EjecucionResumenDto {
+  observaciones: string | null;
+  bloques: BloqueEjecucionDto[];
+}

@@ -1,5 +1,7 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import {
+  codigoHallazgo,
+  ReglaNegocioError,
   ROLES_GESTION_SST,
   type Actor,
   type HallazgoDetalle,
@@ -48,13 +50,29 @@ export class HallazgosService {
     const respuesta = await tx.respuesta.findUniqueOrThrow({
       where: { id: respuestaId },
       include: {
-        hallazgo: { select: { id: true } },
+        hallazgo: { select: { id: true, deletedAt: true } },
         item: { select: { texto: true } },
         ejecucion: { select: { id: true, tipo: true, areaId: true } },
       },
     });
     if (respuesta.valor !== 'NO') return null;
-    if (respuesta.hallazgo) return respuesta.hallazgo.id;
+    if (respuesta.hallazgo && !respuesta.hallazgo.deletedAt) return respuesta.hallazgo.id;
+    if (respuesta.hallazgo) {
+      // The answer went NO -> SI/N/A -> NO again: restore the same finding (one per answer).
+      await tx.hallazgo.update({ where: { id: respuesta.hallazgo.id }, data: { deletedAt: null } });
+      await this.historial.record(
+        {
+          entidad: 'HALLAZGO',
+          entidadId: respuesta.hallazgo.id,
+          hallazgoId: respuesta.hallazgo.id,
+          tipo: 'HALLAZGO_RESTAURADO',
+          estadoNuevo: 'ABIERTO',
+          userId: actorId,
+        },
+        tx,
+      );
+      return respuesta.hallazgo.id;
+    }
 
     const descripcion = [respuesta.textoAbierto, respuesta.observaciones]
       .filter((v): v is string => Boolean(v && v.trim()))
@@ -83,6 +101,40 @@ export class HallazgosService {
       tx,
     );
     return hallazgo.id;
+  }
+
+  /**
+   * The answer stopped being NO. A finding without actions is voided (soft delete, kept in the
+   * history); one that already has actions must be managed from the findings table instead.
+   */
+  async anularPorCambioDeRespuesta(respuestaId: string, actorId: string, tx: Db): Promise<void> {
+    const hallazgo = await tx.hallazgo.findFirst({
+      where: { respuestaId, deletedAt: null },
+      select: {
+        id: true,
+        consecutivo: true,
+        _count: { select: { acciones: { where: { deletedAt: null } } } },
+      },
+    });
+    if (!hallazgo) return;
+    if (hallazgo._count.acciones > 0) {
+      throw new ReglaNegocioError(
+        'TRANSICION_INVALIDA',
+        `Esta respuesta ya generó el hallazgo ${codigoHallazgo(hallazgo.consecutivo)} con acciones asignadas, así que no puedes cambiarla. Gestiónalo desde la tabla de hallazgos.`,
+      );
+    }
+    await tx.hallazgo.update({ where: { id: hallazgo.id }, data: { deletedAt: new Date() } });
+    await this.historial.record(
+      {
+        entidad: 'HALLAZGO',
+        entidadId: hallazgo.id,
+        hallazgoId: hallazgo.id,
+        tipo: 'HALLAZGO_ANULADO',
+        comentario: 'La respuesta dejó de ser NO.',
+        userId: actorId,
+      },
+      tx,
+    );
   }
 
   /** Visibility: ADMIN and SST see all; others see findings with actions assigned to them or from their executions. */

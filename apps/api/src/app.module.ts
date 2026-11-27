@@ -6,6 +6,7 @@ import { AreasModule } from './areas/areas.module';
 import { AuthModule } from './auth/auth.module';
 import { CatalogoModule } from './catalogo/catalogo.module';
 import { HttpErrorFilter } from './common/http-error.filter';
+import { EjecucionesModule } from './ejecuciones/ejecuciones.module';
 import { EvidenciasModule } from './evidencias/evidencias.module';
 import { validateEnv } from './config/env';
 import { HallazgosModule } from './hallazgos/hallazgos.module';
@@ -33,6 +34,7 @@ import { UsersModule } from './users/users.module';
     HallazgosModule,
     CatalogoModule,
     EvidenciasModule,
+    EjecucionesModule,
   ],
   providers: [
     // Runs before the auth guards registered in AuthModule.
