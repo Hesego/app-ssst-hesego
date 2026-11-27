@@ -64,22 +64,35 @@ export interface Progreso {
   si: number;
   no: number;
   na: number;
-  /** % of SI over SI + NO (N/A does not count). Null while nothing applicable was answered. */
+  /** NO answers whose finding was closed as effective. */
+  noCerrados: number;
+  /**
+   * Current compliance: (SI + NO with a closed finding) over SI + NO. A finding verified as
+   * effective "suma al porcentaje de cumplimiento". N/A does not count. Null while nothing
+   * applicable was answered.
+   */
   cumplimiento: number | null;
+  /** Compliance at the time of the audit or inspection: SI over SI + NO. */
+  cumplimientoInicial: number | null;
 }
 
-export function calcularProgreso(valores: (RespuestaValor | null)[]): Progreso {
+const porcentaje = (parte: number, total: number) =>
+  total === 0 ? null : Math.round((parte / total) * 1000) / 10;
+
+export function calcularProgreso(valores: (RespuestaValor | null)[], noCerrados = 0): Progreso {
   const si = valores.filter((v) => v === 'SI').length;
   const no = valores.filter((v) => v === 'NO').length;
   const na = valores.filter((v) => v === 'NA').length;
-  const evaluados = si + no;
+  const cerrados = Math.min(noCerrados, no);
   return {
     total: valores.length,
     respondidos: si + no + na,
     si,
     no,
     na,
-    cumplimiento: evaluados === 0 ? null : Math.round((si / evaluados) * 1000) / 10,
+    noCerrados: cerrados,
+    cumplimiento: porcentaje(si + cerrados, si + no),
+    cumplimientoInicial: porcentaje(si, si + no),
   };
 }
 

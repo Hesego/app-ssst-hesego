@@ -58,9 +58,12 @@ export class PanelService {
       where: { ejecucionId: ejecucion.id },
       select: {
         valor: true,
+        hallazgo: { select: { estado: true, deletedAt: true } },
         item: { select: { bloque: { select: { clave: true, titulo: true, orden: true } } } },
       },
     });
+    const cerrado = (r: (typeof respuestas)[number]) =>
+      r.valor === 'NO' && r.hallazgo?.estado === 'CERRADO' && !r.hallazgo.deletedAt;
     return {
       ejecucion: {
         id: ejecucion.id,
@@ -68,9 +71,12 @@ export class PanelService {
         fecha: ejecucion.fecha.toISOString(),
         estado: ejecucion.estado,
       },
-      cumplimiento: calcularProgreso(respuestas.map((r) => r.valor)).cumplimiento,
+      cumplimiento: calcularProgreso(
+        respuestas.map((r) => r.valor),
+        respuestas.filter(cerrado).length,
+      ).cumplimiento,
       bloques: cumplimientoPorGrupo(
-        respuestas.map((r) => ({ valor: r.valor, grupo: r.item.bloque })),
+        respuestas.map((r) => ({ valor: r.valor, cerrado: cerrado(r), grupo: r.item.bloque })),
       ),
     };
   }
@@ -83,24 +89,41 @@ export class PanelService {
       select: {
         fecha: true,
         area: { select: { id: true, nombre: true } },
-        respuestas: { select: { valor: true } },
+        respuestas: {
+          select: { valor: true, hallazgo: { select: { estado: true, deletedAt: true } } },
+        },
       },
     });
     const porArea = new Map<
       string,
-      { area: { id: string; nombre: string }; n: number; valores: RespuestaValor[]; ultima: Date }
+      {
+        area: { id: string; nombre: string };
+        n: number;
+        valores: RespuestaValor[];
+        cerrados: number;
+        ultima: Date;
+      }
     >();
     for (const i of inspecciones) {
       if (!i.area) continue;
-      const fila = porArea.get(i.area.id) ?? { area: i.area, n: 0, valores: [], ultima: i.fecha };
+      const fila = porArea.get(i.area.id) ?? {
+        area: i.area,
+        n: 0,
+        valores: [],
+        cerrados: 0,
+        ultima: i.fecha,
+      };
       fila.n += 1;
       fila.valores.push(...i.respuestas.map((r) => r.valor));
+      fila.cerrados += i.respuestas.filter(
+        (r) => r.valor === 'NO' && r.hallazgo?.estado === 'CERRADO' && !r.hallazgo.deletedAt,
+      ).length;
       if (i.fecha > fila.ultima) fila.ultima = i.fecha;
       porArea.set(i.area.id, fila);
     }
     return [...porArea.values()]
       .map((f) => {
-        const p = calcularProgreso(f.valores);
+        const p = calcularProgreso(f.valores, f.cerrados);
         return {
           area: f.area,
           inspecciones: f.n,

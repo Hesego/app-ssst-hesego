@@ -251,6 +251,16 @@ describe('Finding cycle (e2e, real database)', () => {
     expect(h.closedAt).not.toBeNull();
     expect(h.acciones.map((a) => a.estado)).toEqual(['NO_EFICAZ', 'EFICAZ']);
 
+    // A finding closed as effective adds to compliance; the initial figure is kept.
+    const ejecucion = (
+      await http().get(`/api/ejecuciones/${ejecucionId}`).set(as('sstA')).expect(200)
+    ).body as EjecucionDetalleDto;
+    expect(ejecucion.progreso).toMatchObject({
+      noCerrados: 1,
+      cumplimiento: 100,
+      cumplimientoInicial: 0,
+    });
+
     // 9. The append-only history kept every step with user and time.
     const tipos = h.historial.map((e) => e.tipo);
     for (const tipo of [

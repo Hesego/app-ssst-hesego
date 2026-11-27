@@ -19,6 +19,16 @@ describe('cumplimientoPorGrupo', () => {
     expect(r[1]).toMatchObject({ si: 0, no: 1, cumplimiento: 0 });
   });
 
+  it('counts NO answers with a closed finding as met, keeping the initial figure', () => {
+    const [g] = cumplimientoPorGrupo([
+      { valor: 'SI', grupo: B1 },
+      { valor: 'NO', cerrado: true, grupo: B1 },
+      { valor: 'NO', grupo: B1 },
+      { valor: 'SI', cerrado: true, grupo: B1 },
+    ]);
+    expect(g).toMatchObject({ cumplimiento: 75, cumplimientoInicial: 50 });
+  });
+
   it('returns null compliance when a block only has N/A', () => {
     expect(cumplimientoPorGrupo([{ valor: 'NA', grupo: B1 }])[0]!.cumplimiento).toBeNull();
   });

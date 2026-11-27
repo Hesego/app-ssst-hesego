@@ -73,6 +73,7 @@ export function AuditoriaDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDto
         <CifraApoyo valor={ejecucion.progreso.no} etiqueta="NO" />
         <CifraApoyo valor={ejecucion.progreso.na} etiqueta="N/A" />
         <CifraApoyo valor={ejecucion.hallazgos} etiqueta="Hallazgos" />
+        <CifraApoyo valor={ejecucion.progreso.noCerrados} etiqueta="Hallazgos cerrados" />
       </div>
 
       {!enCurso && (

@@ -210,6 +210,8 @@ export class EjecucionesService {
     const respuestaPorItem = new Map(respuestas.map((r) => [r.itemId, r]));
 
     const todos: (RespuestaValor | null)[] = [];
+
+    let totalCerrados = 0;
     const bloquesDto: BloqueEjecucionDto[] = bloques.map((b) => {
       const criterios: CriterioEjecucionDto[] = b.items.map((i) => {
         const exclusion = exclusionPorItem.get(i.id);
@@ -254,20 +256,25 @@ export class EjecucionesService {
           evidenciasPrevias: previasPorClave.get(i.clave) ?? 0,
         };
       });
-      const valores = criterios.filter((c) => !c.exclusion).map((c) => c.respuesta?.valor ?? null);
+      const aplicables = criterios.filter((c) => !c.exclusion);
+      const valores = aplicables.map((c) => c.respuesta?.valor ?? null);
+      const cerrados = aplicables.filter(
+        (c) => c.respuesta?.valor === 'NO' && c.respuesta.hallazgo?.estado === 'CERRADO',
+      ).length;
       todos.push(...valores);
+      totalCerrados += cerrados;
       return {
         id: b.id,
         clave: b.clave,
         orden: b.orden,
         titulo: b.titulo,
         criterios,
-        progreso: calcularProgreso(valores),
+        progreso: calcularProgreso(valores, cerrados),
       };
     });
 
     return {
-      ...this.toResumen(ejecucion, calcularProgreso(todos)),
+      ...this.toResumen(ejecucion, calcularProgreso(todos, totalCerrados)),
       observaciones: ejecucion.observaciones,
       bloques: bloquesDto,
     };
@@ -568,12 +575,24 @@ export class EjecucionesService {
         where: { ejecucionId, deletedAt: null },
         select: { itemId: true },
       }),
-      db.respuesta.findMany({ where: { ejecucionId }, select: { itemId: true, valor: true } }),
+      db.respuesta.findMany({
+        where: { ejecucionId },
+        select: {
+          itemId: true,
+          valor: true,
+          hallazgo: { select: { estado: true, deletedAt: true } },
+        },
+      }),
     ]);
     const excluidos = new Set(exclusiones.map((e) => e.itemId));
-    const valorPorItem = new Map(respuestas.map((r) => [r.itemId, r.valor]));
+    const porItem = new Map(respuestas.map((r) => [r.itemId, r]));
+    const aplicables = items.filter((i) => !excluidos.has(i.id)).map((i) => porItem.get(i.id));
+    const cerrados = aplicables.filter(
+      (r) => r?.valor === 'NO' && r.hallazgo?.estado === 'CERRADO' && !r.hallazgo.deletedAt,
+    ).length;
     return calcularProgreso(
-      items.filter((i) => !excluidos.has(i.id)).map((i) => valorPorItem.get(i.id) ?? null),
+      aplicables.map((r) => r?.valor ?? null),
+      cerrados,
     );
   }
 

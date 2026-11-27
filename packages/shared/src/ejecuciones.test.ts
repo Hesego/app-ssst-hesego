@@ -15,8 +15,16 @@ describe('calcularProgreso', () => {
       si: 3,
       no: 1,
       na: 1,
+      noCerrados: 0,
       cumplimiento: 75,
+      cumplimientoInicial: 75,
     });
+  });
+
+  it('a NO whose finding was closed as effective adds to compliance; the initial figure is kept', () => {
+    const p = calcularProgreso(['SI', 'NO', 'NO', 'NO', 'NA'], 2);
+    expect(p).toMatchObject({ noCerrados: 2, cumplimiento: 75, cumplimientoInicial: 25 });
+    expect(calcularProgreso(['SI', 'NO'], 5).noCerrados).toBe(1);
   });
 
   it('has no compliance figure until something applicable is answered', () => {

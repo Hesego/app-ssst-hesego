@@ -26,8 +26,10 @@ export interface CumplimientoGrupo {
   si: number;
   no: number;
   na: number;
-  /** % of SI over SI + NO; null when nothing applicable was answered. */
+  /** Current compliance (closed findings count as met); null when nothing applicable was answered. */
   cumplimiento: number | null;
+  /** SI over SI + NO when the audit was filled. */
+  cumplimientoInicial: number | null;
 }
 
 export interface CumplimientoArea {
@@ -74,22 +76,32 @@ export interface PanelDto {
 
 /** Groups answers by block (in block order) and computes compliance for each one. */
 export function cumplimientoPorGrupo(
-  respuestas: { valor: RespuestaValor; grupo: { clave: string; titulo: string; orden: number } }[],
+  respuestas: {
+    valor: RespuestaValor;
+    /** The NO created a finding that was closed as effective. */
+    cerrado?: boolean;
+    grupo: { clave: string; titulo: string; orden: number };
+  }[],
 ): CumplimientoGrupo[] {
-  const grupos = new Map<string, { titulo: string; orden: number; valores: RespuestaValor[] }>();
+  const grupos = new Map<
+    string,
+    { titulo: string; orden: number; valores: RespuestaValor[]; cerrados: number }
+  >();
   for (const r of respuestas) {
     const g = grupos.get(r.grupo.clave) ?? {
       titulo: r.grupo.titulo,
       orden: r.grupo.orden,
       valores: [],
+      cerrados: 0,
     };
     g.valores.push(r.valor);
+    if (r.valor === 'NO' && r.cerrado) g.cerrados += 1;
     grupos.set(r.grupo.clave, g);
   }
   return [...grupos.entries()]
     .sort(([, a], [, b]) => a.orden - b.orden)
     .map(([clave, g]) => {
-      const p = calcularProgreso(g.valores);
+      const p = calcularProgreso(g.valores, g.cerrados);
       return {
         clave,
         titulo: g.titulo,
@@ -97,6 +109,7 @@ export function cumplimientoPorGrupo(
         no: p.no,
         na: p.na,
         cumplimiento: p.cumplimiento,
+        cumplimientoInicial: p.cumplimientoInicial,
       };
     });
 }

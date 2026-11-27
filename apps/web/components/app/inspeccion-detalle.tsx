@@ -108,7 +108,9 @@ export function InspeccionDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDt
         />
         <p className="text-sm text-metadatos">
           {ejecucion.progreso.si} SI · {ejecucion.progreso.no} NO · {ejecucion.progreso.na} N/A ·{' '}
-          {ejecucion.hallazgos} {ejecucion.hallazgos === 1 ? 'hallazgo' : 'hallazgos'}
+          {ejecucion.hallazgos} {ejecucion.hallazgos === 1 ? 'hallazgo' : 'hallazgos'} (
+          {ejecucion.progreso.noCerrados}{' '}
+          {ejecucion.progreso.noCerrados === 1 ? 'cerrado' : 'cerrados'})
         </p>
       </header>
 

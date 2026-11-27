@@ -76,7 +76,11 @@ export function Indicadores({ panel }: { panel: PanelDto }) {
                     key={b.clave}
                     nombre={b.titulo}
                     cumplimiento={b.cumplimiento}
-                    detalle={`${b.si} SI · ${b.no} NO · ${b.na} N/A`}
+                    detalle={`${b.si} SI · ${b.no} NO · ${b.na} N/A${
+                      b.cumplimientoInicial !== b.cumplimiento
+                        ? ` · al auditar: ${formatoPorcentaje(b.cumplimientoInicial)} %`
+                        : ''
+                    }`}
                   />
                 ))}
               </ul>

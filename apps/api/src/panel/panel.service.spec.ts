@@ -47,13 +47,20 @@ describe('PanelService', () => {
     prisma.respuesta.findMany.mockResolvedValue([
       { valor: 'SI', item: { bloque: bloque(1) } },
       { valor: 'NO', item: { bloque: bloque(1) } },
+      {
+        valor: 'NO',
+        hallazgo: { estado: 'CERRADO', deletedAt: null },
+        item: { bloque: bloque(1) },
+      },
       { valor: 'SI', item: { bloque: bloque(2) } },
       { valor: 'NA', item: { bloque: bloque(2) } },
     ]);
     const { auditoriaLegal } = await service.resumen();
     expect(auditoriaLegal?.ejecucion.codigo).toBe('AUD-0003');
-    expect(auditoriaLegal?.cumplimiento).toBe(66.7);
-    expect(auditoriaLegal?.bloques.map((b) => b.cumplimiento)).toEqual([50, 100]);
+    // 2 SI + 1 NO closed as effective over 4 evaluated.
+    expect(auditoriaLegal?.cumplimiento).toBe(75);
+    expect(auditoriaLegal?.bloques.map((b) => b.cumplimiento)).toEqual([66.7, 100]);
+    expect(auditoriaLegal?.bloques[0]?.cumplimientoInicial).toBe(33.3);
   });
 
   it('aggregates inspections per area, lowest compliance first', async () => {
