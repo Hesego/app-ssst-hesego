@@ -12,7 +12,7 @@ Aplicación web del área SST de **Hesego Ingeniería S.A.S.** Unifica el Checkl
 apps/web         Next.js 16 (App Router) + Tailwind 4 + Lucide
 apps/api         NestJS 12 + Prisma + PostgreSQL 16 + Swagger (/api/docs)
 packages/shared  Enums, etiquetas es-CO y esquemas Zod compartidos
-infra/           Scripts de infraestructura (init de BD de desarrollo)
+infra/           init de producción (sst-init) y de la BD de desarrollo
 ```
 
 ## Requisitos
@@ -24,7 +24,7 @@ infra/           Scripts de infraestructura (init de BD de desarrollo)
 
 ```bash
 cp .env.example .env                                  # valores de desarrollo listos para usar
-docker compose -f docker-compose.dev.yml up -d        # PostgreSQL (localhost:5432) y Mailpit (localhost:8025)
+docker compose -f docker-compose.dev.yml up -d        # o usa un PostgreSQL local instalado en el equipo
 pnpm install
 pnpm dev                                              # web en http://localhost:3000, api en http://localhost:4000/api
 ```
@@ -40,57 +40,21 @@ En desarrollo, la web reenvía `/api/*` al api, así que el navegador siempre ll
 | `pnpm test`                          | Pruebas unitarias                         |
 | `pnpm --filter @hesego/api test:e2e` | Pruebas e2e del api                       |
 
-## Producción (stack en Portainer)
+## Producción (stack de Portainer sobre Docker Swarm)
 
-`docker-compose.yml` define el stack:
+`docker-compose.yml` es el stack de producción. Sigue el mismo esquema que los demás stacks de Hesego en la VM de Azure:
 
-| Servicio | Imagen                                     | Notas                                                                                                  |
-| -------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `web`    | `apps/web/Dockerfile` (Next.js standalone) | Usuario `node` (sin root), healthcheck, límite de memoria                                              |
-| `api`    | `apps/api/Dockerfile`                      | Usuario `node` (sin root), volumen `evidencias`, healthcheck, límite de memoria                        |
-| `db`     | `postgres:16-alpine`                       | **Sin puertos publicados**, volumen `pgdata`                                                           |
-| `backup` | `postgres:16-alpine`                       | Opcional (`COMPOSE_PROFILES=backup`), `pg_dump` diario al volumen `backups` con retención configurable |
+- **Red** externa `hesegonet`; todos los servicios llevan el prefijo `sst-`.
+- **PostgreSQL** compartido (`fact-db`) con base propia `sst_hesego` y roles `sst_owner` (migraciones) y `sst_app` (API, sin permiso para borrar filas ni editar el historial).
+- **Traefik** publica `https://sst.devops.hesegoingenieria.com`: `/api` va a `sst-api` y el resto a `sst-web`, con certificado de Let's Encrypt.
+- **`sst-init`** corre en cada despliegue: base y roles (si faltan), migraciones, permisos, catálogo y administrador inicial.
+- **Evidencias** en el volumen `sst_evidencias`; **respaldo** diario opcional (`sst-backup`).
+- Imágenes publicadas en Docker Hub por `.github/workflows/docker-publish.yml`.
 
-- **Redes:** `internal` es exclusiva del stack y no tiene salida a internet; ahí viven `db` y `backup`. `edge` da salida (SMTP) a `web` y `api`.
-- **Volúmenes con nombre:** `pgdata`, `evidencias` y `backups`.
-- **Secretos:** todos por variables de entorno (ver [`.env.example`](.env.example)). El stack no arranca si falta una variable obligatoria. Ningún secreto va en el código ni en las imágenes.
-
-### Despliegue
-
-Las imágenes se construyen desde la raíz del repositorio. Hay dos opciones:
-
-1. **Portainer con repositorio Git:** crea el stack desde el repo y define las variables en Portainer. Portainer construye las imágenes con `build:`.
-2. **Imágenes precompiladas:** construye y publica las imágenes (`docker compose build`, luego `docker push` a tu registro con `IMAGE_PREFIX`/`IMAGE_TAG`) y pega `docker-compose.yml` en el editor de Portainer.
-
-Prueba local del stack de producción:
-
-```bash
-docker compose --env-file .env up -d --build
-docker compose ps        # los tres servicios deben quedar "healthy"
-```
-
-### Proxy inverso · PENDIENTE
-
-La VM de Azure ya tiene un proxy inverso, pero **aún no está confirmado cuál es** (Nginx, Traefik, Caddy, Nginx Proxy Manager…). El enrutamiento esperado es:
-
-| Ruta pública            | Destino                                   |
-| ----------------------- | ----------------------------------------- |
-| `https://<dominio>/`    | `web:3000`                                |
-| `https://<dominio>/api` | `api:4000` (sin quitar el prefijo `/api`) |
-
-Por ahora `web` y `api` se publican solo en `127.0.0.1:3000` y `127.0.0.1:4000` de la VM (variables `WEB_BIND`, `WEB_HOST_PORT`, `API_BIND`, `API_HOST_PORT`), para que un proxy que corre en el host los alcance sin exponerlos a internet. Si el proxy corre en Docker, la alternativa es unir `web` y `api` a la red externa del proxy y quitar los `ports`. Esto se decide cuando se confirme el proxy.
-
-### Respaldos
-
-Con `COMPOSE_PROFILES=backup`, el servicio `backup` genera un `pg_dump` en formato custom cada `BACKUP_INTERVAL_SECONDS` (24 h por defecto) y borra los que superan `BACKUP_RETENTION_DAYS`. Para restaurar:
-
-```bash
-docker compose exec -T db pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists < archivo.dump
-```
+Variables, primer despliegue, actualizaciones y restauración de respaldos: [`docs/despliegue.md`](docs/despliegue.md).
 
 ## Pendientes
 
-- Proxy inverso y dominio de la VM (ver arriba).
 - Archivos de la tipografía Glacial Indifference en `docs/fuentes/fonts/`.
 - Validación jurídica de las referencias normativas marcadas en el catálogo.
 - Color `danger` definitivo (Comunicaciones).

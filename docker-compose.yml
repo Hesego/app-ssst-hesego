@@ -1,135 +1,174 @@
-# App SST Hesego · production stack (Portainer).
-# All secrets come from environment variables (see .env.example). Nothing secret is baked into images.
+version: '3.7'
+
+# Stack de Portainer (Docker Swarm) de la App SST · Hesego Ingeniería S.A.S.
+# Pegue este archivo en Portainer → Stacks → Add stack y defina las variables de entorno
+# listadas en docs/despliegue.md. Las imágenes las publica .github/workflows/docker-publish.yml.
 #
-# Routing expected from the existing reverse proxy on the VM (PENDING, see README):
-#   https://<dominio>/      -> web:3000
-#   https://<dominio>/api   -> api:4000
-# By default web and api are published only on 127.0.0.1 so the host proxy can reach them.
-
-name: sst-hesego
-
-x-logging: &default-logging
-  driver: json-file
-  options:
-    max-size: '10m'
-    max-file: '3'
+# - Usa la instancia de PostgreSQL compartida (fact-db) con su propia base (sst_hesego) y roles
+#   (sst_owner para migraciones, sst_app para la API: no puede borrar filas ni editar el historial).
+# - Todos los servicios llevan el prefijo sst- porque en la red compartida hesegonet cada
+#   servicio se resuelve por su nombre corto y no debe chocar con los de otros stacks.
+# - Traefik publica https://sst.devops.hesegoingenieria.com: /api va a sst-api y el resto a sst-web.
 
 services:
-  db:
+  ## ------------------------------- SST ------------------------------- ##
+
+  # Interfaz web (Next.js standalone).
+  sst-web:
+    image: ${DOCKERHUB_NAMESPACE}/sst-web:${SST_IMAGE_TAG:-latest}
+
+    volumes:
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+
+    networks:
+      - hesegonet
+
+    environment:
+      - TZ=America/Bogota
+      - NODE_ENV=production
+      - PORT=3000
+
+    deploy:
+      mode: replicated
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 384M
+      labels:
+        - traefik.enable=true
+        - traefik.http.routers.sst-app.rule=Host(`${SST_HOST:-sst.devops.hesegoingenieria.com}`)
+        - traefik.http.routers.sst-app.priority=10
+        - traefik.http.services.sst-app.loadbalancer.server.port=3000
+        - traefik.http.routers.sst-app.service=sst-app
+        - traefik.http.routers.sst-app.tls.certresolver=letsencryptresolver
+        - traefik.http.routers.sst-app.entrypoints=websecure
+        - traefik.http.routers.sst-app.tls=true
+
+  # API (NestJS). Recibe /api desde Traefik sin quitar el prefijo.
+  # Se conecta con el rol sst_app, que no puede borrar filas ni editar ni borrar el historial.
+  sst-api:
+    image: ${DOCKERHUB_NAMESPACE}/sst-api:${SST_IMAGE_TAG:-latest}
+
+    volumes:
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+      - sst_evidencias:/data/evidencias
+
+    networks:
+      - hesegonet
+
+    environment:
+      - TZ=America/Bogota
+      - NODE_ENV=production
+      - API_PORT=4000
+      - DATABASE_URL=postgresql://sst_app:${SST_APP_PASSWORD}@fact-db:5432/sst_hesego?schema=public
+      - PUBLIC_URL=https://${SST_HOST:-sst.devops.hesegoingenieria.com}
+      ## 🔐 Sesión (HTTPS por Traefik)
+      - JWT_ACCESS_SECRET=${SST_JWT_ACCESS_SECRET}
+      - JWT_REFRESH_SECRET=${SST_JWT_REFRESH_SECRET}
+      - JWT_ACCESS_TTL=${SST_JWT_ACCESS_TTL:-15m}
+      - JWT_REFRESH_TTL=${SST_JWT_REFRESH_TTL:-7d}
+      ## 📎 Evidencias (volumen sst_evidencias en el nodo manager)
+      - STORAGE_DRIVER=local
+      - STORAGE_LOCAL_DIR=/data/evidencias
+      - UPLOAD_MAX_MB=${SST_UPLOAD_MAX_MB:-15}
+      ## ✉️ Correo (preparado; las alertas por correo llegan después de la Fase 1)
+      - MAIL_ENABLED=${SST_MAIL_ENABLED:-false}
+      - SMTP_HOST=${SMTP_HOST:-smtp.gmail.com}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_SECURE=${SMTP_SECURE:-false}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
+      - SMTP_FROM=${SST_MAIL_FROM:-}
+
+    deploy:
+      mode: replicated
+      replicas: 1
+      # Reintenta mientras sst-init termina las migraciones
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+      placement:
+        constraints:
+          - node.role == manager
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+      labels:
+        - traefik.enable=true
+        - traefik.http.routers.sst-api.rule=Host(`${SST_HOST:-sst.devops.hesegoingenieria.com}`) && PathPrefix(`/api`)
+        - traefik.http.routers.sst-api.priority=20
+        - traefik.http.services.sst-api.loadbalancer.server.port=4000
+        - traefik.http.routers.sst-api.service=sst-api
+        - traefik.http.routers.sst-api.tls.certresolver=letsencryptresolver
+        - traefik.http.routers.sst-api.entrypoints=websecure
+        - traefik.http.routers.sst-api.tls=true
+
+  # Base, roles, migraciones, permisos, catálogo y administrador inicial.
+  # Corre en cada despliegue y termina (estado Complete). Todo es idempotente.
+  sst-init:
+    image: ${DOCKERHUB_NAMESPACE}/sst-init:${SST_IMAGE_TAG:-latest}
+
+    networks:
+      - hesegonet
+
+    environment:
+      - TZ=America/Bogota
+      - PGHOST=fact-db
+      - PGPORT=5432
+      - SST_DB_NAME=sst_hesego
+      - SST_OWNER_USER=sst_owner
+      - SST_OWNER_PASSWORD=${SST_OWNER_PASSWORD}
+      - SST_APP_USER=sst_app
+      - SST_APP_PASSWORD=${SST_APP_PASSWORD}
+      ## 🛠️ Solo para crear la base y los roles la primera vez (puede quitarse después)
+      - POSTGRES_SUPERUSER=postgres
+      - POSTGRES_SUPERUSER_PASSWORD=${POSTGRES_SUPERUSER_PASSWORD:-}
+      ## 🌱 Semillas
+      - ADMIN_EMAIL=${SST_ADMIN_EMAIL}
+      - ADMIN_PASSWORD=${SST_ADMIN_PASSWORD}
+
+    deploy:
+      mode: replicated
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+      placement:
+        constraints:
+          - node.role == manager
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+
+  # Respaldo diario opcional de la base sst_hesego (pg_dump). Actívelo con SST_BACKUP_REPLICAS=1.
+  sst-backup:
     image: postgres:16-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
-      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
-      TZ: ${TZ:-America/Bogota}
-    # No published ports: the database is reachable only inside the stack network.
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    networks:
-      - internal
-    healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 20s
-    deploy:
-      resources:
-        limits:
-          memory: ${DB_MEMORY_LIMIT:-512M}
-    logging: *default-logging
 
-  api:
-    image: ${IMAGE_PREFIX:-sst-hesego}/api:${IMAGE_TAG:-latest}
-    build:
-      context: .
-      dockerfile: apps/api/Dockerfile
-    restart: unless-stopped
-    init: true
-    depends_on:
-      db:
-        condition: service_healthy
-    environment:
-      NODE_ENV: production
-      TZ: ${TZ:-America/Bogota}
-      API_PORT: 4000
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
-      PUBLIC_URL: ${PUBLIC_URL:?PUBLIC_URL is required}
-      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET is required}
-      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is required}
-      JWT_ACCESS_TTL: ${JWT_ACCESS_TTL:-15m}
-      JWT_REFRESH_TTL: ${JWT_REFRESH_TTL:-7d}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:?ADMIN_EMAIL is required}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD is required}
-      STORAGE_DRIVER: local
-      STORAGE_LOCAL_DIR: /data/evidencias
-      UPLOAD_MAX_MB: ${UPLOAD_MAX_MB:-15}
-      MAIL_ENABLED: ${MAIL_ENABLED:-false}
-      SMTP_HOST: ${SMTP_HOST:-}
-      SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_SECURE: ${SMTP_SECURE:-false}
-      SMTP_USER: ${SMTP_USER:-}
-      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-      SMTP_FROM: ${SMTP_FROM:-}
     volumes:
-      - evidencias:/data/evidencias
-    networks:
-      - internal
-      - edge
-    ports:
-      - '${API_BIND:-127.0.0.1}:${API_HOST_PORT:-4000}:4000'
-    deploy:
-      resources:
-        limits:
-          memory: ${API_MEMORY_LIMIT:-512M}
-    logging: *default-logging
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+      - sst_backups:/backups
 
-  web:
-    image: ${IMAGE_PREFIX:-sst-hesego}/web:${IMAGE_TAG:-latest}
-    build:
-      context: .
-      dockerfile: apps/web/Dockerfile
-    restart: unless-stopped
-    init: true
-    depends_on:
-      api:
-        condition: service_healthy
-    environment:
-      NODE_ENV: production
-      TZ: ${TZ:-America/Bogota}
-      PORT: 3000
-      API_INTERNAL_URL: http://api:4000
     networks:
-      - internal
-      - edge
-    ports:
-      - '${WEB_BIND:-127.0.0.1}:${WEB_HOST_PORT:-3000}:3000'
-    deploy:
-      resources:
-        limits:
-          memory: ${WEB_MEMORY_LIMIT:-384M}
-    logging: *default-logging
+      - hesegonet
 
-  # Optional daily pg_dump. Enable with COMPOSE_PROFILES=backup.
-  backup:
-    image: postgres:16-alpine
-    profiles: ['backup']
-    restart: unless-stopped
-    depends_on:
-      db:
-        condition: service_healthy
     environment:
-      PGHOST: db
-      PGUSER: ${POSTGRES_USER}
-      PGPASSWORD: ${POSTGRES_PASSWORD}
-      PGDATABASE: ${POSTGRES_DB}
-      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
-      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
-      TZ: ${TZ:-America/Bogota}
-    volumes:
-      - backups:/backups
-    # Inline so the stack also works when pasted into Portainer's web editor (no repo files).
+      - TZ=America/Bogota
+      - PGHOST=fact-db
+      - PGUSER=sst_owner
+      - PGPASSWORD=${SST_OWNER_PASSWORD}
+      - PGDATABASE=sst_hesego
+      - BACKUP_RETENTION_DAYS=${SST_BACKUP_RETENTION_DAYS:-14}
+      - BACKUP_INTERVAL_SECONDS=${SST_BACKUP_INTERVAL_SECONDS:-86400}
+
     entrypoint:
       - /bin/sh
       - -c
@@ -148,28 +187,27 @@ services:
           find /backups -name '*.dump' -mtime +"$${BACKUP_RETENTION_DAYS}" -delete
           sleep "$${BACKUP_INTERVAL_SECONDS}"
         done
-    networks:
-      - internal
-    healthcheck:
-      test: ['CMD-SHELL', 'find /backups -name "*.dump" -mmin -1500 | grep -q . || exit 1']
-      interval: 1h
-      timeout: 10s
-      retries: 1
-      start_period: 10m
+
     deploy:
+      mode: replicated
+      replicas: ${SST_BACKUP_REPLICAS:-0}
+      placement:
+        constraints:
+          - node.role == manager
       resources:
         limits:
-          memory: ${BACKUP_MEMORY_LIMIT:-256M}
-    logging: *default-logging
+          cpus: '0.25'
+          memory: 256M
 
-networks:
-  # Exclusive to this stack, no outbound internet: only db and backup live here alone.
-  internal:
-    internal: true
-  # Outbound access (SMTP, etc.) and host port bindings for web and api.
-  edge:
+## ------------------------------- SST ------------------------------- ##
 
 volumes:
-  pgdata:
-  evidencias:
-  backups:
+  sst_evidencias:
+    name: sst_evidencias
+  sst_backups:
+    name: sst_backups
+
+networks:
+  hesegonet:
+    name: hesegonet
+    external: true

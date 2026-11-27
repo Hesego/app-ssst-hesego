@@ -5,14 +5,14 @@
   "description": "App SST Hesego API (NestJS)",
   "files": [
     "dist",
+    "dist-seed",
     "prisma",
     "prisma.config.ts"
   ],
   "scripts": {
-    "build": "prisma generate && nest build",
+    "build": "prisma generate && nest build && tsc -p tsconfig.seed.json",
     "dev": "prisma generate && nest start --watch",
     "start": "node dist/main",
-    "start:migrate": "prisma migrate deploy && node dist/main",
     "typecheck": "prisma generate && tsc -p tsconfig.json --noEmit",
     "test": "prisma generate && node --experimental-vm-modules node_modules/jest/bin/jest.js --passWithNoTests",
     "test:e2e": "prisma generate && node --experimental-vm-modules node_modules/jest/bin/jest.js --config ./test/jest-e2e.json",
@@ -20,7 +20,8 @@
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
     "db:seed": "prisma db seed",
-    "seed:build": "tsx prisma/seed/build.ts"
+    "seed:build": "tsx prisma/seed/build.ts",
+    "db:seed:compiled": "node dist-seed/prisma/seed/index.js"
   },
   "dependencies": {
     "@hesego/shared": "workspace:*",

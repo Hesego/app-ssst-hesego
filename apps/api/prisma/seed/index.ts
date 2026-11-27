@@ -4,12 +4,12 @@
  * - Creates the first administrator from ADMIN_EMAIL / ADMIN_PASSWORD if no admin exists.
  * Idempotent: running it twice does not duplicate data.
  */
-import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { hash } from 'argon2';
 import { config } from 'dotenv';
 import { PrismaClient } from '../../src/generated/prisma/client';
+import catalogJson from './catalog.json';
 import type { Catalog } from './types';
 
 config({
@@ -129,9 +129,8 @@ async function main() {
   if (!connectionString) throw new Error('DATABASE_URL is not set.');
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
   try {
-    const catalog = JSON.parse(
-      await readFile(path.join(__dirname, 'catalog.json'), 'utf8'),
-    ) as Catalog;
+    // Imported (not read from disk) so the compiled seed in the init image carries the catalog.
+    const catalog = catalogJson as Catalog;
     console.log('Seeding catalog...');
     await seedCatalog(prisma, catalog);
     console.log('Seeding administrator...');

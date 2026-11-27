@@ -9,3 +9,4 @@ apps/api/src/generated
 apps/api/prisma/migrations
 apps/api/prisma/seed/catalog.json
 docs/seed-report.md
+**/dist-seed
