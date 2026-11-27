@@ -1,0 +1,177 @@
+'use client';
+
+import { roleLabel, type Role } from '@hesego/shared';
+import {
+  ClipboardCheck,
+  HardHat,
+  LayoutDashboard,
+  ListChecks,
+  LogOut,
+  Menu,
+  TriangleAlert,
+  X,
+} from 'lucide-react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Logo } from '@/components/ui/brand';
+import { Cargando } from '@/components/ui/states';
+import { useAuth } from '@/lib/auth';
+import { cn } from '@/lib/cn';
+
+interface NavItem {
+  href: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+  roles?: Role[];
+}
+
+const NAV: NavItem[] = [
+  { href: '/', label: 'Panel', icon: LayoutDashboard },
+  {
+    href: '/auditorias',
+    label: 'Auditoría legal',
+    icon: ClipboardCheck,
+    roles: ['ADMIN', 'PROFESIONAL_SST'],
+  },
+  {
+    href: '/inspecciones',
+    label: 'Inspecciones',
+    icon: HardHat,
+    roles: ['ADMIN', 'PROFESIONAL_SST', 'INSPECTOR'],
+  },
+  { href: '/hallazgos', label: 'Hallazgos', icon: TriangleAlert },
+  {
+    href: '/catalogo',
+    label: 'Listas de chequeo',
+    icon: ListChecks,
+    roles: ['ADMIN', 'PROFESIONAL_SST'],
+  },
+];
+
+/** Authenticated layout: header with the logo (top-left), navigation and the user menu. */
+export function AppShell({ children }: { children: ReactNode }) {
+  const { estado, user, logout, tieneRol } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [menuAbierto, setMenuAbierto] = useState(false);
+
+  useEffect(() => {
+    if (estado === 'anonimo') router.replace('/login');
+  }, [estado, router]);
+
+  if (estado !== 'autenticado' || !user) {
+    return (
+      <div className="mx-auto max-w-6xl px-4">
+        <Cargando texto="Verificando tu sesión…" />
+      </div>
+    );
+  }
+
+  const items = NAV.filter((i) => !i.roles || tieneRol(...i.roles));
+  const activo = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
+
+  return (
+    <div className="min-h-dvh">
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-blanco focus:px-4 focus:py-2"
+      >
+        Saltar al contenido
+      </a>
+      <header className="border-b-[1.5px] border-linea bg-blanco">
+        <div className="mx-auto flex max-w-7xl items-center gap-6 px-4">
+          <Link href="/" aria-label="Ir al panel" className="-my-2 -ml-5">
+            <Logo alto={80} />
+          </Link>
+          <nav aria-label="Principal" className="hidden flex-1 items-center gap-1 lg:flex">
+            {items.map(({ href, label, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={activo(href) ? 'page' : undefined}
+                className={cn(
+                  'etiqueta flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm',
+                  activo(href)
+                    ? 'bg-papel text-teal-profundo'
+                    : 'text-texto-secundario hover:text-ink',
+                )}
+              >
+                <Icon aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <div className="ml-auto hidden items-center gap-4 lg:flex">
+            <div className="text-right">
+              <p className="font-bold leading-tight">{user.nombre}</p>
+              <p className="text-sm text-metadatos">{roleLabel[user.role]}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void logout()}
+              className="etiqueta flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-texto-secundario hover:text-ink"
+            >
+              <LogOut aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+              Cerrar sesión
+            </button>
+          </div>
+          <button
+            type="button"
+            className="ml-auto flex min-h-11 min-w-11 items-center justify-center rounded-xl lg:hidden"
+            aria-expanded={menuAbierto}
+            aria-controls="menu-movil"
+            aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'}
+            onClick={() => setMenuAbierto((v) => !v)}
+          >
+            {menuAbierto ? (
+              <X className="h-6 w-6" strokeWidth={2} />
+            ) : (
+              <Menu className="h-6 w-6" strokeWidth={2} />
+            )}
+          </button>
+        </div>
+        {menuAbierto && (
+          <nav
+            id="menu-movil"
+            aria-label="Principal"
+            className="border-t-[1.5px] border-linea px-4 py-3 lg:hidden"
+          >
+            {items.map(({ href, label, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                onClick={() => setMenuAbierto(false)}
+                aria-current={activo(href) ? 'page' : undefined}
+                className={cn(
+                  'etiqueta flex min-h-12 items-center gap-3 rounded-xl px-3 text-base',
+                  activo(href) ? 'bg-papel text-teal-profundo' : 'text-texto-secundario',
+                )}
+              >
+                <Icon aria-hidden="true" className="h-5 w-5" strokeWidth={2} />
+                {label}
+              </Link>
+            ))}
+            <div className="mt-3 flex items-center justify-between border-t-[1.5px] border-linea pt-3">
+              <div>
+                <p className="font-bold">{user.nombre}</p>
+                <p className="text-sm text-metadatos">{roleLabel[user.role]}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => void logout()}
+                className="etiqueta flex min-h-11 items-center gap-2 px-3 text-sm text-texto-secundario"
+              >
+                <LogOut aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+                Cerrar sesión
+              </button>
+            </div>
+          </nav>
+        )}
+      </header>
+      <main id="contenido" className="mx-auto max-w-7xl px-4 py-8 sm:py-10">
+        {children}
+      </main>
+    </div>
+  );
+}

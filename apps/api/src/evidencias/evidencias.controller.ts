@@ -77,6 +77,15 @@ export class EvidenciasController {
     return this.evidencias.registrar(archivo, body, actor);
   }
 
+  @Get('respuestas/:id/evidencias')
+  @ApiOperation({ summary: 'Evidencias de una respuesta de auditoría o inspección' })
+  porRespuesta(
+    @Param('id', idPipe) respuestaId: string,
+    @CurrentUser() actor: RequestUser,
+  ): Promise<EvidenciaDto[]> {
+    return this.evidencias.listarPorRespuesta(respuestaId, actor);
+  }
+
   @Get('acciones/:id/evidencias')
   @ApiOperation({ summary: 'Evidencias de una acción' })
   porAccion(

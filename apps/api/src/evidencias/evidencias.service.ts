@@ -251,6 +251,24 @@ export class EvidenciasService {
     return rows.map((r) => this.toDto(r));
   }
 
+  async listarPorRespuesta(respuestaId: string, actor: Actor): Promise<EvidenciaDto[]> {
+    const respuesta = await this.prisma.respuesta.findUnique({
+      where: { id: respuestaId },
+      select: { ejecucion: { select: { responsableId: true } } },
+    });
+    if (!respuesta)
+      throw new NotFoundException('No encontramos esa respuesta. Actualiza la página.');
+    if (!this.puedeGestionarEjecucion(actor, respuesta.ejecucion.responsableId)) {
+      throw new ForbiddenException(SIN_PERMISO_VER_EVIDENCIA);
+    }
+    const rows = await this.prisma.evidencia.findMany({
+      where: { respuestaId, deletedAt: null },
+      include: evidenciaInclude,
+      orderBy: { createdAt: 'asc' },
+    });
+    return rows.map((r) => this.toDto(r));
+  }
+
   /** Evidence that closed findings of a legal requirement (support for the next audit). */
   async listarPorRequisito(clave: string, actor: Actor): Promise<EvidenciaDto[]> {
     if (!ROLES_SUPERVISION.includes(actor.role))

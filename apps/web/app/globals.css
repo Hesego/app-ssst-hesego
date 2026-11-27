@@ -1,18 +1,118 @@
 @import 'tailwindcss';
 
 /*
- * Brand tokens (Manual de Marca Hesego v1.1) are defined in step 11 (design system).
- * Only the page background and ink text are set here so the scaffold is on-brand.
+ * Glacial Indifference (body text) is not on Google Fonts: it is served from /fonts.
+ * TODO: add GlacialIndifference-Regular.woff2 and GlacialIndifference-Bold.woff2 to
+ * apps/web/public/fonts (source: docs/fuentes/fonts). Until then Arial is used.
  */
-:root {
-  --color-papel: #f1f5f7;
+@font-face {
+  font-family: 'Glacial Indifference';
+  src: url('/fonts/GlacialIndifference-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Glacial Indifference';
+  src: url('/fonts/GlacialIndifference-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/*
+ * Brand tokens · Manual de Marca Hesego v1.1 (application palette).
+ * Logo colors (#006C79, #008797, #00A3B3, #00AFBA) live only inside the logo file.
+ */
+@theme {
   --color-ink: #14313b;
+  --color-teal-vivo: #00aec6; /* fills, bars, gradients only: never text on light (2.7:1) */
+  --color-teal-profundo: #0a7d8c; /* teal text only on white (4.9:1) */
+  --color-naranja: #ff6b1a; /* CTAs, fills or large text */
+  --color-naranja-profundo: #b45309; /* orange for small text */
+  --color-ambar: #e0a00e; /* only in gradients next to orange */
+  --color-verde: #12a594; /* success: large figures or fills only */
+  --color-navy: #0e4a57;
+  --color-navy-oscuro: #0a343e;
+  --color-papel: #f1f5f7;
+  --color-blanco: #ffffff;
+  --color-linea: #e2eaed;
+  --color-texto-secundario: #3b565f;
+  --color-metadatos: #4e646e;
+  /* On navy */
+  --color-navy-kicker: #6fd9e6;
+  --color-navy-texto: #eaf6f8;
+  --color-navy-texto-suave: #bfe3e9;
+  --color-navy-cifra: #ffb980;
+  /* TODO: por validar con Comunicaciones. Taken from the "NO" badges of the brand manual
+     (p. 9, 17, 20). Only for errors and "NO" answers. */
+  --color-danger: #c1392b;
+
+  --font-titular: var(--font-anton), 'Arial Black', Arial, sans-serif;
+  --font-cuerpo: 'Glacial Indifference', Arial, sans-serif;
+  --font-etiqueta: var(--font-rajdhani), 'Arial Black', Arial, sans-serif;
+  --font-cifra: var(--font-saira), 'Arial Black', Arial, sans-serif;
+
+  --radius-tarjeta: 16px;
+  --shadow-tarjeta: 0 1px 2px rgb(14 74 87 / 0.06), 0 8px 24px -12px rgb(14 74 87 / 0.18);
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   background: var(--color-papel);
   color: var(--color-ink);
-  font-family: Arial, sans-serif;
-  font-size: 1rem;
+  font-family: var(--font-cuerpo);
+  font-size: 1rem; /* never below 16 px on screen */
   line-height: 1.6;
+}
+
+/* Visible keyboard focus everywhere. */
+:focus-visible {
+  outline: 3px solid var(--color-teal-profundo);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Motion only as a response to user actions, and never when reduced motion is requested. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer components {
+  /* Anton headlines: uppercase, line-height 1.0, one idea per headline. */
+  .titular {
+    font-family: var(--font-titular);
+    text-transform: uppercase;
+    line-height: 1;
+    letter-spacing: 0.01em;
+  }
+
+  /* Rajdhani Bold kickers, chips, labels and table headers. */
+  .etiqueta {
+    font-family: var(--font-etiqueta);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+
+  /* Saira Condensed ExtraBold: big figures only. */
+  .cifra {
+    font-family: var(--font-cifra);
+    font-weight: 800;
+    line-height: 0.9;
+  }
 }
