@@ -1,0 +1,460 @@
+// App SST Hesego · data model
+// Conventions:
+// - Table and column names in snake_case via @@map / @map.
+// - Soft delete through `deletedAt` (nothing is physically deleted).
+// - `HistorialEvento` is append-only (enforced by a DB trigger in the initial migration).
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================================
+// Enums (keep in sync with packages/shared/src/enums.ts)
+// ============================================================================
+
+enum Role {
+  ADMIN
+  PROFESIONAL_SST
+  INSPECTOR
+  RESPONSABLE
+}
+
+enum TipoFormato {
+  AUDITORIA_LEGAL
+  INSPECCION
+}
+
+enum CatalogoVersionEstado {
+  BORRADOR
+  VIGENTE
+  ARCHIVADA
+}
+
+enum RespuestaValor {
+  SI
+  NO
+  NA
+}
+
+enum EjecucionEstado {
+  EN_CURSO
+  FINALIZADA
+}
+
+enum HallazgoEstado {
+  ABIERTO
+  EN_GESTION
+  CERRADO
+}
+
+enum AccionEstado {
+  PENDIENTE
+  EN_PROCESO
+  EJECUTADA
+  EN_VERIFICACION
+  EFICAZ
+  NO_EFICAZ
+}
+
+enum HistorialEntidad {
+  USUARIO
+  AREA
+  CATALOGO
+  EJECUCION
+  RESPUESTA
+  HALLAZGO
+  ACCION
+  EVIDENCIA
+}
+
+enum AlertaTipo {
+  ACCION_VENCIDA
+  ACCION_POR_VENCER
+  ACCION_ASIGNADA
+  VERIFICACION_PENDIENTE
+}
+
+// ============================================================================
+// Users, auth and areas
+// ============================================================================
+
+model User {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  email        String    @unique
+  nombre       String
+  cargo        String?
+  passwordHash String    @map("password_hash")
+  role         Role
+  activo       Boolean   @default(true)
+  areaId       String?   @map("area_id") @db.Uuid
+  area         Area?     @relation(fields: [areaId], references: [id])
+  lastLoginAt  DateTime? @map("last_login_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  deletedAt    DateTime? @map("deleted_at")
+
+  refreshTokens       RefreshToken[]
+  ejecuciones         Ejecucion[]       @relation("EjecucionResponsable")
+  respuestas          Respuesta[]       @relation("RespuestaAutor")
+  hallazgosCreados    Hallazgo[]        @relation("HallazgoCreador")
+  hallazgosCerrados   Hallazgo[]        @relation("HallazgoCerrador")
+  accionesAsignadas   Accion[]          @relation("AccionResponsable")
+  accionesCreadas     Accion[]          @relation("AccionCreador")
+  accionesEjecutadas  Accion[]          @relation("AccionEjecutor")
+  accionesVerificadas Accion[]          @relation("AccionVerificador")
+  evidencias          Evidencia[]
+  historial           HistorialEvento[]
+  alertas             Alerta[]
+  versionesPublicadas FormatoVersion[]  @relation("VersionPublicador")
+
+  @@map("usuario")
+}
+
+model RefreshToken {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  user         User      @relation(fields: [userId], references: [id])
+  tokenHash    String    @unique @map("token_hash")
+  expiresAt    DateTime  @map("expires_at")
+  revokedAt    DateTime? @map("revoked_at")
+  replacedById String?   @map("replaced_by_id") @db.Uuid
+  userAgent    String?   @map("user_agent")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("refresh_token")
+}
+
+/// Area or site (sede) where inspections happen and users belong.
+model Area {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  nombre      String    @unique
+  sede        String?
+  descripcion String?
+  activo      Boolean   @default(true)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  usuarios    User[]
+  ejecuciones Ejecucion[]
+  hallazgos   Hallazgo[]
+  evidencias  Evidencia[]
+
+  @@map("area")
+}
+
+// ============================================================================
+// Versioned catalog: Formato -> FormatoVersion -> Bloque -> Item -> Norma
+// ============================================================================
+
+model Formato {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  codigo    String           @unique
+  nombre    String
+  tipo      TipoFormato
+  createdAt DateTime         @default(now()) @map("created_at")
+  versiones FormatoVersion[]
+
+  @@map("formato")
+}
+
+/// Immutable once VIGENTE: executions keep a reference to the version they used.
+model FormatoVersion {
+  id             String                @id @default(uuid(7)) @db.Uuid
+  formatoId      String                @map("formato_id") @db.Uuid
+  formato        Formato               @relation(fields: [formatoId], references: [id])
+  version        Int
+  estado         CatalogoVersionEstado @default(BORRADOR)
+  /// Version label printed on the source document, e.g. "01".
+  etiqueta       String?
+  notas          String?
+  vigenteDesde   DateTime?             @map("vigente_desde")
+  publicadaPorId String?               @map("publicada_por_id") @db.Uuid
+  publicadaPor   User?                 @relation("VersionPublicador", fields: [publicadaPorId], references: [id])
+  createdAt      DateTime              @default(now()) @map("created_at")
+
+  bloques     Bloque[]
+  ejecuciones Ejecucion[]
+
+  @@unique([formatoId, version])
+  @@map("formato_version")
+}
+
+model Bloque {
+  id        String         @id @default(uuid(7)) @db.Uuid
+  versionId String         @map("version_id") @db.Uuid
+  version   FormatoVersion @relation(fields: [versionId], references: [id])
+  /// Stable key across versions, e.g. "LEGAL-B01".
+  clave     String
+  orden     Int
+  titulo    String
+  items     Item[]
+
+  @@unique([versionId, clave])
+  @@unique([versionId, orden])
+  @@map("bloque")
+}
+
+model Item {
+  id                         String      @id @default(uuid(7)) @db.Uuid
+  bloqueId                   String      @map("bloque_id") @db.Uuid
+  bloque                     Bloque      @relation(fields: [bloqueId], references: [id])
+  /// Stable key across versions (e.g. "LEGAL-B01-I03", "INSP-12"); evidence from closed findings links here.
+  clave                      String
+  orden                      Int
+  /// Item number in the source Excel, for traceability.
+  numeroOrigen               Int?        @map("numero_origen")
+  texto                      String
+  evidenciasEsperadas        String?     @map("evidencias_esperadas")
+  /// Free text item ("(Otros)") where the inspector describes the condition.
+  esAbierto                  Boolean     @default(false) @map("es_abierto")
+  /// The item text itself contains a legal figure that legal must validate.
+  requiereValidacionJuridica Boolean     @default(false) @map("requiere_validacion_juridica")
+  notaValidacion             String?     @map("nota_validacion")
+  normas                     ItemNorma[]
+  respuestas                 Respuesta[]
+  hallazgos                  Hallazgo[]
+
+  @@unique([bloqueId, clave])
+  @@index([clave])
+  @@map("item")
+}
+
+model Norma {
+  id                         String      @id @default(uuid(7)) @db.Uuid
+  /// Citation as written, e.g. "Decreto 1072 de 2015".
+  nombre                     String      @unique
+  requiereValidacionJuridica Boolean     @default(false) @map("requiere_validacion_juridica")
+  /// Why it must be validated, e.g. which older norm it replaces.
+  notaValidacion             String?     @map("nota_validacion")
+  createdAt                  DateTime    @default(now()) @map("created_at")
+  items                      ItemNorma[]
+
+  @@map("norma")
+}
+
+model ItemNorma {
+  itemId  String @map("item_id") @db.Uuid
+  item    Item   @relation(fields: [itemId], references: [id])
+  normaId String @map("norma_id") @db.Uuid
+  norma   Norma  @relation(fields: [normaId], references: [id])
+
+  @@id([itemId, normaId])
+  @@map("item_norma")
+}
+
+// ============================================================================
+// Executions (legal audit or field inspection) and answers
+// ============================================================================
+
+model Ejecucion {
+  id            String          @id @default(uuid(7)) @db.Uuid
+  /// Human-friendly sequence, shown as AUD-0001 / INS-0001.
+  consecutivo   Int             @default(autoincrement())
+  tipo          TipoFormato
+  versionId     String          @map("version_id") @db.Uuid
+  version       FormatoVersion  @relation(fields: [versionId], references: [id])
+  areaId        String?         @map("area_id") @db.Uuid
+  area          Area?           @relation(fields: [areaId], references: [id])
+  responsableId String          @map("responsable_id") @db.Uuid
+  responsable   User            @relation("EjecucionResponsable", fields: [responsableId], references: [id])
+  estado        EjecucionEstado @default(EN_CURSO)
+  fecha         DateTime        @default(now())
+  observaciones String?
+  finalizadaAt  DateTime?       @map("finalizada_at")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+  deletedAt     DateTime?       @map("deleted_at")
+
+  respuestas Respuesta[]
+  hallazgos  Hallazgo[]
+
+  @@unique([consecutivo])
+  @@index([tipo, estado])
+  @@map("ejecucion")
+}
+
+model Respuesta {
+  id               String         @id @default(uuid(7)) @db.Uuid
+  ejecucionId      String         @map("ejecucion_id") @db.Uuid
+  ejecucion        Ejecucion      @relation(fields: [ejecucionId], references: [id])
+  itemId           String         @map("item_id") @db.Uuid
+  item             Item           @relation(fields: [itemId], references: [id])
+  valor            RespuestaValor
+  observaciones    String?
+  /// Text for "(Otros)" items.
+  textoAbierto     String?        @map("texto_abierto")
+  /// "Responsable" column of the legal checklist (who answers for the requirement).
+  responsableTexto String?        @map("responsable_texto")
+  autorId          String         @map("autor_id") @db.Uuid
+  autor            User           @relation("RespuestaAutor", fields: [autorId], references: [id])
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
+
+  hallazgo   Hallazgo?
+  evidencias Evidencia[]
+
+  @@unique([ejecucionId, itemId])
+  @@map("respuesta")
+}
+
+// ============================================================================
+// Unified findings and action plans
+// ============================================================================
+
+model Hallazgo {
+  id          String         @id @default(uuid(7)) @db.Uuid
+  /// Human-friendly sequence, shown as H-0001.
+  consecutivo Int            @default(autoincrement())
+  tipoFormato TipoFormato    @map("tipo_formato")
+  ejecucionId String         @map("ejecucion_id") @db.Uuid
+  ejecucion   Ejecucion      @relation(fields: [ejecucionId], references: [id])
+  itemId      String         @map("item_id") @db.Uuid
+  item        Item           @relation(fields: [itemId], references: [id])
+  respuestaId String         @unique @map("respuesta_id") @db.Uuid
+  respuesta   Respuesta      @relation(fields: [respuestaId], references: [id])
+  areaId      String?        @map("area_id") @db.Uuid
+  area        Area?          @relation(fields: [areaId], references: [id])
+  descripcion String
+  estado      HallazgoEstado @default(ABIERTO)
+  createdById String         @map("created_by_id") @db.Uuid
+  createdBy   User           @relation("HallazgoCreador", fields: [createdById], references: [id])
+  closedAt    DateTime?      @map("closed_at")
+  closedById  String?        @map("closed_by_id") @db.Uuid
+  closedBy    User?          @relation("HallazgoCerrador", fields: [closedById], references: [id])
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+  deletedAt   DateTime?      @map("deleted_at")
+
+  acciones  Accion[]
+  historial HistorialEvento[]
+
+  @@unique([consecutivo])
+  @@index([estado])
+  @@index([tipoFormato, estado])
+  @@map("hallazgo")
+}
+
+model Accion {
+  id                     String       @id @default(uuid(7)) @db.Uuid
+  hallazgoId             String       @map("hallazgo_id") @db.Uuid
+  hallazgo               Hallazgo     @relation(fields: [hallazgoId], references: [id])
+  /// 1, 2, 3... per finding. A new one is created when the previous was not effective.
+  numero                 Int
+  descripcion            String
+  responsableId          String       @map("responsable_id") @db.Uuid
+  responsable            User         @relation("AccionResponsable", fields: [responsableId], references: [id])
+  fechaLimite            DateTime     @map("fecha_limite") @db.Date
+  estado                 AccionEstado @default(PENDIENTE)
+  avance                 String?
+  descripcionEjecucion   String?      @map("descripcion_ejecucion")
+  ejecutadaAt            DateTime?    @map("ejecutada_at")
+  ejecutadaPorId         String?      @map("ejecutada_por_id") @db.Uuid
+  ejecutadaPor           User?        @relation("AccionEjecutor", fields: [ejecutadaPorId], references: [id])
+  /// Execution date compared with fechaLimite to measure on-time compliance.
+  aTiempo                Boolean?     @map("a_tiempo")
+  verificadaAt           DateTime?    @map("verificada_at")
+  verificadaPorId        String?      @map("verificada_por_id") @db.Uuid
+  verificadaPor          User?        @relation("AccionVerificador", fields: [verificadaPorId], references: [id])
+  eficaz                 Boolean?
+  comentarioVerificacion String?      @map("comentario_verificacion")
+  /// Set by the daily job the first time the action is found overdue.
+  vencidaNotificadaAt    DateTime?    @map("vencida_notificada_at")
+  createdById            String       @map("created_by_id") @db.Uuid
+  createdBy              User         @relation("AccionCreador", fields: [createdById], references: [id])
+  createdAt              DateTime     @default(now()) @map("created_at")
+  updatedAt              DateTime     @updatedAt @map("updated_at")
+  deletedAt              DateTime?    @map("deleted_at")
+
+  evidencias Evidencia[]
+  historial  HistorialEvento[]
+  alertas    Alerta[]
+
+  @@unique([hallazgoId, numero])
+  @@index([responsableId, estado])
+  @@index([estado, fechaLimite])
+  @@map("accion")
+}
+
+// ============================================================================
+// Evidence files
+// ============================================================================
+
+model Evidencia {
+  id             String     @id @default(uuid(7)) @db.Uuid
+  storageKey     String     @unique @map("storage_key")
+  nombreOriginal String     @map("nombre_original")
+  mimeType       String     @map("mime_type")
+  tamanoBytes    Int        @map("tamano_bytes")
+  sha256         String
+  /// Capture time for photos (from the device or upload time), stored automatically.
+  tomadaAt       DateTime   @default(now()) @map("tomada_at")
+  areaId         String?    @map("area_id") @db.Uuid
+  area           Area?      @relation(fields: [areaId], references: [id])
+  descripcion    String?
+  respuestaId    String?    @map("respuesta_id") @db.Uuid
+  respuesta      Respuesta? @relation(fields: [respuestaId], references: [id])
+  accionId       String?    @map("accion_id") @db.Uuid
+  accion         Accion?    @relation(fields: [accionId], references: [id])
+  /// Stable key of the legal requirement this evidence supports (set when it closes a legal finding).
+  requisitoClave String?    @map("requisito_clave")
+  subidaPorId    String     @map("subida_por_id") @db.Uuid
+  subidaPor      User       @relation(fields: [subidaPorId], references: [id])
+  createdAt      DateTime   @default(now()) @map("created_at")
+  deletedAt      DateTime?  @map("deleted_at")
+
+  @@index([requisitoClave])
+  @@index([accionId])
+  @@index([respuestaId])
+  @@map("evidencia")
+}
+
+// ============================================================================
+// Append-only history and in-app alerts
+// ============================================================================
+
+model HistorialEvento {
+  id             BigInt           @id @default(autoincrement())
+  entidad        HistorialEntidad
+  entidadId      String           @map("entidad_id") @db.Uuid
+  /// Event type, e.g. CREADO, ESTADO_CAMBIADO, COMENTARIO, EVIDENCIA_AGREGADA.
+  tipo           String
+  estadoAnterior String?          @map("estado_anterior")
+  estadoNuevo    String?          @map("estado_nuevo")
+  comentario     String?
+  datos          Json?
+  hallazgoId     String?          @map("hallazgo_id") @db.Uuid
+  hallazgo       Hallazgo?        @relation(fields: [hallazgoId], references: [id])
+  accionId       String?          @map("accion_id") @db.Uuid
+  accion         Accion?          @relation(fields: [accionId], references: [id])
+  userId         String?          @map("user_id") @db.Uuid
+  user           User?            @relation(fields: [userId], references: [id])
+  createdAt      DateTime         @default(now()) @map("created_at")
+
+  @@index([entidad, entidadId])
+  @@index([hallazgoId])
+  @@map("historial_evento")
+}
+
+model Alerta {
+  id        String     @id @default(uuid(7)) @db.Uuid
+  userId    String     @map("user_id") @db.Uuid
+  user      User       @relation(fields: [userId], references: [id])
+  tipo      AlertaTipo
+  titulo    String
+  mensaje   String
+  accionId  String?    @map("accion_id") @db.Uuid
+  accion    Accion?    @relation(fields: [accionId], references: [id])
+  leidaAt   DateTime?  @map("leida_at")
+  createdAt DateTime   @default(now()) @map("created_at")
+
+  @@index([userId, leidaAt])
+  @@map("alerta")
+}

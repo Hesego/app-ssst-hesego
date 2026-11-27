@@ -3,7 +3,8 @@ import type { Config } from 'jest';
 const config: Config = {
   moduleFileExtensions: ['js', 'json', 'ts'],
   rootDir: '.',
-  testRegex: 'src/.*\\.spec\\.ts$',
+  testRegex: '(src|prisma)/.*\\.spec\\.ts$',
+  testPathIgnorePatterns: ['/node_modules/', '/src/generated/'],
   transform: {
     '^.+\\.(t|j)s$': 'ts-jest',
   },

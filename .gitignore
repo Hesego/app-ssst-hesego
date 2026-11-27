@@ -29,3 +29,6 @@ Thumbs.db
 
 # next
 next-env.d.ts
+
+# prisma generated client
+apps/api/src/generated/

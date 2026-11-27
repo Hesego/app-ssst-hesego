@@ -13,6 +13,7 @@ export default tseslint.config(
       '**/coverage/**',
       '**/next-env.d.ts',
       'apps/web/**',
+      'apps/api/src/generated/**',
     ],
   },
   js.configs.recommended,
