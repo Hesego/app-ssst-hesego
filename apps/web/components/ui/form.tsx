@@ -1,10 +1,10 @@
 import { CircleAlert } from 'lucide-react';
 import {
   useId,
+  type ComponentProps,
   type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
-  type TextareaHTMLAttributes,
 } from 'react';
 import { cn } from '@/lib/cn';
 
@@ -53,7 +53,7 @@ export function Entrada({ className, ...props }: InputHTMLAttributes<HTMLInputEl
   return <input className={cn(CONTROL, 'min-h-11', className)} {...props} />;
 }
 
-export function AreaTexto({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export function AreaTexto({ className, ...props }: ComponentProps<'textarea'>) {
   return <textarea className={cn(CONTROL, 'min-h-24 resize-y', className)} {...props} />;
 }
 

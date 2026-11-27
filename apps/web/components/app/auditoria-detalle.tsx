@@ -1,15 +1,9 @@
 'use client';
 
-import type {
-  BloqueEjecucionDto,
-  CriterioEjecucionDto,
-  EjecucionDetalleDto,
-  RespuestaValor,
-} from '@hesego/shared';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, FilePlus2, History, Plus, Scale, TriangleAlert, Undo2 } from 'lucide-react';
+import type { CriterioEjecucionDto, EjecucionDetalleDto, RespuestaValor } from '@hesego/shared';
+import { CheckCircle2, FilePlus2, History, Scale, TriangleAlert, Undo2 } from 'lucide-react';
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { ReglaColor } from '@/components/ui/brand';
 import { Boton } from '@/components/ui/button';
 import { Tarjeta } from '@/components/ui/card';
@@ -20,23 +14,15 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/cn';
 import { formatoFecha, formatoPorcentaje } from '@/lib/format';
+import {
+  AgregarCriterio,
+  Finalizar,
+  FormularioNoAplica,
+  useEjecucionMutation,
+  useExclusion,
+} from './ejecucion-comun';
 import { Evidencias } from './evidencias';
 import { RespuestaBotones } from './respuesta-botones';
-
-/** Shared mutation helper: every execution endpoint returns the updated detail. */
-function useEjecucionMutation<TVars>(
-  id: string,
-  request: (vars: TVars) => Promise<EjecucionDetalleDto>,
-) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: request,
-    onSuccess: (detalle) => {
-      queryClient.setQueryData(['ejecucion', id], detalle);
-      void queryClient.invalidateQueries({ queryKey: ['ejecuciones'] });
-    },
-  });
-}
 
 /** Legal audit, desktop layout: blocks with progress on the left, requirements with their expected evidence on the right. */
 export function AuditoriaDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDto }) {
@@ -164,7 +150,7 @@ export function AuditoriaDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDto
                 puedeAjustar={puedeAjustar}
               />
             ))}
-            {puedeAjustar && <AgregarCriterio ejecucionId={ejecucion.id} bloque={bloque} />}
+            {puedeAjustar && <AgregarCriterio ejecucion={ejecucion} bloque={bloque} />}
           </section>
         )}
       </div>
@@ -188,8 +174,6 @@ function CriterioAuditoria({
   const r = criterio.respuesta;
   const [observaciones, setObservaciones] = useState(r?.observaciones ?? '');
   const [responsable, setResponsable] = useState(r?.responsableTexto ?? '');
-  const [excluyendo, setExcluyendo] = useState(false);
-  const [motivo, setMotivo] = useState('');
 
   const responder = useEjecucionMutation(ejecucionId, (valor: RespuestaValor) =>
     api<EjecucionDetalleDto>(`/ejecuciones/${ejecucionId}/respuestas/${criterio.id}`, {
@@ -202,22 +186,7 @@ function CriterioAuditoria({
       },
     }),
   );
-  const excluir = useEjecucionMutation(ejecucionId, () =>
-    api<EjecucionDetalleDto>(`/ejecuciones/${ejecucionId}/exclusiones`, {
-      method: 'POST',
-      body: { itemId: criterio.id, motivo },
-    }),
-  );
-  const incluir = useEjecucionMutation(ejecucionId, (exclusionId: string) =>
-    api<EjecucionDetalleDto>(`/ejecuciones/${ejecucionId}/exclusiones/${exclusionId}`, {
-      method: 'DELETE',
-    }),
-  );
-  const quitar = useEjecucionMutation(ejecucionId, () =>
-    api<EjecucionDetalleDto>(`/ejecuciones/${ejecucionId}/criterios/${criterio.id}`, {
-      method: 'DELETE',
-    }),
-  );
+  const { excluir, incluir, quitar } = useExclusion(ejecucionId, criterio.id);
 
   const cambiosSinGuardar =
     r !== null &&
@@ -346,38 +315,12 @@ function CriterioAuditoria({
                 >
                   Quitar criterio de esta auditoría
                 </Boton>
-              ) : excluyendo ? (
-                <form
-                  className="flex flex-col gap-3"
-                  onSubmit={(e: FormEvent) => {
-                    e.preventDefault();
-                    excluir.mutate(undefined);
-                  }}
-                >
-                  <Campo etiqueta="¿Por qué no aplica en esta auditoría?">
-                    {(props) => (
-                      <Entrada
-                        {...props}
-                        value={motivo}
-                        onChange={(e) => setMotivo(e.target.value)}
-                        required
-                        minLength={5}
-                      />
-                    )}
-                  </Campo>
-                  <div className="flex gap-3">
-                    <Boton type="submit" variante="secundario" cargando={excluir.isPending}>
-                      Marcar como no aplica
-                    </Boton>
-                    <Boton type="button" variante="fantasma" onClick={() => setExcluyendo(false)}>
-                      Cancelar
-                    </Boton>
-                  </div>
-                </form>
               ) : (
-                <Boton variante="fantasma" onClick={() => setExcluyendo(true)}>
-                  No aplica en esta auditoría
-                </Boton>
+                <FormularioNoAplica
+                  tipo="AUDITORIA_LEGAL"
+                  cargando={excluir.isPending}
+                  onConfirmar={(motivo) => excluir.mutate(motivo)}
+                />
               )}
             </div>
           )}
@@ -419,135 +362,6 @@ function CriterioAuditoria({
           )}
         </aside>
       </div>
-    </Tarjeta>
-  );
-}
-
-function AgregarCriterio({
-  ejecucionId,
-  bloque,
-}: {
-  ejecucionId: string;
-  bloque: BloqueEjecucionDto;
-}) {
-  const [abierto, setAbierto] = useState(false);
-  const [texto, setTexto] = useState('');
-  const [evidencias, setEvidencias] = useState('');
-  const [normas, setNormas] = useState('');
-  const agregar = useEjecucionMutation(ejecucionId, () =>
-    api<EjecucionDetalleDto>(`/ejecuciones/${ejecucionId}/criterios`, {
-      method: 'POST',
-      body: {
-        bloqueId: bloque.id,
-        texto,
-        evidenciasEsperadas: evidencias || null,
-        normas: normas
-          .split(/[;\n]/)
-          .map((n) => n.trim())
-          .filter(Boolean),
-      },
-    }),
-  );
-
-  if (!abierto) {
-    return (
-      <div>
-        <Boton
-          variante="secundario"
-          icono={<Plus aria-hidden="true" className="h-4 w-4" strokeWidth={2} />}
-          onClick={() => setAbierto(true)}
-        >
-          Agregar criterio a esta auditoría
-        </Boton>
-      </div>
-    );
-  }
-  return (
-    <Tarjeta acento="navy" className="p-5 pt-6">
-      <p className="titular text-xl">Criterio solo para esta auditoría</p>
-      <p className="mt-1 text-sm text-metadatos">
-        No cambia la lista oficial. Para cambiarla, crea un borrador en “Listas de chequeo”.
-      </p>
-      <form
-        className="mt-4 flex flex-col gap-4"
-        onSubmit={(e: FormEvent) => {
-          e.preventDefault();
-          agregar.mutate(undefined, {
-            onSuccess: () => {
-              setAbierto(false);
-              setTexto('');
-              setEvidencias('');
-              setNormas('');
-            },
-          });
-        }}
-      >
-        <Campo etiqueta="Criterio a verificar">
-          {(p) => (
-            <AreaTexto
-              {...p}
-              value={texto}
-              onChange={(e) => setTexto(e.target.value)}
-              required
-              minLength={5}
-            />
-          )}
-        </Campo>
-        <Campo etiqueta="Evidencias esperadas (opcional)">
-          {(p) => (
-            <AreaTexto {...p} value={evidencias} onChange={(e) => setEvidencias(e.target.value)} />
-          )}
-        </Campo>
-        <Campo
-          etiqueta="Normas (opcional)"
-          ayuda='Separa cada norma con punto y coma, por ejemplo "Decreto 1072 de 2015; Ley 1562 de 2012". Quedan marcadas para validación jurídica.'
-        >
-          {(p) => <Entrada {...p} value={normas} onChange={(e) => setNormas(e.target.value)} />}
-        </Campo>
-        {agregar.error && <Aviso tono="error">{agregar.error.message}</Aviso>}
-        <div className="flex gap-3">
-          <Boton type="submit" cargando={agregar.isPending}>
-            Agregar criterio
-          </Boton>
-          <Boton type="button" variante="fantasma" onClick={() => setAbierto(false)}>
-            Cancelar
-          </Boton>
-        </div>
-      </form>
-    </Tarjeta>
-  );
-}
-
-function Finalizar({ ejecucion }: { ejecucion: EjecucionDetalleDto }) {
-  const pendientes = ejecucion.progreso.total - ejecucion.progreso.respondidos;
-  const finalizar = useEjecucionMutation(ejecucion.id, () =>
-    api<EjecucionDetalleDto>(`/ejecuciones/${ejecucion.id}/finalizar`, {
-      method: 'POST',
-      body: {},
-    }),
-  );
-  return (
-    <Tarjeta acento="verde" className="flex flex-wrap items-center justify-between gap-4 p-5 pt-6">
-      <div>
-        <p className="titular text-xl">Finalizar auditoría</p>
-        <p className="mt-1 text-texto-secundario">
-          {pendientes > 0
-            ? `Responde los ${pendientes} requisitos pendientes para poder finalizarla.`
-            : 'Todos los requisitos están respondidos. Al finalizar ya no se podrán cambiar las respuestas.'}
-        </p>
-        {finalizar.error && (
-          <div className="mt-3">
-            <Aviso tono="error">{finalizar.error.message}</Aviso>
-          </div>
-        )}
-      </div>
-      <Boton
-        disabled={pendientes > 0}
-        cargando={finalizar.isPending}
-        onClick={() => finalizar.mutate(undefined)}
-      >
-        Finalizar auditoría
-      </Boton>
     </Tarjeta>
   );
 }
