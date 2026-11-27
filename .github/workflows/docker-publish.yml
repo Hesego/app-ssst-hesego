@@ -14,6 +14,20 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: sst
+          POSTGRES_PASSWORD: sst_ci_password
+          POSTGRES_DB: sst_hesego_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U sst -d sst_hesego_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://sst:sst_ci_password@localhost:5432/sst_hesego_test?schema=public
+      DATABASE_URL_TEST: postgresql://sst:sst_ci_password@localhost:5432/sst_hesego_test?schema=public
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -28,6 +42,9 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm --filter @hesego/api exec prisma migrate deploy
+      - run: pnpm --filter @hesego/api test:e2e
+      - run: pnpm --filter @hesego/api test:e2e:db
 
   publish:
     needs: test

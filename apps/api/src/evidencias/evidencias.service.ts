@@ -69,6 +69,16 @@ const safeName = (name: string) =>
     .replace(/[^\p{L}\p{N} ._()-]/gu, '_')
     .slice(0, 180) || 'evidencia';
 
+const respuestaVisibilidad = {
+  ejecucion: { select: { responsableId: true } },
+  hallazgo: { select: { id: true, deletedAt: true } },
+} as const;
+
+interface RespuestaVisibilidad {
+  ejecucion: { responsableId: string };
+  hallazgo: { id: string; deletedAt: Date | null } | null;
+}
+
 @Injectable()
 export class EvidenciasService {
   private readonly logger = new Logger(EvidenciasService.name);
@@ -254,13 +264,11 @@ export class EvidenciasService {
   async listarPorRespuesta(respuestaId: string, actor: Actor): Promise<EvidenciaDto[]> {
     const respuesta = await this.prisma.respuesta.findUnique({
       where: { id: respuestaId },
-      select: { ejecucion: { select: { responsableId: true } } },
+      select: respuestaVisibilidad,
     });
     if (!respuesta)
       throw new NotFoundException('No encontramos esa respuesta. Actualiza la página.');
-    if (!this.puedeGestionarEjecucion(actor, respuesta.ejecucion.responsableId)) {
-      throw new ForbiddenException(SIN_PERMISO_VER_EVIDENCIA);
-    }
+    await this.assertPuedeVerRespuesta(respuesta, actor);
     const rows = await this.prisma.evidencia.findMany({
       where: { respuestaId, deletedAt: null },
       include: evidenciaInclude,
@@ -290,7 +298,7 @@ export class EvidenciasService {
       where: { id, deletedAt: null },
       include: {
         accion: { select: { hallazgoId: true } },
-        respuesta: { select: { ejecucion: { select: { responsableId: true } } } },
+        respuesta: { select: respuestaVisibilidad },
       },
     });
     if (!evidencia) throw new NotFoundException(EVIDENCIA_NOT_FOUND);
@@ -318,13 +326,25 @@ export class EvidenciasService {
     evidencia: {
       subidaPorId: string;
       accion: { hallazgoId: string } | null;
-      respuesta: { ejecucion: { responsableId: string } } | null;
+      respuesta: RespuestaVisibilidad | null;
     },
     actor: Actor,
   ): Promise<void> {
     if (ROLES_SUPERVISION.includes(actor.role) || evidencia.subidaPorId === actor.id) return;
     if (evidencia.accion) return this.hallazgos.assertPuedeVer(evidencia.accion.hallazgoId, actor);
-    if (evidencia.respuesta?.ejecucion.responsableId === actor.id) return;
+    if (evidencia.respuesta) return this.assertPuedeVerRespuesta(evidencia.respuesta, actor);
+    throw new ForbiddenException(SIN_PERMISO_VER_EVIDENCIA);
+  }
+
+  /**
+   * Answer evidence is visible to whoever runs the execution and to whoever can see the finding
+   * it created (the responsible person needs the photo of the condition to fix it).
+   */
+  private async assertPuedeVerRespuesta(respuesta: RespuestaVisibilidad, actor: Actor) {
+    if (this.puedeGestionarEjecucion(actor, respuesta.ejecucion.responsableId)) return;
+    if (respuesta.hallazgo && !respuesta.hallazgo.deletedAt) {
+      return this.hallazgos.assertPuedeVer(respuesta.hallazgo.id, actor);
+    }
     throw new ForbiddenException(SIN_PERMISO_VER_EVIDENCIA);
   }
 

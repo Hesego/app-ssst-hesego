@@ -48,6 +48,7 @@ describe('EvidenciasService', () => {
   let prisma: PrismaMock;
   let storage: MemoryStorage;
   let service: TestEvidenciasService;
+  let hallazgos: { assertPuedeVer: jest.Mock };
   let photo: Buffer;
 
   beforeAll(async () => {
@@ -62,10 +63,11 @@ describe('EvidenciasService', () => {
     prisma = createPrismaMock();
     storage = new MemoryStorage();
     const p = asPrismaService(prisma);
+    hallazgos = { assertPuedeVer: jest.fn() };
     service = new TestEvidenciasService(
       p,
       new HistorialService(p),
-      { assertPuedeVer: jest.fn() } as unknown as HallazgosService,
+      hallazgos as unknown as HallazgosService,
       new ConfigService({ JWT_ACCESS_SECRET: 'test-secret' }),
       storage,
     );
@@ -197,6 +199,30 @@ describe('EvidenciasService', () => {
           { id: 'insp-1', role: 'INSPECTOR' },
         ),
       ).rejects.toBeInstanceOf(ReglaNegocioError);
+    });
+  });
+
+  describe('viewing the evidence of an answer', () => {
+    const RESPUESTA_ID = '0190a000-0000-7000-8000-0000000000b1';
+
+    it('is allowed to the responsible person of the finding that answer created', async () => {
+      prisma.respuesta.findUnique.mockResolvedValue({
+        ejecucion: { responsableId: 'inspector-1' },
+        hallazgo: { id: 'h-1', deletedAt: null },
+      });
+      prisma.evidencia.findMany.mockResolvedValue([]);
+      await expect(service.listarPorRespuesta(RESPUESTA_ID, RESP)).resolves.toEqual([]);
+      expect(hallazgos.assertPuedeVer).toHaveBeenCalledWith('h-1', RESP);
+    });
+
+    it('is forbidden when the answer created no finding and the user does not run the execution', async () => {
+      prisma.respuesta.findUnique.mockResolvedValue({
+        ejecucion: { responsableId: 'inspector-1' },
+        hallazgo: null,
+      });
+      await expect(service.listarPorRespuesta(RESPUESTA_ID, RESP)).rejects.toBeInstanceOf(
+        ForbiddenException,
+      );
     });
   });
 

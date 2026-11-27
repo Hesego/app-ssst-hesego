@@ -1,0 +1,285 @@
+/**
+ * Full finding cycle against a real PostgreSQL test database (migrated with `prisma migrate deploy`).
+ * Run with `pnpm --filter @hesego/api test:e2e:db` once DATABASE_URL_TEST points to an empty,
+ * migrated database. Nothing is deleted (history and catalog are append-only), so every run
+ * creates its own users, area and format with a unique suffix.
+ */
+import { Test } from '@nestjs/testing';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import type {
+  AccionDto,
+  EjecucionDetalleDto,
+  HallazgoDetalle,
+  LoginResponse,
+} from '@hesego/shared';
+import sharp from 'sharp';
+import request from 'supertest';
+import { AppModule } from '../src/app.module';
+import { PasswordService } from '../src/auth/password.service';
+import { configureApp } from '../src/main';
+import { PrismaService } from '../src/prisma/prisma.service';
+
+const RUN = Date.now().toString(36);
+const PASSWORD = 'Ciclo-e2e-2026!';
+
+/** Tomorrow in Colombia (UTC-5), YYYY-MM-DD. */
+function manana(): string {
+  const d = new Date(Date.now() - 5 * 3600_000 + 24 * 3600_000);
+  return d.toISOString().slice(0, 10);
+}
+
+describe('Finding cycle (e2e, real database)', () => {
+  let app: NestExpressApplication;
+  let prisma: PrismaService;
+  let photo: Buffer;
+  const users = {} as Record<
+    'inspector' | 'sstA' | 'sstB' | 'responsable',
+    { id: string; token: string }
+  >;
+  let areaId: string;
+  let formatoId: string;
+  let itemId: string;
+
+  const http = () => request(app.getHttpServer());
+  const as = (who: keyof typeof users) => ({ Authorization: `Bearer ${users[who].token}` });
+
+  beforeAll(async () => {
+    if (!process.env.DATABASE_URL_TEST) {
+      throw new Error('Define DATABASE_URL_TEST (base de prueba migrada) para correr esta prueba.');
+    }
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    app = moduleRef.createNestApplication<NestExpressApplication>();
+    configureApp(app);
+    await app.init();
+    prisma = moduleRef.get(PrismaService);
+    const passwords = moduleRef.get(PasswordService);
+
+    photo = await sharp({
+      create: { width: 800, height: 600, channels: 3, background: '#0A7D8C' },
+    })
+      .jpeg()
+      .toBuffer();
+
+    const area = await prisma.area.create({ data: { nombre: `Bodega e2e ${RUN}` } });
+    areaId = area.id;
+
+    const passwordHash = await passwords.hash(PASSWORD);
+    const roles = {
+      inspector: 'INSPECTOR',
+      sstA: 'PROFESIONAL_SST',
+      sstB: 'PROFESIONAL_SST',
+      responsable: 'RESPONSABLE',
+    } as const;
+    for (const [key, role] of Object.entries(roles) as [
+      keyof typeof roles,
+      (typeof roles)[keyof typeof roles],
+    ][]) {
+      const user = await prisma.user.create({
+        data: {
+          email: `${key.toLowerCase()}-${RUN}@e2e.test`,
+          nombre: `${key} ${RUN}`,
+          role,
+          passwordHash,
+        },
+      });
+      const login = await http()
+        .post('/api/auth/login')
+        .send({ email: user.email, password: PASSWORD })
+        .expect(200);
+      users[key] = { id: user.id, token: (login.body as LoginResponse).accessToken };
+    }
+
+    // Catalog: created as a draft and published, as the immutability triggers require.
+    const formato = await prisma.formato.create({
+      data: { codigo: `INSP-E2E-${RUN}`, nombre: 'Inspección e2e', tipo: 'INSPECCION' },
+    });
+    formatoId = formato.id;
+    const version = await prisma.formatoVersion.create({
+      data: { formatoId, version: 1, estado: 'BORRADOR' },
+    });
+    const bloque = await prisma.bloque.create({
+      data: { versionId: version.id, clave: 'INSP-LOC', orden: 1, titulo: 'Locativa' },
+    });
+    const item = await prisma.item.create({
+      data: {
+        bloqueId: bloque.id,
+        clave: 'INSP-01',
+        orden: 1,
+        texto: 'Los extintores tienen la carga vigente.',
+      },
+    });
+    itemId = item.id;
+    await prisma.formatoVersion.update({
+      where: { id: version.id },
+      data: { estado: 'VIGENTE', vigenteDesde: new Date() },
+    });
+  });
+
+  afterAll(async () => {
+    await app?.close();
+  });
+
+  const subirEvidencia = (who: keyof typeof users, accionId: string) =>
+    http()
+      .post('/api/evidencias')
+      .set(as(who))
+      .field('accionId', accionId)
+      .attach('archivo', photo, { filename: 'evidencia.jpg', contentType: 'image/jpeg' })
+      .expect(201);
+
+  const hallazgo = async (id: string) =>
+    (await http().get(`/api/hallazgos/${id}`).set(as('sstA')).expect(200)).body as HallazgoDetalle;
+
+  it('runs NO → finding → action → executed → not effective → new action → effective → closed', async () => {
+    // 1. The inspector answers NO and the finding is created with its origin.
+    const creada = await http()
+      .post('/api/ejecuciones')
+      .set(as('inspector'))
+      .send({ formatoId, areaId })
+      .expect(201);
+    const ejecucionId = (creada.body as EjecucionDetalleDto).id;
+    const respondida = await http()
+      .put(`/api/ejecuciones/${ejecucionId}/respuestas/${itemId}`)
+      .set(as('inspector'))
+      .send({ valor: 'NO', observaciones: 'Extintor de la bodega vencido.' })
+      .expect(200);
+    const respuesta = (respondida.body as EjecucionDetalleDto).bloques[0]!.criterios[0]!.respuesta!;
+    expect(respuesta.hallazgo).not.toBeNull();
+    const hallazgoId = respuesta.hallazgo!.id;
+    let h = await hallazgo(hallazgoId);
+    expect(h).toMatchObject({ estado: 'ABIERTO', tipoFormato: 'INSPECCION', area: { id: areaId } });
+    expect(h.item.clave).toBe('INSP-01');
+    expect(h.ejecucion.id).toBe(ejecucionId);
+
+    // 2. SST assigns the action to the responsible person.
+    const asignada = await http()
+      .post(`/api/hallazgos/${hallazgoId}/acciones`)
+      .set(as('sstA'))
+      .send({
+        descripcion: 'Recargar el extintor de la bodega.',
+        responsableId: users.responsable.id,
+        fechaLimite: manana(),
+      })
+      .expect(201);
+    const accion1 = asignada.body as AccionDto;
+    expect(accion1.estado).toBe('PENDIENTE');
+    expect((await hallazgo(hallazgoId)).estado).toBe('EN_GESTION');
+
+    // 3. Progress, then executing without evidence fails.
+    await http()
+      .post(`/api/acciones/${accion1.id}/avance`)
+      .set(as('responsable'))
+      .send({ avance: 'Se pidió la recarga al proveedor.' })
+      .expect(201);
+    const sinEvidencia = await http()
+      .post(`/api/acciones/${accion1.id}/ejecutar`)
+      .set(as('responsable'))
+      .send({ descripcionEjecucion: 'Se recargó el extintor.' })
+      .expect(422);
+    expect(sinEvidencia.body.code).toBe('EJECUCION_SIN_EVIDENCIA');
+
+    // 4. With evidence it is executed; the photo keeps date, time and area.
+    const evidencia = await subirEvidencia('responsable', accion1.id);
+    expect(evidencia.body).toMatchObject({ esImagen: true, area: { id: areaId } });
+    expect(evidencia.body.tomadaAt).toBeTruthy();
+    const ejecutada = await http()
+      .post(`/api/acciones/${accion1.id}/ejecutar`)
+      .set(as('responsable'))
+      .send({ descripcionEjecucion: 'Se recargó el extintor.' })
+      .expect(201);
+    expect(ejecutada.body).toMatchObject({ estado: 'EJECUTADA', aTiempo: true });
+
+    // 5. The executor cannot verify; another SST professional can.
+    await http()
+      .post(`/api/acciones/${accion1.id}/iniciar-verificacion`)
+      .set(as('responsable'))
+      .expect(403);
+    await http()
+      .post(`/api/acciones/${accion1.id}/iniciar-verificacion`)
+      .set(as('sstA'))
+      .expect(201);
+
+    // 6. Not effective requires a comment; the new action is assigned in the same step.
+    await http()
+      .post(`/api/acciones/${accion1.id}/verificar`)
+      .set(as('sstA'))
+      .send({ eficaz: false })
+      .expect(400);
+    await http()
+      .post(`/api/acciones/${accion1.id}/verificar`)
+      .set(as('sstA'))
+      .send({
+        eficaz: false,
+        comentario: 'El extintor quedó sin señalización.',
+        nuevaAccion: {
+          descripcion: 'Recargar y señalizar el extintor.',
+          responsableId: users.sstB.id,
+          fechaLimite: manana(),
+        },
+      })
+      .expect(201);
+    h = await hallazgo(hallazgoId);
+    expect(h.estado).toBe('EN_GESTION');
+    expect(h.acciones.map((a) => a.estado)).toEqual(['NO_EFICAZ', 'PENDIENTE']);
+    const accion2 = h.acciones[1]!;
+
+    // 7. The second action is executed by SST B, who therefore cannot verify it.
+    await subirEvidencia('sstB', accion2.id);
+    await http()
+      .post(`/api/acciones/${accion2.id}/ejecutar`)
+      .set(as('sstB'))
+      .send({ descripcionEjecucion: 'Se recargó y se señalizó el extintor.' })
+      .expect(201);
+    const propia = await http()
+      .post(`/api/acciones/${accion2.id}/iniciar-verificacion`)
+      .set(as('sstB'))
+      .expect(403);
+    expect(propia.body.code).toBe('VERIFICADOR_ES_EJECUTOR');
+
+    // 8. SST A verifies it as effective and the finding closes.
+    await http()
+      .post(`/api/acciones/${accion2.id}/iniciar-verificacion`)
+      .set(as('sstA'))
+      .expect(201);
+    await http()
+      .post(`/api/acciones/${accion2.id}/verificar`)
+      .set(as('sstA'))
+      .send({ eficaz: true })
+      .expect(201);
+    h = await hallazgo(hallazgoId);
+    expect(h.estado).toBe('CERRADO');
+    expect(h.closedAt).not.toBeNull();
+    expect(h.acciones.map((a) => a.estado)).toEqual(['NO_EFICAZ', 'EFICAZ']);
+
+    // 9. The append-only history kept every step with user and time.
+    const tipos = h.historial.map((e) => e.tipo);
+    for (const tipo of [
+      'CREADO',
+      'ACCION_ASIGNADA',
+      'AVANCE_REGISTRADO',
+      'EVIDENCIA_AGREGADA',
+      'ACCION_EJECUTADA',
+      'VERIFICACION_INICIADA',
+      'EFICACIA_VERIFICADA',
+    ]) {
+      expect(tipos).toContain(tipo);
+    }
+    expect(h.historial.every((e) => e.createdAt)).toBe(true);
+
+    // 10. The database itself rejects editing or deleting history.
+    await expect(
+      prisma.$executeRawUnsafe(
+        `UPDATE historial_evento SET comentario = 'x' WHERE hallazgo_id = '${hallazgoId}'`,
+      ),
+    ).rejects.toThrow();
+    await expect(
+      prisma.$executeRawUnsafe(`DELETE FROM historial_evento WHERE hallazgo_id = '${hallazgoId}'`),
+    ).rejects.toThrow();
+  });
+
+  it('the database rejects changes to a published catalog version', async () => {
+    await expect(
+      prisma.item.update({ where: { id: itemId }, data: { texto: 'Texto cambiado' } }),
+    ).rejects.toThrow();
+  });
+});

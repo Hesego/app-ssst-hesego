@@ -28,3 +28,15 @@ export function formatoFechaHora(value: string): string {
 export function formatoPorcentaje(value: number | null): string {
   return value === null ? '—' : `${value.toLocaleString('es-CO', { maximumFractionDigits: 1 })}`;
 }
+
+const isoColombia = new Intl.DateTimeFormat('en-CA', {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  timeZone: 'America/Bogota',
+});
+
+/** Today's calendar date in Colombia as YYYY-MM-DD (for date inputs). */
+export function hoyColombia(now = new Date()): string {
+  return isoColombia.format(now);
+}

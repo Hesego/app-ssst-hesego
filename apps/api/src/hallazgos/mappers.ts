@@ -37,7 +37,7 @@ export const hallazgoListInclude = {
 export const hallazgoDetalleInclude = {
   ...hallazgoListInclude,
   acciones: { where: { deletedAt: null }, orderBy: { numero: 'asc' }, include: accionInclude },
-  respuesta: { select: { observaciones: true, textoAbierto: true } },
+  respuesta: { select: { id: true, observaciones: true, textoAbierto: true } },
   historial: { orderBy: { id: 'asc' }, include: { user: userRef } },
 } satisfies Prisma.HallazgoInclude;
 

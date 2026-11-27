@@ -102,7 +102,7 @@ export interface HallazgoListItem {
 export interface HallazgoDetalle extends HallazgoListItem {
   acciones: AccionDto[];
   historial: HistorialDto[];
-  respuesta: { observaciones: string | null; textoAbierto: string | null };
+  respuesta: { id: string; observaciones: string | null; textoAbierto: string | null };
 }
 
 export interface EvidenciaDto {

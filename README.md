@@ -31,14 +31,15 @@ pnpm dev                                              # web en http://localhost:
 
 En desarrollo, la web reenvía `/api/*` al api, así que el navegador siempre llama a `/api` en el mismo origen, igual que en producción.
 
-| Comando                              | Qué hace                                  |
-| ------------------------------------ | ----------------------------------------- |
-| `pnpm dev`                           | Levanta shared (watch), api y web         |
-| `pnpm build`                         | Compila los tres paquetes                 |
-| `pnpm lint` / `pnpm format`          | ESLint y Prettier                         |
-| `pnpm typecheck`                     | Verificación de tipos en todo el monorepo |
-| `pnpm test`                          | Pruebas unitarias                         |
-| `pnpm --filter @hesego/api test:e2e` | Pruebas e2e del api                       |
+| Comando                                 | Qué hace                                                                           |
+| --------------------------------------- | ---------------------------------------------------------------------------------- |
+| `pnpm dev`                              | Levanta shared (watch), api y web                                                  |
+| `pnpm build`                            | Compila los tres paquetes                                                          |
+| `pnpm lint` / `pnpm format`             | ESLint y Prettier                                                                  |
+| `pnpm typecheck`                        | Verificación de tipos en todo el monorepo                                          |
+| `pnpm test`                             | Pruebas unitarias                                                                  |
+| `pnpm --filter @hesego/api test:e2e`    | Pruebas e2e del api                                                                |
+| `pnpm --filter @hesego/api test:e2e:db` | Ciclo completo del hallazgo contra la base de prueba (`DATABASE_URL_TEST` migrada) |
 
 ## Producción (stack de Portainer sobre Docker Swarm)
 

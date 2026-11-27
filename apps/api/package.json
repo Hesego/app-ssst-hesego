@@ -16,6 +16,7 @@
     "typecheck": "prisma generate && tsc -p tsconfig.json --noEmit",
     "test": "prisma generate && node --experimental-vm-modules node_modules/jest/bin/jest.js --passWithNoTests",
     "test:e2e": "prisma generate && node --experimental-vm-modules node_modules/jest/bin/jest.js --config ./test/jest-e2e.json",
+    "test:e2e:db": "prisma generate && node --experimental-vm-modules node_modules/jest/bin/jest.js --config ./test/jest-e2e-db.json --runInBand",
     "prisma:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
