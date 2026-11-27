@@ -1,0 +1,2748 @@
+{
+  "formatos": [
+    {
+      "codigo": "FO-GH-33",
+      "nombre": "Checklist de Requisitos Legales",
+      "tipo": "AUDITORIA_LEGAL",
+      "versiones": [
+        {
+          "version": 1,
+          "estado": "VIGENTE",
+          "etiqueta": "01",
+          "notas": "Versión inicial generada desde FO-GH-33 V.1 con los ajustes del seed.",
+          "bloques": [
+            {
+              "clave": "LEGAL-B01",
+              "orden": 1,
+              "titulo": "RECURSOS FINANCIEROS, TÉCNICOS Y HUMANOS REQUERIDOS PARA COORDINAR Y DESARROLLAR EL SG-SST",
+              "items": [
+                {
+                  "clave": "LEGAL-B01-I01",
+                  "orden": 1,
+                  "texto": "Existe responsable designado del SG-SST",
+                  "evidenciasEsperadas": "Evidencia del nombramiento del responsable del SG-SST.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Resolución 908 de 2025",
+                    "Resolución 4927 de 2016",
+                    "Decreto 1072 de 2015",
+                    "Ley 1233 de 2008",
+                    "Ley 1562 de 2012",
+                    "Decreto 1295 de 1994",
+                    "Decreto 1607 de 2002",
+                    "Decreto 2090 de 2003",
+                    "Decreto 1670 de 2007",
+                    "Decreto 2655 de 2014",
+                    "Resolución 1843 de 2025",
+                    "Resolución 2013 de 1986",
+                    "Resolución 1401 de 2007",
+                    "Resolución 4272 de 2021",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B01-I02",
+                  "orden": 2,
+                  "texto": "El responsable tiene licencia SST vigente",
+                  "evidenciasEsperadas": "LICENCIA VIGENTE SST",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Resolución 908 de 2025",
+                    "Resolución 4927 de 2016",
+                    "Decreto 1072 de 2015",
+                    "Ley 1233 de 2008",
+                    "Ley 1562 de 2012",
+                    "Decreto 1295 de 1994",
+                    "Decreto 1607 de 2002",
+                    "Decreto 2090 de 2003",
+                    "Decreto 1670 de 2007",
+                    "Decreto 2655 de 2014",
+                    "Resolución 1843 de 2025",
+                    "Resolución 2013 de 1986",
+                    "Resolución 1401 de 2007",
+                    "Resolución 4272 de 2021",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B01-I03",
+                  "orden": 3,
+                  "texto": "Existe asignación de recursos financieros para SST",
+                  "evidenciasEsperadas": "Constatar la existencia de evidencias físicas que demuestren la\nDefinición y asignación del talento humano, los recursos\nFinancieros, técnicos y de otra índole para la implementación, sobre todo los recursos deben atender las necesidades reales y prioridades en SST de la empresa que permitan entre otros:\nEl desarrollo del plan de trabajo anual en SST.\nLas actividades previstas para el funcionamiento del COPASST.\nActividades relacionas con la implementación del SG-SST.\nGestión de emergencias, brigadas, equipos, otros",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Resolución 908 de 2025",
+                    "Resolución 4927 de 2016",
+                    "Decreto 1072 de 2015",
+                    "Ley 1233 de 2008",
+                    "Ley 1562 de 2012",
+                    "Decreto 1295 de 1994",
+                    "Decreto 1607 de 2002",
+                    "Decreto 2090 de 2003",
+                    "Decreto 1670 de 2007",
+                    "Decreto 2655 de 2014",
+                    "Resolución 1843 de 2025",
+                    "Resolución 2013 de 1986",
+                    "Resolución 1401 de 2007",
+                    "Resolución 4272 de 2021",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B01-I04",
+                  "orden": 4,
+                  "texto": "El responsable tiene curso de 50 horas SG-SST expedido por un prestador del servicio autorizado (ARL, SENA, caja de compensación institución de educación superior aprobadas, gremios, asociaciones, UVAE, otros",
+                  "evidenciasEsperadas": "Soportes que constaten la competencia del perfil aplicable al responsable del SG-SST ( hoja de vida, licencia en SST, certificado del curso virtual de cincuenta (50) horas y/o renovación y experiencia minima de un (1) año certificada por las empresas o\nEntidades en las que laboró en el desarollo de actividades de SST).",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Resolución 908 de 2025",
+                    "Resolución 4927 de 2016",
+                    "Decreto 1072 de 2015",
+                    "Ley 1233 de 2008",
+                    "Ley 1562 de 2012",
+                    "Decreto 1295 de 1994",
+                    "Decreto 1607 de 2002",
+                    "Decreto 2090 de 2003",
+                    "Decreto 1670 de 2007",
+                    "Decreto 2655 de 2014",
+                    "Resolución 1843 de 2025",
+                    "Resolución 2013 de 1986",
+                    "Resolución 1401 de 2007",
+                    "Resolución 4272 de 2021",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B01-I06",
+                  "orden": 5,
+                  "texto": "Asignacion de responsabilidades al encargado del SG-SST",
+                  "evidenciasEsperadas": "Manual, documento, ficha con las responsabilidades en SST definidas por cargo.\nSoporte de la comunicación por trabajador informando sobre sus responsabilidades",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Resolución 908 de 2025",
+                    "Resolución 4927 de 2016",
+                    "Decreto 1072 de 2015",
+                    "Ley 1233 de 2008",
+                    "Ley 1562 de 2012",
+                    "Decreto 1295 de 1994",
+                    "Decreto 1607 de 2002",
+                    "Decreto 2090 de 2003",
+                    "Decreto 1670 de 2007",
+                    "Decreto 2655 de 2014",
+                    "Resolución 1843 de 2025",
+                    "Resolución 2013 de 1986",
+                    "Resolución 1401 de 2007",
+                    "Resolución 4272 de 2021",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B01-I07",
+                  "orden": 6,
+                  "texto": "Todos los trabajadores, independientemente de su forma de vinculación o contratación, están afiliados al Sistema de Seguridad Social en Salud, Pensión y Riesgos Laborales.",
+                  "evidenciasEsperadas": "Soporte de Planillas de Liquidación de Aportes (PILA).\nCertificaciones de afiliación al Sistema de Seguridad Social en Salud, Pensión y Riesgos Laborales.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Resolución 908 de 2025",
+                    "Resolución 4927 de 2016",
+                    "Decreto 1072 de 2015",
+                    "Ley 1233 de 2008",
+                    "Ley 1562 de 2012",
+                    "Decreto 1295 de 1994",
+                    "Decreto 1607 de 2002",
+                    "Decreto 2090 de 2003",
+                    "Decreto 1670 de 2007",
+                    "Decreto 2655 de 2014",
+                    "Resolución 1843 de 2025",
+                    "Resolución 2013 de 1986",
+                    "Resolución 1401 de 2007",
+                    "Resolución 4272 de 2021",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B01-I08",
+                  "orden": 7,
+                  "texto": "Se tiene listado de trabajadores que realizan actividades de alto riesgo",
+                  "evidenciasEsperadas": "Inventario o listado de trabajadores que realizan de forma permanente actividades de alto riesgo, indicando el nombre, identificación,\nCargo y actividad de alto riesgo que ejecuta.\nCaracterización de las actividades de alto riesgo (funciones, tareas, jornada y lugar).\nMatriz de identificación de peligros, riesgos y controles para las actividades de alto riesgo.\nEvaluaciones médicas ocupacionales específicas para este personal.\nMediciones ocupacionales a los ambientes de trabajo.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Resolución 908 de 2025",
+                    "Resolución 4927 de 2016",
+                    "Decreto 1072 de 2015",
+                    "Ley 1233 de 2008",
+                    "Ley 1562 de 2012",
+                    "Decreto 1295 de 1994",
+                    "Decreto 1607 de 2002",
+                    "Decreto 2090 de 2003",
+                    "Decreto 1670 de 2007",
+                    "Decreto 2655 de 2014",
+                    "Resolución 1843 de 2025",
+                    "Resolución 2013 de 1986",
+                    "Resolución 1401 de 2007",
+                    "Resolución 4272 de 2021",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B01-I09",
+                  "orden": 8,
+                  "texto": "Existe COPASST conformado según número de trabajadores",
+                  "evidenciasEsperadas": "Evidencia de convocatoria y escrutinio del proceso de elección del COPASST. Actas de nombramiento de los representantes por parte del empleador. Actas de conformación del COPASST. Actas mensuales reunión y/o extraordinarias. Informes y evidencias de la gestión del COPASST.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Resolución 908 de 2025",
+                    "Resolución 4927 de 2016",
+                    "Decreto 1072 de 2015",
+                    "Ley 1233 de 2008",
+                    "Ley 1562 de 2012",
+                    "Decreto 1295 de 1994",
+                    "Decreto 1607 de 2002",
+                    "Decreto 2090 de 2003",
+                    "Decreto 1670 de 2007",
+                    "Decreto 2655 de 2014",
+                    "Resolución 1843 de 2025",
+                    "Resolución 2013 de 1986",
+                    "Resolución 1401 de 2007",
+                    "Resolución 4272 de 2021",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B01-I10",
+                  "orden": 9,
+                  "texto": "Capacitación en promoción y prevención, que incluye lo referente a los peligros/riesgos prioritarios y las medidas de prevención y control, extensivo a todos los niveles de la organización.",
+                  "evidenciasEsperadas": "Programa de capacitación en SST.\nEvidencia de ejecución del programa de capacitaciones en SST.\nEvaluación al personal sobre las capacitaciones recibidas en SST.\nEvidencia de revisión del programa por parte del COPASST y alta dirección.\nEvidencias de la idoneidad del capacitador.\nMatriz de identificación de peligros y valoración de riesgos vs. evidencias de capacitación relacionada con aquellos prioritarios.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Resolución 908 de 2025",
+                    "Resolución 4927 de 2016",
+                    "Decreto 1072 de 2015",
+                    "Ley 1233 de 2008",
+                    "Ley 1562 de 2012",
+                    "Decreto 1295 de 1994",
+                    "Decreto 1607 de 2002",
+                    "Decreto 2090 de 2003",
+                    "Decreto 1670 de 2007",
+                    "Decreto 2655 de 2014",
+                    "Resolución 1843 de 2025",
+                    "Resolución 2013 de 1986",
+                    "Resolución 1401 de 2007",
+                    "Resolución 4272 de 2021",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B01-I11",
+                  "orden": 10,
+                  "texto": "Los miembros del COPASST están capacitados",
+                  "evidenciasEsperadas": "Programa de capacitación en SST.\nEvidencia de las capacitaciones impartidas a los integrantes del COPASST o Vigía de SST.\nEvidencia del curso virtual de 50 horas: Debe ser expedido por un prestador del servicio autorizado (ARL, SENA, caja de compensación, institución de educación superior\nAprobadas, gremios, asociaciones, UVAE, otros).\nEl curso debe ser aprobado por el participante y tiene una vigencia de tres (3) años, después de los cuales se debe realizar un\nReentrenamiento de 20 horas.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Resolución 908 de 2025",
+                    "Resolución 4927 de 2016",
+                    "Decreto 1072 de 2015",
+                    "Ley 1233 de 2008",
+                    "Ley 1562 de 2012",
+                    "Decreto 1295 de 1994",
+                    "Decreto 1607 de 2002",
+                    "Decreto 2090 de 2003",
+                    "Decreto 1670 de 2007",
+                    "Decreto 2655 de 2014",
+                    "Resolución 1843 de 2025",
+                    "Resolución 2013 de 1986",
+                    "Resolución 1401 de 2007",
+                    "Resolución 4272 de 2021",
+                    "Resolución 0312 de 2019"
+                  ]
+                }
+              ]
+            },
+            {
+              "clave": "LEGAL-B02",
+              "orden": 2,
+              "titulo": "COMITE DE CONVIVENCIA",
+              "items": [
+                {
+                  "clave": "LEGAL-B02-I01",
+                  "orden": 1,
+                  "texto": "La empresa tiene conformado el Comité de Convivencia Laboral",
+                  "evidenciasEsperadas": "Evidencia de la convocatoria y escrutinio del proceso de elección del comité.\nActas de nombramiento de los representantes por parte del empleador.\nActas de conformación del Comité de Convivencia Laboral.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Resolución 3461 de 2025"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B02-I02",
+                  "orden": 2,
+                  "texto": "Existe reglamento interno del Comité de Convivencia Laboral",
+                  "evidenciasEsperadas": "Reglamento interno de comité de convivencia",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Resolución 3461 de 2025"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B02-I03",
+                  "orden": 3,
+                  "texto": "El Comité de Convivencia Laboral se reune ordinariamente de forma mensual",
+                  "evidenciasEsperadas": "Actas de reuniones",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Resolución 3461 de 2025"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B02-I04",
+                  "orden": 4,
+                  "texto": "Se realizan reuniones extraordinarias cuando existen quejas o conflictos",
+                  "evidenciasEsperadas": "Actas extraordinarias",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Resolución 3461 de 2025"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B02-I05",
+                  "orden": 5,
+                  "texto": "Se realizan capacitaciones a los integrantes",
+                  "evidenciasEsperadas": "Soportes de capacitación a los integrantes del comité para el cumplimiento de sus deberes y obligaciones.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Resolución 3461 de 2025"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B02-I06",
+                  "orden": 6,
+                  "texto": "Se garantiza el debido proceso en la gestión de quejas",
+                  "evidenciasEsperadas": "Procedimiento interno",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Resolución 3461 de 2025"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B02-I07",
+                  "orden": 7,
+                  "texto": "Elaboran informes trimestrales y anuales",
+                  "evidenciasEsperadas": "Estadísticas de las quejas, seguimiento de los casos y recomendaciones, los cuales serán presentados a la alta dirección de la entidad pública o empresa privada.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Resolución 3461 de 2025"
+                  ]
+                }
+              ]
+            },
+            {
+              "clave": "LEGAL-B03",
+              "orden": 3,
+              "titulo": "GESTIÓN INTEGRAL DEL SG-SST",
+              "items": [
+                {
+                  "clave": "LEGAL-B03-I01",
+                  "orden": 1,
+                  "texto": "Existe política de SST firmada por la alta dirección",
+                  "evidenciasEsperadas": "Evidencia de una política de SST.\nEvidencias de revisión de la política de SST.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 839 de 2017",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B03-I02",
+                  "orden": 2,
+                  "texto": "La política está comunicada a los trabajadores",
+                  "evidenciasEsperadas": "Evidencia de comunicación de la política de SST.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 839 de 2017",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B03-I03",
+                  "orden": 3,
+                  "texto": "La política está publicada",
+                  "evidenciasEsperadas": "Publicación de la política de SST en los lugares de trabajo.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 839 de 2017",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B03-I04",
+                  "orden": 4,
+                  "texto": "Existen objetivos del SG-SST",
+                  "evidenciasEsperadas": "Lista o matriz con los objetivos en SST.\nSoporte de comunicación de los objetivos en SST al personal.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 839 de 2017",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B03-I05",
+                  "orden": 5,
+                  "texto": "Los objetivos son medibles",
+                  "evidenciasEsperadas": "Evidencia de la medición y seguimiento a los objetivos de SST.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 839 de 2017",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B03-I06",
+                  "orden": 6,
+                  "texto": "Existe plan anual de trabajo del SG-SST",
+                  "evidenciasEsperadas": "Plan de trabajo anual que sea coherente para alcanzar los objetivos de SST.\nCronograma de actividades con seguimiento.\nSoporte de implementación de las actividades programadas en el plan anual de trabajo.\nPlanes de mejora cuando se presente incumplimiento en su desarrollo o implementación.\nPLAN ANUAL DE TRABAJO",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 839 de 2017",
+                    "Resolución 0312 de 2019",
+                    "Resolución 908 de 2025",
+                    "Resolución 4927 de 2016",
+                    "Ley 1233 de 2008",
+                    "Ley 1562 de 2012",
+                    "Decreto 1295 de 1994",
+                    "Decreto 1607 de 2002",
+                    "Decreto 2090 de 2003",
+                    "Decreto 1670 de 2007",
+                    "Decreto 2655 de 2014",
+                    "Resolución 1843 de 2025",
+                    "Resolución 2013 de 1986",
+                    "Resolución 1401 de 2007",
+                    "Resolución 4272 de 2021"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B03-I07",
+                  "orden": 7,
+                  "texto": "Se cuenta con un sistema de archivo y retención documental para los registros y documentos que soportan el Sistema de Gestión de SST.",
+                  "evidenciasEsperadas": "Procedimiento para el control de documentos y registros internos y externos del SG-SST.\nListado maestro de documentos y registros del SG-SST actualizado.\nTabla o matriz de retención documental.\nDocumentos y registros controlados, legibles y vigentes en los lugares de trabajo.\nConocimiento del personal sobre los mecanismos de control y conservación de documentos y registros.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 839 de 2017",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B03-I08",
+                  "orden": 8,
+                  "texto": "Se cuenta con una Matriz legal, contemple las normas actualizadas del Sistema General de Riesgos Laborales aplicables a la empresa.",
+                  "evidenciasEsperadas": "La matriz legal debería contemplar normatividad vigente, entre otros, lo relacionado con:\nResolución 0312 de 2019.\nDecreto 1072 de 2015.\nResolución 4927 de 2016.\nResolución 908 de 2025.\nDecreto 2090 de 2003.\nLey 1562 de 2012.\nDecreto 1295 de 1994. Profesionales.\nResolución 652 de 2012.\nResolución 1401 de 2007.\nResolución 1843 de 2025.\nResolución 90708 de 2013.\nResolución 4272 de 2021.\nEvidencias de cumplimiento de las obligaciones legales en SST.\nEvidencias legales en función de los peligros y riesgos identificados en la empresa.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": true,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 839 de 2017",
+                    "Resolución 0312 de 2019"
+                  ],
+                  "notaValidacion": "En la lista de normas de la matriz legal se actualizaron las resoluciones 4502 de 2012 → 908 de 2025, 2346 de 2007 → 1843 de 2025 y 1409 de 2012 → 4272 de 2021. Revisar la Resolución 652 de 2012 frente a la Resolución 3461 de 2025. Requiere validación jurídica."
+                },
+                {
+                  "clave": "LEGAL-B03-I09",
+                  "orden": 9,
+                  "texto": "Hay un procedimiento para la identificación y evaluación de las especificaciones en SST de las compras o adquisición de productos y servicios",
+                  "evidenciasEsperadas": "Procedimiento para la selección y evaluación de compras, productos y servicios, con criterios de SST.\nEvidencias de selección y evaluación en la compra de productos y servicios.\nEvidencias relacionadas con el cumplimiento del procedimiento: cotizaciones, preselección de proveedores, selección, evaluación y\nReevaluación.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 839 de 2017",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B03-I10",
+                  "orden": 10,
+                  "texto": "Hay criterios relacionados con SST para la evaluación y selección de proveedores cuando la empresa los haya establecido.",
+                  "evidenciasEsperadas": "Procedimiento para la selección y evaluación contratistas y proveedores con criterios de SST.\nEvidencias de selección y evaluación de contratistas y proveedores.\nRegistro de capacitación a contratistas y proveedores sobre estos aspectos.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 839 de 2017",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B03-I11",
+                  "orden": 11,
+                  "texto": "Existe evaluación inicial del SG-SST",
+                  "evidenciasEsperadas": "Soporte de la evaluación inicial realizada al SG-SST y análisis de resultados.\nIdentificación de prioridades en SST.\nSoportes del tratamiento dado a los resultados de la evaluación inicial del SG-SST.\nPlan anual de trabajo a partir de las prioridades identificadas en la evaluación inicial del SG-SST.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 839 de 2017",
+                    "Resolución 0312 de 2019"
+                  ]
+                }
+              ]
+            },
+            {
+              "clave": "LEGAL-B04",
+              "orden": 4,
+              "titulo": "GESTIÓN DE LA SALUD",
+              "items": [
+                {
+                  "clave": "LEGAL-B04-I01",
+                  "orden": 1,
+                  "texto": "La empresa tiene el diagnostico de condiciones salud actualizado de todos sus trabajadores",
+                  "evidenciasEsperadas": "Diagnóstico de condiciones de salud.\nContenido del diagnóstico de condiciones de salud.\nEstadísticas de salud del personal y análisis de información.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Resolución 0324 de 2007",
+                    "Decreto 1072 de 2015",
+                    "Resolución 1016 de 1989",
+                    "Resolución 2844 de 2007",
+                    "Resolución 1013 de 2008",
+                    "Resolución 1843 de 2025",
+                    "Decreto 1477 de 2014",
+                    "Ley 100 de 1993",
+                    "Ley 776 de 2002",
+                    "Resolución 2400 de 1979",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B04-I02",
+                  "orden": 2,
+                  "texto": "Existen campañas de prevencion y promoción de la salud",
+                  "evidenciasEsperadas": "Evidencias de implementación de las recomendaciones del diagnóstico de salud.\nEvidencias de implementación de las recomendaciones del análisis estadístico de salud.\nEvidencia de implementación de las actividades del PVE.\nEvidencias de capacitación a los trabajadores en riesgos de salud, campañas o similar.\nConocimiento de los trabajadores sobre las actividades de prevención y promoción en salud.\nApoyo de profesional del área de la salud competente para el desarrollo de actividades que así lo requieran.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Resolución 0324 de 2007",
+                    "Decreto 1072 de 2015",
+                    "Resolución 1016 de 1989",
+                    "Resolución 2844 de 2007",
+                    "Resolución 1013 de 2008",
+                    "Resolución 1843 de 2025",
+                    "Decreto 1477 de 2014",
+                    "Ley 100 de 1993",
+                    "Ley 776 de 2002",
+                    "Resolución 2400 de 1979",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B04-I03",
+                  "orden": 3,
+                  "texto": "Se realizan exámenes de ingreso",
+                  "evidenciasEsperadas": "Procedimiento para la\nRealización de las evaluaciones médicas ocupacionales basado en su profesiograma\nProcedimiento para realizar exámenes médicos ocupacionales.\nEvidencias de selección del proveedor o prestador del servicio de las valoraciones médicas ocupacionales.\nRemisiones a EPS y/o ARL\nCertificado médico de aptitud ocupacional del trabajador.\nEvidencia de comunicación al trabajador de los resultados de su evaluación médica ocupacional.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Resolución 0324 de 2007",
+                    "Decreto 1072 de 2015",
+                    "Resolución 1016 de 1989",
+                    "Resolución 2844 de 2007",
+                    "Resolución 1013 de 2008",
+                    "Resolución 1843 de 2025",
+                    "Decreto 1477 de 2014",
+                    "Ley 100 de 1993",
+                    "Ley 776 de 2002",
+                    "Resolución 2400 de 1979",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B04-I04",
+                  "orden": 4,
+                  "texto": "Se tiene seguimiento de recomendaciones medicas hechas por el medico ocupacional",
+                  "evidenciasEsperadas": "Donde se constate el seguimiento y cumplimiento de las recomendaciones médicas por trabajador",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Resolución 0324 de 2007",
+                    "Decreto 1072 de 2015",
+                    "Resolución 1016 de 1989",
+                    "Resolución 2844 de 2007",
+                    "Resolución 1013 de 2008",
+                    "Resolución 1843 de 2025",
+                    "Decreto 1477 de 2014",
+                    "Ley 100 de 1993",
+                    "Ley 776 de 2002",
+                    "Resolución 2400 de 1979",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B04-I05",
+                  "orden": 5,
+                  "texto": "Tenemos la custodia de las historias clínicas a cargo de una institución prestadora de servicios en SST o del médico que practica las evaluaciones médicas ocupacionales.",
+                  "evidenciasEsperadas": "Procedimiento para el control de documentos y registros.\nAcuerdos realizados entre la empresa y el prestador de servicios de salud ocupacional para la custodia de las historias clínicas.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Resolución 0324 de 2007",
+                    "Decreto 1072 de 2015",
+                    "Resolución 1016 de 1989",
+                    "Resolución 2844 de 2007",
+                    "Resolución 1013 de 2008",
+                    "Resolución 1843 de 2025",
+                    "Decreto 1477 de 2014",
+                    "Ley 100 de 1993",
+                    "Ley 776 de 2002",
+                    "Resolución 2400 de 1979",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B04-I06",
+                  "orden": 6,
+                  "texto": "Se adecua el puesto de trabajo y/o reubicar al trabajador de acuerdo con las recomendaciones y restricciones médico laborales a trabajadores",
+                  "evidenciasEsperadas": "Evidencia de comunicación por parte del empleador de las recomendaciones y/o restricciones médico laborales al trabajador.\nEvidencia de capacitación al trabajador en el puesto de trabajo.\nMatriz consolidada de recomendaciones y/o restricciones médico laborales del personal, con su respectivo seguimiento.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Resolución 0324 de 2007",
+                    "Decreto 1072 de 2015",
+                    "Resolución 1016 de 1989",
+                    "Resolución 2844 de 2007",
+                    "Resolución 1013 de 2008",
+                    "Resolución 1843 de 2025",
+                    "Decreto 1477 de 2014",
+                    "Ley 100 de 1993",
+                    "Ley 776 de 2002",
+                    "Resolución 2400 de 1979",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B04-I07",
+                  "orden": 7,
+                  "texto": "Se ha direccionado con la EPS, ARL y/o entidades componentes aquellos casos que requieran calificación de origen y pérdida de capacidad laboral por causa del trabajo o de origen común.",
+                  "evidenciasEsperadas": "Radicación ante entidades competentes de las solicitudes de calificación de origen y pérdida de capacidad laboral.\nCertificado de pérdida de capacidad laboral y notificaciones al trabajador.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Resolución 0324 de 2007",
+                    "Decreto 1072 de 2015",
+                    "Resolución 1016 de 1989",
+                    "Resolución 2844 de 2007",
+                    "Resolución 1013 de 2008",
+                    "Resolución 1843 de 2025",
+                    "Decreto 1477 de 2014",
+                    "Ley 100 de 1993",
+                    "Ley 776 de 2002",
+                    "Resolución 2400 de 1979",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B04-I08",
+                  "orden": 8,
+                  "texto": "Hay agua potable, servicios sanitarios y mecanismos para disponer excretas y basuras.",
+                  "evidenciasEsperadas": "Certificados de potabilidad o calidad del agua de consumo.\nEvidencias de capacitación al personal sobre medidas de higiene.\nServicios sanitarios habilitados y en buen estado.\nEvidencias de disposición de residuos con proveedores autorizados.\nCertificado de lavado y mantenimiento a tanques de agua.\nCertificado de disposición de residuos peligrosos.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Resolución 0324 de 2007",
+                    "Decreto 1072 de 2015",
+                    "Resolución 1016 de 1989",
+                    "Resolución 2844 de 2007",
+                    "Resolución 1013 de 2008",
+                    "Resolución 1843 de 2025",
+                    "Decreto 1477 de 2014",
+                    "Ley 100 de 1993",
+                    "Ley 776 de 2002",
+                    "Resolución 2400 de 1979",
+                    "Resolución 0312 de 2019"
+                  ]
+                }
+              ]
+            },
+            {
+              "clave": "LEGAL-B05",
+              "orden": 5,
+              "titulo": "REGISTRO, REPORTE E INVESTIGACIÓN DE LAS ENFERMEDADES LABORALES, INCIDENTES Y ACCIDENTES DE TRABAJO",
+              "items": [
+                {
+                  "clave": "LEGAL-B05-I01",
+                  "orden": 1,
+                  "texto": "Se realiza reporte a la Administradora de Riesgos Laborales (ARL) y a la Entidad Promotora de Salud (EPS) todos los accidentes de trabajo y las enfermedades laborales diagnosticadas. Asi mismo se reporta a la Dirección Territorial del Ministerio del Trabajo que corresponda los accidentes graves y mortales, así como como las enfermedades diagnosticadas como laborales.",
+                  "evidenciasEsperadas": "Procedimiento reporte e investigación de ATEL.\nRegistro estadístico de los eventos por ATEL.\nReportes de FURAT y FUREL.\nReportes a la Dirección Territorial de accidentes graves y /o mortales, y/o enfermedades diagnosticadas como laborales.\nEvidencias de comunicación de los eventos ATEL al personal.\nEntrevistas con el personal, COPASST, si se han presentado casos de accidentes de trabajo, accidentes graves, accidentes mortales o eventos con enfermedad laboral calificada.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 156 de 2005",
+                    "Resolución 2851 de 2015",
+                    "Resolución 1401 de 2007",
+                    "Resolución 1570 de 2005",
+                    "Resolución 2013 de 1986",
+                    "Decreto 1295 de 1994",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B05-I02",
+                  "orden": 2,
+                  "texto": "Hay investigacion de incidentes, accidentes de trabajo y enfermedades diagnosticadas como laborales con la participación del COPASST,",
+                  "evidenciasEsperadas": "Procedimiento para la investigación de incidentes, accidentes y enfermedades laborales.\nConocimiento del personal del procedimiento de reporte e investigación de eventos.\nRegistros de capacitación a\nEl equipo investigador.\nInvestigaciones de eventos conforme al procedimiento, determinación de causas y recomendaciones.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 156 de 2005",
+                    "Resolución 2851 de 2015",
+                    "Resolución 1401 de 2007",
+                    "Resolución 1570 de 2005",
+                    "Resolución 2013 de 1986",
+                    "Decreto 1295 de 1994",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B05-I03",
+                  "orden": 3,
+                  "texto": "Se lleva registro estadístico de los accidentes de trabajo que ocurren, así como de las enfermedades laborales",
+                  "evidenciasEsperadas": "Análisis estadístico de ATEL.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 156 de 2005",
+                    "Resolución 2851 de 2015",
+                    "Resolución 1401 de 2007",
+                    "Resolución 1570 de 2005",
+                    "Resolución 2013 de 1986",
+                    "Decreto 1295 de 1994",
+                    "Resolución 0312 de 2019"
+                  ]
+                }
+              ]
+            },
+            {
+              "clave": "LEGAL-B06",
+              "orden": 6,
+              "titulo": "MECANISMO DE VIGILANCIA DE LAS CONDICIONES DE SALUD DE LOS TRABAJADORES",
+              "items": [
+                {
+                  "clave": "LEGAL-B06-I01",
+                  "orden": 1,
+                  "texto": "Se mide la frecuencia de los accidentes como mínimo una (1) vez al mes",
+                  "evidenciasEsperadas": "Ficha técnica del indicador de frecuencia de accidentalidad.\nMedición mensual del indicador y corte anual.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 1401 de 2007",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B06-I02",
+                  "orden": 2,
+                  "texto": "Se mide la severidad de los accidentes de trabajo como mínimo una (1) vez al mes y realizar la clasificación del origen del peligro / riesgo que los generó",
+                  "evidenciasEsperadas": "Ficha técnica del indicador de severidad de la accidentalidad.\nMedición mensual del indicador y corte anual.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 1401 de 2007",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B06-I03",
+                  "orden": 3,
+                  "texto": "Se mide la mortalidad por accidentes como mínimo una (1) vez al año",
+                  "evidenciasEsperadas": "Ficha técnica del indicador de mortalidad por accidentes de trabajo.\nMedición anual del indicador.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 1401 de 2007",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B06-I04",
+                  "orden": 4,
+                  "texto": "Hay mediciones sobre la prevalencia de la enfermedad laboral como mínimo una (1) vez al año",
+                  "evidenciasEsperadas": "Ficha técnica del indicador de prevalencia de enfermedad laboral.\nMedición anual del indicador.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 1401 de 2007",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B06-I05",
+                  "orden": 5,
+                  "texto": "Se mide el ausentismo por incapacidad de origen laboral y común,como mínimo una (1) vez al mes",
+                  "evidenciasEsperadas": "Ficha técnica del indicador de ausentismo por causa médica.\nMedición mensual del indicador",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 1401 de 2007",
+                    "Resolución 0312 de 2019"
+                  ]
+                }
+              ]
+            },
+            {
+              "clave": "LEGAL-B07",
+              "orden": 7,
+              "titulo": "IDENTIFICACIÓN DE PELIGROS, EVALUACIÓN Y VALORACIÓN DE RIESGOS",
+              "items": [
+                {
+                  "clave": "LEGAL-B07-I01",
+                  "orden": 1,
+                  "texto": "Hay una metodología estandarizada para la identificación de los peligros y evaluación de riesgos de SST.",
+                  "evidenciasEsperadas": "Procedimiento para identificación de peligros, evaluación y valoración de riesgos.\nEvidencias de implementación de controles como estudios de puestos de trabajo, hojas de seguridad de productos, instructivos,\nProcedimientos, soportes de capacitación, inspecciones, auditorías, exámenes ocupacionales, entrega de elementos de protección\nPersonal y capacitaciones en SST.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Decreto 2090 de 2003",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B07-I02",
+                  "orden": 2,
+                  "texto": "Existe matriz de peligros",
+                  "evidenciasEsperadas": "Matriz de peligros y riesgos",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Decreto 2090 de 2003",
+                    "Resolución 0312 de 2019"
+                  ]
+                }
+              ]
+            },
+            {
+              "clave": "LEGAL-B08",
+              "orden": 8,
+              "titulo": "MEDIDAS DE PROMOCIÓN Y CONTROL PARA INTERVENIR LOS PELIGROS/RIESGOS",
+              "items": [
+                {
+                  "clave": "LEGAL-B08-I01",
+                  "orden": 1,
+                  "texto": "Hay implementación de las medidas de prevención y control en las áreas de trabajo.",
+                  "evidenciasEsperadas": "Evidencias relacionadas con registros, documentos, actas, soportes fotográficos, entre otros, que constaten la divulgación de políticas,\nProcedimientos e instrucciones de trabajo; realización de inspecciones de SST en áreas, herramientas, equipos, máquinas; cursos y\nCapacitaciones en SST; inducción y reinducción; reportes de condiciones de SST; soportes de gestión de cambios; exámenes médicos\nOcupacionales; campañas de salud; vacunación; mediciones ocupacionales al ambiente de trabajo; mantenimiento a equipos\n/maquinaria; entrega de elementos de protección personal; fichas de datos de seguridad de productos químicos; simulacros; y\nDiagnósticos de salud.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B08-I02",
+                  "orden": 2,
+                  "texto": "Se elaboran los procedimientos, instructivos y fichas técnicas de seguridad y salud, y se entregan a los trabajadores",
+                  "evidenciasEsperadas": "Procedimientos necesarios para desarrollar\nTareas críticas\nProcedimientos de trabajo seguro.\nProcedimientos relacionados con el SG-SST.\nRegistros de asistencia y evidencias de socialización de procedimientos de trabajo.\nEvidencia de seguimiento para identificar si los trabajadores aplican los procedimientos: acta, inspección, registro fotográfico,\nEvaluación, otros",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B08-I03",
+                  "orden": 3,
+                  "texto": "Se cuenta con formatos de registro para la realización de las visitas de inspección.a instalaciones, máquinas y equipos, para asegurar su buen funcionamiento y disponibilidad",
+                  "evidenciasEsperadas": "Programa de inspecciones de las instalaciones, máquinas y equipos.\nCronograma de inspecciones de SST.\nProcedimiento para realización de inspecciones de SST.\nRegistro y listas de chequeo de inspecciones a instalaciones, máquinas y equipos.\nInspecciones preoperacionales de máquinas, herramientas y equipos.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B08-I04",
+                  "orden": 4,
+                  "texto": "Hay mantenimiento periódico de las instalaciones, equipos, máquinas y herramientas, de acuerdo con los informes de las visitas de inspección o reportes de condiciones inseguras, los manuales y/o las fichas técnicas de los mismos.",
+                  "evidenciasEsperadas": "Programa de mantenimiento de las instalaciones, equipos, máquinas y herramientas\nRegistro y listas de chequeo de los mantenimientos realizados.\nInforme de los mantenimientos realizados",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B08-I05",
+                  "orden": 5,
+                  "texto": "Se suministran a los trabajadores los Elementos de Protección Personal (EPP) que se requieren",
+                  "evidenciasEsperadas": "Procedimiento para la selección y uso de EPP. Registro de entrega de EPP.\nInspecciones a EPP.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 0312 de 2019"
+                  ],
+                  "notaValidacion": "La frase estaba truncada en el Excel (\"...(EPP) que se\"). Se completó con \"que se requieren\"; SST debe validar la redacción."
+                },
+                {
+                  "clave": "LEGAL-B08-I06",
+                  "orden": 6,
+                  "texto": "Se realizan capacitaciónes para el uso de los EPP",
+                  "evidenciasEsperadas": "Registro de capacitación a los trabajadores sobre los EPP",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 0312 de 2019"
+                  ]
+                }
+              ]
+            },
+            {
+              "clave": "LEGAL-B09",
+              "orden": 9,
+              "titulo": "PLAN DE PREVENCIÓN, PREPARACIÓN Y RESPUESTA ANTE EMERGENCIAS",
+              "items": [
+                {
+                  "clave": "LEGAL-B09-I01",
+                  "orden": 1,
+                  "texto": "Existe plan de emergencias",
+                  "evidenciasEsperadas": "Plan de emergencia.\nProcedimientos operativos normalizados para el control de las emergencias.\nAnálisis de vulnerabilidad.\nProgramas de ayuda mutua.\nInventario de recursos para atender emergencias.\nPlanos de instalaciones y rutas de evacuación.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 256 de 2014",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B09-I02",
+                  "orden": 2,
+                  "texto": "Existe brigada de emergencias",
+                  "evidenciasEsperadas": "Acta o registro de constitución de la brigada de emergencias",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 256 de 2014",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B09-I03",
+                  "orden": 3,
+                  "texto": "Los brigadistas están capacitados",
+                  "evidenciasEsperadas": "Certificado o registro de capacitación de la brigada de emergencias.\nRegistro de entrega de elementos de protección personal a la brigada de emergencias.\nRegistros de actividades preventivas y de control realizadas por la brigada de emergencias como inspecciones, planeación del\nSimulacro, reportes de eventos, entre otros",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 256 de 2014",
+                    "Resolución 0312 de 2019"
+                  ]
+                }
+              ]
+            },
+            {
+              "clave": "LEGAL-B10",
+              "orden": 10,
+              "titulo": "VERIFICACIÓN DEL SG-SST",
+              "items": [
+                {
+                  "clave": "LEGAL-B10-I01",
+                  "orden": 1,
+                  "texto": "Hay auditoría anual, la cual será planificada con la participación del Comité Paritario de Seguridad y Salud en el Trabajo (COPASST).",
+                  "evidenciasEsperadas": "Procedimiento para la realización de auditorías.\nPrograma de auditorías al SG-SST.\nSoporte, acta o registro que conste la participación del COPASST o Vigía de SST en la planeación de la auditoría.\nInforme de auditoría al SG-SST, describiendo fortalezas, brechas y/o prioridades de la gestión.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 0312 de 2019"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B10-I02",
+                  "orden": 2,
+                  "texto": "La alta dirección revisa el SG-SST",
+                  "evidenciasEsperadas": "Informe de la revisión al SG-SST por la alta dirección.\nInformación documentada sobre elementos de entrada o que hacen parte de la revisión gerencial, como informes de indicadores,\nEstadísticas de accidentalidad, reportes de programas de gestión, resultados del programa de capacitación, mecanismos de\nParticipación de los trabajadores, entre otros.",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Resolución 0312 de 2019"
+                  ]
+                }
+              ]
+            },
+            {
+              "clave": "LEGAL-B11",
+              "orden": 11,
+              "titulo": "LEY 2466 DE 2025",
+              "items": [
+                {
+                  "clave": "LEGAL-B11-I01",
+                  "orden": 1,
+                  "texto": "Se está respetando el límite de 42 horas semanales desde el 15 de julio de 2026",
+                  "evidenciasEsperadas": "Nómina, turnos, control horario",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": true,
+                  "normas": [
+                    "Ley 2466 de 2025",
+                    "Ley 2101 de 2021"
+                  ],
+                  "notaValidacion": "Jornada de 42 horas desde el 15 de julio de 2026 (Ley 2101 de 2021 y Ley 2466 de 2025). El Excel decía \"a partir de julio de 2026\". Requiere validación jurídica."
+                },
+                {
+                  "clave": "LEGAL-B11-I02",
+                  "orden": 2,
+                  "texto": "Se está aplicando el recargo del 90 % por trabajo dominical y festivo desde julio de 2026 (100 % desde julio de 2027)",
+                  "evidenciasEsperadas": "Desprendibles de nómina",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": true,
+                  "normas": [
+                    "Ley 2466 de 2025"
+                  ],
+                  "notaValidacion": "El Excel decía \"recargo del 80 % ... con un aumento gradual al 100 % en 2027\". Actualizado a 90 % desde julio de 2026 y 100 % desde julio de 2027. Requiere validación jurídica."
+                },
+                {
+                  "clave": "LEGAL-B11-I03",
+                  "orden": 3,
+                  "texto": "Se da cumplimiento a las licencias remuneradas, como por ejemplo: calamidad doméstica, votación y citas médicas urgentes?",
+                  "evidenciasEsperadas": "Archivo laboral del trabajador",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Ley 2466 de 2025"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B11-I04",
+                  "orden": 4,
+                  "texto": "Tienes aprendices SENA o Verificacion de la contribucion al FIC",
+                  "evidenciasEsperadas": "Carpeta contractual",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Ley 2466 de 2025"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B11-I05",
+                  "orden": 5,
+                  "texto": "Todos los aprendices SENA tienen contrato laboral",
+                  "evidenciasEsperadas": "Carpeta contractual",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Ley 2466 de 2025"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B11-I06",
+                  "orden": 6,
+                  "texto": "Los aprendices SENA estén afiliados a salud, pensión y riesgos laborales",
+                  "evidenciasEsperadas": "Planillas PILA",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Ley 2466 de 2025"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B11-I07",
+                  "orden": 7,
+                  "texto": "Todos los contratos a término fijo están formalizados por escrito",
+                  "evidenciasEsperadas": "Carpeta contractual",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Ley 2466 de 2025"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B11-I09",
+                  "orden": 8,
+                  "texto": "Se esta reportando el límite de 4 años (incluyendo renovaciones) para los contratos a término fijo?",
+                  "evidenciasEsperadas": "Carpeta contractual",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Ley 2466 de 2025"
+                  ]
+                }
+              ]
+            },
+            {
+              "clave": "LEGAL-B12",
+              "orden": 12,
+              "titulo": "REGLAMENTO INTERNO",
+              "items": [
+                {
+                  "clave": "LEGAL-B12-I01",
+                  "orden": 1,
+                  "texto": "Esta actualizado conforme a la ley 2466 de 2025",
+                  "evidenciasEsperadas": "RIT",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Ley 2466 de 2025"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B12-I02",
+                  "orden": 2,
+                  "texto": "Esta publicado en area visible y en pagina web y/o digital",
+                  "evidenciasEsperadas": "Evidencias",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Ley 2466 de 2025"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B12-I03",
+                  "orden": 3,
+                  "texto": "Se encuentra socializado el reglamento interno",
+                  "evidenciasEsperadas": "Soporte de socializacion de reglamento interno",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Ley 2466 de 2025"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B12-I04",
+                  "orden": 4,
+                  "texto": "¿Contiene el RIT la regulación del ACOSO LABORAL?",
+                  "evidenciasEsperadas": "RIT",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Ley 2466 de 2025"
+                  ]
+                }
+              ]
+            },
+            {
+              "clave": "LEGAL-B13",
+              "orden": 13,
+              "titulo": "DERECHOS HUMANOS, LACTANCIA, INCLUSIÓN, ACOSO LABORAL Y SEXUAL",
+              "items": [
+                {
+                  "clave": "LEGAL-B13-I01",
+                  "orden": 1,
+                  "texto": "¿La empresa cuenta con política de acoso laboral y procedimiento para su aplicación?",
+                  "evidenciasEsperadas": "POLITICA DE ACOSO LABORAL\nPOLITICA DE ACOSO LABORAL SG-SST / Convivencia",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Ley 1010 de 2006",
+                    "Ley 1257 de 2008",
+                    "Ley 2365 de 2024",
+                    "Ley 1823 de 2017",
+                    "Ley 1098 de 2006",
+                    "Ley 2466 de 2025"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B13-I02",
+                  "orden": 2,
+                  "texto": "¿La empresa cuenta con política de prevención de acoso sexual, protocolo, ruta de procedimiento para la aplicación de la politica, obligaciones del empleador frente a la política?",
+                  "evidenciasEsperadas": "POLITICA DE ACOSO SEXUAL\nPolítica de acoso sexual",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Ley 1010 de 2006",
+                    "Ley 1257 de 2008",
+                    "Ley 2365 de 2024",
+                    "Ley 1823 de 2017",
+                    "Ley 1098 de 2006",
+                    "Ley 2466 de 2025"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B13-I03",
+                  "orden": 3,
+                  "texto": "¿La empresa cuenta con política, procedimiento o protocolo de lactancia?",
+                  "evidenciasEsperadas": "Política, procedimiento o protocolo de lactancia",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Ley 1010 de 2006",
+                    "Ley 1257 de 2008",
+                    "Ley 2365 de 2024",
+                    "Ley 1823 de 2017",
+                    "Ley 1098 de 2006"
+                  ]
+                },
+                {
+                  "clave": "LEGAL-B13-I04",
+                  "orden": 4,
+                  "texto": "¿La empresa cuenta con política de prohibición de trabajo infantil y trabajo forzoso y su respectivo procedimiento de aplicación",
+                  "evidenciasEsperadas": "Prohibición de trabajo infantil y trabajo forzoso",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": [
+                    "Decreto 1072 de 2015",
+                    "Ley 1010 de 2006",
+                    "Ley 1257 de 2008",
+                    "Ley 2365 de 2024",
+                    "Ley 1823 de 2017",
+                    "Ley 1098 de 2006"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "INSP-SEG",
+      "nombre": "Lista de chequeo para inspecciones de seguridad locativas, mecánicas y eléctricas",
+      "tipo": "INSPECCION",
+      "versiones": [
+        {
+          "version": 1,
+          "estado": "VIGENTE",
+          "notas": "Versión inicial generada desde la lista de chequeo de inspecciones de seguridad.",
+          "bloques": [
+            {
+              "clave": "INSP-LOC",
+              "orden": 1,
+              "titulo": "CONDICIÓN DE SEGURIDAD LOCATIVA",
+              "items": [
+                {
+                  "clave": "INSP-01",
+                  "orden": 1,
+                  "numeroOrigen": 1,
+                  "texto": "Los materiales son almacenados en lugares específicos para ello",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-02",
+                  "orden": 2,
+                  "numeroOrigen": 2,
+                  "texto": "Las áreas de almacenamiento están delimitadas y señalizadas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-03",
+                  "orden": 3,
+                  "numeroOrigen": 3,
+                  "texto": "El piso es resistente, horizontal y homogéneo",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-04",
+                  "orden": 4,
+                  "numeroOrigen": 4,
+                  "texto": "Los elementos lineales almacenados en el piso disponen de medios de estabilidad y sujeción (separadores, cadenas, calzos) y sus extremos están protegidos",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-05",
+                  "orden": 5,
+                  "numeroOrigen": 5,
+                  "texto": "La estantería está anclada o asegurada a la pared",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-06",
+                  "orden": 6,
+                  "numeroOrigen": 6,
+                  "texto": "La estantería está protegida contra choques que puedan ocasionar los equipos de manejo de materiales",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-07",
+                  "orden": 7,
+                  "numeroOrigen": 7,
+                  "texto": "Los materiales están bien ubicados en los estantes, sin riesgo de caer",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-08",
+                  "orden": 8,
+                  "numeroOrigen": 8,
+                  "texto": "El material pesado se almacena en los estantes inferiores y no sobresale de los bordes de la estantería",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-09",
+                  "orden": 9,
+                  "numeroOrigen": 9,
+                  "texto": "Se cuenta con medios seguros para acceder a las zonas altas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-10",
+                  "orden": 10,
+                  "numeroOrigen": 10,
+                  "texto": "La carga máxima está marcada en las áreas de almacenamiento en pisos superiores",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-11",
+                  "orden": 11,
+                  "numeroOrigen": 11,
+                  "texto": "Los pasillos y vías se mantienen limpias, en buen estado y con buena iluminación",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-12",
+                  "orden": 12,
+                  "numeroOrigen": 12,
+                  "texto": "Las vías y pasillos están libres de obstrucciones que puedan causar riesgos",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-13",
+                  "orden": 13,
+                  "numeroOrigen": 13,
+                  "texto": "Los pasillos y vías están demarcados apropiadamente",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-14",
+                  "orden": 14,
+                  "numeroOrigen": 14,
+                  "texto": "El personal cuenta con elementos de protección adecuados",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-15",
+                  "orden": 15,
+                  "numeroOrigen": 15,
+                  "texto": "El personal ha sido capacitado en la manipulación correcta de cargas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-16",
+                  "orden": 16,
+                  "numeroOrigen": 16,
+                  "texto": "La iluminación en general es adecuada",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-17",
+                  "orden": 17,
+                  "numeroOrigen": 17,
+                  "texto": "La ventilación es adecuada",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-18",
+                  "orden": 18,
+                  "numeroOrigen": 18,
+                  "texto": "Los pisos son regulares y uniformes, libres de puntillas salientes, huecos, astillas, bordes sueltos u otras obstrucciones que causen riesgos",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-19",
+                  "orden": 19,
+                  "numeroOrigen": 19,
+                  "texto": "Los pisos se mantienen limpios y secos",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-20",
+                  "orden": 20,
+                  "numeroOrigen": 20,
+                  "texto": "Cuando se requiere, se usan señales de advertencia de pisos húmedos",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-21",
+                  "orden": 21,
+                  "numeroOrigen": 21,
+                  "texto": "Los pisos se encuentran sin desniveles o con rampas apropiadas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-22",
+                  "orden": 22,
+                  "numeroOrigen": 22,
+                  "texto": "Si existen, las aberturas en el piso están protegidas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-25",
+                  "orden": 23,
+                  "numeroOrigen": 25,
+                  "texto": "Hay espejos instalados en esquinas ciegas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-26",
+                  "orden": 24,
+                  "numeroOrigen": 26,
+                  "texto": "Donde existen instalaciones peligrosas, las zonas de tránsito están protegidas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-27",
+                  "orden": 25,
+                  "numeroOrigen": 27,
+                  "texto": "Existen cubiertas, barreras de protección y/o barandas que protejan al personal de los riesgos de Pozos abiertos",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-28",
+                  "orden": 26,
+                  "numeroOrigen": 28,
+                  "texto": "Existen cubiertas, barreras de protección y/o barandas que protejan al personal de los riesgos de Tanques",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-29",
+                  "orden": 27,
+                  "numeroOrigen": 29,
+                  "texto": "Existen cubiertas, barreras de protección y/o barandas que protejan al personal de los riesgos de Plataformas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-30",
+                  "orden": 28,
+                  "numeroOrigen": 30,
+                  "texto": "Existen cubiertas, barreras de protección y/o barandas que protejan al personal de los riesgos de Zanjas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-31",
+                  "orden": 29,
+                  "numeroOrigen": 31,
+                  "texto": "Existen cubiertas, barreras de protección y/o barandas que protejan al personal de otros riesgos similares",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-32",
+                  "orden": 30,
+                  "numeroOrigen": 32,
+                  "texto": "Existe visibilidad adecuada en zonas de paso de vehículos",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-34",
+                  "orden": 31,
+                  "numeroOrigen": 34,
+                  "texto": "Donde se usan equipos mecánicos, el espacio libre es suficiente y seguro en pasillos, muelles de carga, puertas y donde quiera que se transite o se requiera efectuar giros",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-35",
+                  "orden": 32,
+                  "numeroOrigen": 35,
+                  "texto": "La superficie de trabajo se encuentra libre de obstáculos, tanto en el piso como en altura",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-36",
+                  "orden": 33,
+                  "numeroOrigen": 36,
+                  "texto": "Las superficies de trabajo en altura son suficientemente amplias y protegidas con barandas y rodapiés",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-37",
+                  "orden": 34,
+                  "numeroOrigen": 37,
+                  "texto": "Existe señalización y demarcación en el piso de la planta",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-38",
+                  "orden": 35,
+                  "numeroOrigen": 38,
+                  "texto": "La pintura de la demarcación de áreas y de la señalización horizontal de las vías esta en buen estado, se observa claramente",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-39",
+                  "orden": 36,
+                  "numeroOrigen": 39,
+                  "texto": "La señalización es clara y con los colores adecuados",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-40",
+                  "orden": 37,
+                  "numeroOrigen": 40,
+                  "texto": "Las zonas de parqueo están debidamente señalizadas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-41",
+                  "orden": 38,
+                  "numeroOrigen": 41,
+                  "texto": "Las diferentes áreas y espacios están identificados",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-42",
+                  "orden": 39,
+                  "numeroOrigen": 42,
+                  "texto": "Desde cualquier sitio donde se ubique, identifica una señal que indique la ruta de evacuación y el punto de encuentro",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-43",
+                  "orden": 40,
+                  "numeroOrigen": 43,
+                  "texto": "(Otros)",
+                  "esAbierto": true,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                }
+              ]
+            },
+            {
+              "clave": "INSP-MEC",
+              "orden": 2,
+              "titulo": "CONDICIÓN DE SEGURIDAD MECÁNICA",
+              "items": [
+                {
+                  "clave": "INSP-44",
+                  "orden": 1,
+                  "numeroOrigen": 44,
+                  "texto": "Las herramientas (martillos, alicates, destornilladores. saca ganchos, bisturí, guillotina) están en buen estado y adecuadas para la tarea",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-45",
+                  "orden": 2,
+                  "numeroOrigen": 45,
+                  "texto": "El uso de cinturones porta herramientas (cuando los hay) es el adecuado",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-46",
+                  "orden": 3,
+                  "numeroOrigen": 46,
+                  "texto": "El uso de herramientas de trabajo según la tarea desarrollada es el adecuado y ergonómico",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-47",
+                  "orden": 4,
+                  "numeroOrigen": 47,
+                  "texto": "Existen sitios específicos en buen estado para guardar o colgar las herramientas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-48",
+                  "orden": 5,
+                  "numeroOrigen": 48,
+                  "texto": "Los trabajadores se encuentran capacitados en la utilización de herramientas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-49",
+                  "orden": 6,
+                  "numeroOrigen": 49,
+                  "texto": "Los EPP son los adecuado para la tarea",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-50",
+                  "orden": 7,
+                  "numeroOrigen": 50,
+                  "texto": "Ausencia de herramientas modificadas indebidamente",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-51",
+                  "orden": 8,
+                  "numeroOrigen": 51,
+                  "texto": "Los colaboradores cumplen las normas generales de seguridad para trabajo con equipo en movimiento (cabello largo recogido, ropa ajustada, cuerpo libre de accesorios)",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-52",
+                  "orden": 9,
+                  "numeroOrigen": 52,
+                  "texto": "La maquinaria y equipos de transmisión tienen guardas que protegen al trabajador de atrapamiento por partes en movimiento",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-53",
+                  "orden": 10,
+                  "numeroOrigen": 53,
+                  "texto": "Hay sistemas de permiso y bloqueo que eviten la operación de las máquinas mientras haya personas en labores de mantenimiento",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-54",
+                  "orden": 11,
+                  "numeroOrigen": 54,
+                  "texto": "Hay micro interruptores de seguridad o dobles comandos en máquinas con riesgo de atrapamiento de manos",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-55",
+                  "orden": 12,
+                  "numeroOrigen": 55,
+                  "texto": "Las labores de mantenimiento tales como limpieza, lubricación, ajuste o reparación se efectúan con los equipos apagados",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-56",
+                  "orden": 13,
+                  "numeroOrigen": 56,
+                  "texto": "Los equipos que revisten peligros especiales tales como alto voltaje, temperatura, se encuentran señalizados",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-57",
+                  "orden": 14,
+                  "numeroOrigen": 57,
+                  "texto": "Sólo personas entrenadas tienen autorización para utilizar las herramientas y la maquinaria",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-58",
+                  "orden": 15,
+                  "numeroOrigen": 58,
+                  "texto": "Los equipos en movimiento tienen paradas de emergencia al alcance del trabajador",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-59",
+                  "orden": 16,
+                  "numeroOrigen": 59,
+                  "texto": "(Otros)",
+                  "esAbierto": true,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                }
+              ]
+            },
+            {
+              "clave": "INSP-ELE",
+              "orden": 3,
+              "titulo": "CONDICIÓN DE SEGURIDAD ELÉCTRICA",
+              "items": [
+                {
+                  "clave": "INSP-60",
+                  "orden": 1,
+                  "numeroOrigen": 60,
+                  "texto": "Los EPP para condiciones eléctricas son utilizados adecuadamente",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-61",
+                  "orden": 2,
+                  "numeroOrigen": 61,
+                  "texto": "El cableado principal y sus derivaciones, están organizados, empotrados y con canaletas de protección",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-62",
+                  "orden": 3,
+                  "numeroOrigen": 62,
+                  "texto": "Las conexiones no pasan por vías de circulación",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-63",
+                  "orden": 4,
+                  "numeroOrigen": 63,
+                  "texto": "Las conexiones no pasan por zonas expuestas a chispas u otras fuentes de calor",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-64",
+                  "orden": 5,
+                  "numeroOrigen": 64,
+                  "texto": "Las conexiones no tienen contacto con agua",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-65",
+                  "orden": 6,
+                  "numeroOrigen": 65,
+                  "texto": "El cableado de las computadoras y equipos están organizados",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-66",
+                  "orden": 7,
+                  "numeroOrigen": 66,
+                  "texto": "Los enchufes y tomacorrientes están en buenas condiciones",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-67",
+                  "orden": 8,
+                  "numeroOrigen": 67,
+                  "texto": "Los tomacorrientes expuestos a la intemperie o humedad cuentan con la protección para posibles salpicaduras de agua",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-68",
+                  "orden": 9,
+                  "numeroOrigen": 68,
+                  "texto": "Los equipos eléctricos cuentan con conexión a tierra",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-69",
+                  "orden": 10,
+                  "numeroOrigen": 69,
+                  "texto": "Las Extensiones o enchufes se encuentran sin sobrecargas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-70",
+                  "orden": 11,
+                  "numeroOrigen": 70,
+                  "texto": "Se encuentran señalizadas y demarcadas las áreas de subestaciones y tableros eléctricos",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-71",
+                  "orden": 12,
+                  "numeroOrigen": 71,
+                  "texto": "Subestaciones y tableros eléctricos están encerrados o con acceso restringido para personal no autorizado",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-72",
+                  "orden": 13,
+                  "numeroOrigen": 72,
+                  "texto": "(Otros)",
+                  "esAbierto": true,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "version": 2,
+          "estado": "BORRADOR",
+          "notas": "Borrador: agrega el grupo de equipos de emergencia, pendiente de aprobación de SST.",
+          "bloques": [
+            {
+              "clave": "INSP-LOC",
+              "orden": 1,
+              "titulo": "CONDICIÓN DE SEGURIDAD LOCATIVA",
+              "items": [
+                {
+                  "clave": "INSP-01",
+                  "orden": 1,
+                  "numeroOrigen": 1,
+                  "texto": "Los materiales son almacenados en lugares específicos para ello",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-02",
+                  "orden": 2,
+                  "numeroOrigen": 2,
+                  "texto": "Las áreas de almacenamiento están delimitadas y señalizadas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-03",
+                  "orden": 3,
+                  "numeroOrigen": 3,
+                  "texto": "El piso es resistente, horizontal y homogéneo",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-04",
+                  "orden": 4,
+                  "numeroOrigen": 4,
+                  "texto": "Los elementos lineales almacenados en el piso disponen de medios de estabilidad y sujeción (separadores, cadenas, calzos) y sus extremos están protegidos",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-05",
+                  "orden": 5,
+                  "numeroOrigen": 5,
+                  "texto": "La estantería está anclada o asegurada a la pared",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-06",
+                  "orden": 6,
+                  "numeroOrigen": 6,
+                  "texto": "La estantería está protegida contra choques que puedan ocasionar los equipos de manejo de materiales",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-07",
+                  "orden": 7,
+                  "numeroOrigen": 7,
+                  "texto": "Los materiales están bien ubicados en los estantes, sin riesgo de caer",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-08",
+                  "orden": 8,
+                  "numeroOrigen": 8,
+                  "texto": "El material pesado se almacena en los estantes inferiores y no sobresale de los bordes de la estantería",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-09",
+                  "orden": 9,
+                  "numeroOrigen": 9,
+                  "texto": "Se cuenta con medios seguros para acceder a las zonas altas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-10",
+                  "orden": 10,
+                  "numeroOrigen": 10,
+                  "texto": "La carga máxima está marcada en las áreas de almacenamiento en pisos superiores",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-11",
+                  "orden": 11,
+                  "numeroOrigen": 11,
+                  "texto": "Los pasillos y vías se mantienen limpias, en buen estado y con buena iluminación",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-12",
+                  "orden": 12,
+                  "numeroOrigen": 12,
+                  "texto": "Las vías y pasillos están libres de obstrucciones que puedan causar riesgos",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-13",
+                  "orden": 13,
+                  "numeroOrigen": 13,
+                  "texto": "Los pasillos y vías están demarcados apropiadamente",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-14",
+                  "orden": 14,
+                  "numeroOrigen": 14,
+                  "texto": "El personal cuenta con elementos de protección adecuados",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-15",
+                  "orden": 15,
+                  "numeroOrigen": 15,
+                  "texto": "El personal ha sido capacitado en la manipulación correcta de cargas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-16",
+                  "orden": 16,
+                  "numeroOrigen": 16,
+                  "texto": "La iluminación en general es adecuada",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-17",
+                  "orden": 17,
+                  "numeroOrigen": 17,
+                  "texto": "La ventilación es adecuada",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-18",
+                  "orden": 18,
+                  "numeroOrigen": 18,
+                  "texto": "Los pisos son regulares y uniformes, libres de puntillas salientes, huecos, astillas, bordes sueltos u otras obstrucciones que causen riesgos",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-19",
+                  "orden": 19,
+                  "numeroOrigen": 19,
+                  "texto": "Los pisos se mantienen limpios y secos",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-20",
+                  "orden": 20,
+                  "numeroOrigen": 20,
+                  "texto": "Cuando se requiere, se usan señales de advertencia de pisos húmedos",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-21",
+                  "orden": 21,
+                  "numeroOrigen": 21,
+                  "texto": "Los pisos se encuentran sin desniveles o con rampas apropiadas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-22",
+                  "orden": 22,
+                  "numeroOrigen": 22,
+                  "texto": "Si existen, las aberturas en el piso están protegidas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-25",
+                  "orden": 23,
+                  "numeroOrigen": 25,
+                  "texto": "Hay espejos instalados en esquinas ciegas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-26",
+                  "orden": 24,
+                  "numeroOrigen": 26,
+                  "texto": "Donde existen instalaciones peligrosas, las zonas de tránsito están protegidas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-27",
+                  "orden": 25,
+                  "numeroOrigen": 27,
+                  "texto": "Existen cubiertas, barreras de protección y/o barandas que protejan al personal de los riesgos de Pozos abiertos",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-28",
+                  "orden": 26,
+                  "numeroOrigen": 28,
+                  "texto": "Existen cubiertas, barreras de protección y/o barandas que protejan al personal de los riesgos de Tanques",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-29",
+                  "orden": 27,
+                  "numeroOrigen": 29,
+                  "texto": "Existen cubiertas, barreras de protección y/o barandas que protejan al personal de los riesgos de Plataformas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-30",
+                  "orden": 28,
+                  "numeroOrigen": 30,
+                  "texto": "Existen cubiertas, barreras de protección y/o barandas que protejan al personal de los riesgos de Zanjas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-31",
+                  "orden": 29,
+                  "numeroOrigen": 31,
+                  "texto": "Existen cubiertas, barreras de protección y/o barandas que protejan al personal de otros riesgos similares",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-32",
+                  "orden": 30,
+                  "numeroOrigen": 32,
+                  "texto": "Existe visibilidad adecuada en zonas de paso de vehículos",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-34",
+                  "orden": 31,
+                  "numeroOrigen": 34,
+                  "texto": "Donde se usan equipos mecánicos, el espacio libre es suficiente y seguro en pasillos, muelles de carga, puertas y donde quiera que se transite o se requiera efectuar giros",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-35",
+                  "orden": 32,
+                  "numeroOrigen": 35,
+                  "texto": "La superficie de trabajo se encuentra libre de obstáculos, tanto en el piso como en altura",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-36",
+                  "orden": 33,
+                  "numeroOrigen": 36,
+                  "texto": "Las superficies de trabajo en altura son suficientemente amplias y protegidas con barandas y rodapiés",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-37",
+                  "orden": 34,
+                  "numeroOrigen": 37,
+                  "texto": "Existe señalización y demarcación en el piso de la planta",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-38",
+                  "orden": 35,
+                  "numeroOrigen": 38,
+                  "texto": "La pintura de la demarcación de áreas y de la señalización horizontal de las vías esta en buen estado, se observa claramente",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-39",
+                  "orden": 36,
+                  "numeroOrigen": 39,
+                  "texto": "La señalización es clara y con los colores adecuados",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-40",
+                  "orden": 37,
+                  "numeroOrigen": 40,
+                  "texto": "Las zonas de parqueo están debidamente señalizadas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-41",
+                  "orden": 38,
+                  "numeroOrigen": 41,
+                  "texto": "Las diferentes áreas y espacios están identificados",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-42",
+                  "orden": 39,
+                  "numeroOrigen": 42,
+                  "texto": "Desde cualquier sitio donde se ubique, identifica una señal que indique la ruta de evacuación y el punto de encuentro",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-43",
+                  "orden": 40,
+                  "numeroOrigen": 43,
+                  "texto": "(Otros)",
+                  "esAbierto": true,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                }
+              ]
+            },
+            {
+              "clave": "INSP-MEC",
+              "orden": 2,
+              "titulo": "CONDICIÓN DE SEGURIDAD MECÁNICA",
+              "items": [
+                {
+                  "clave": "INSP-44",
+                  "orden": 1,
+                  "numeroOrigen": 44,
+                  "texto": "Las herramientas (martillos, alicates, destornilladores. saca ganchos, bisturí, guillotina) están en buen estado y adecuadas para la tarea",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-45",
+                  "orden": 2,
+                  "numeroOrigen": 45,
+                  "texto": "El uso de cinturones porta herramientas (cuando los hay) es el adecuado",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-46",
+                  "orden": 3,
+                  "numeroOrigen": 46,
+                  "texto": "El uso de herramientas de trabajo según la tarea desarrollada es el adecuado y ergonómico",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-47",
+                  "orden": 4,
+                  "numeroOrigen": 47,
+                  "texto": "Existen sitios específicos en buen estado para guardar o colgar las herramientas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-48",
+                  "orden": 5,
+                  "numeroOrigen": 48,
+                  "texto": "Los trabajadores se encuentran capacitados en la utilización de herramientas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-49",
+                  "orden": 6,
+                  "numeroOrigen": 49,
+                  "texto": "Los EPP son los adecuado para la tarea",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-50",
+                  "orden": 7,
+                  "numeroOrigen": 50,
+                  "texto": "Ausencia de herramientas modificadas indebidamente",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-51",
+                  "orden": 8,
+                  "numeroOrigen": 51,
+                  "texto": "Los colaboradores cumplen las normas generales de seguridad para trabajo con equipo en movimiento (cabello largo recogido, ropa ajustada, cuerpo libre de accesorios)",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-52",
+                  "orden": 9,
+                  "numeroOrigen": 52,
+                  "texto": "La maquinaria y equipos de transmisión tienen guardas que protegen al trabajador de atrapamiento por partes en movimiento",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-53",
+                  "orden": 10,
+                  "numeroOrigen": 53,
+                  "texto": "Hay sistemas de permiso y bloqueo que eviten la operación de las máquinas mientras haya personas en labores de mantenimiento",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-54",
+                  "orden": 11,
+                  "numeroOrigen": 54,
+                  "texto": "Hay micro interruptores de seguridad o dobles comandos en máquinas con riesgo de atrapamiento de manos",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-55",
+                  "orden": 12,
+                  "numeroOrigen": 55,
+                  "texto": "Las labores de mantenimiento tales como limpieza, lubricación, ajuste o reparación se efectúan con los equipos apagados",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-56",
+                  "orden": 13,
+                  "numeroOrigen": 56,
+                  "texto": "Los equipos que revisten peligros especiales tales como alto voltaje, temperatura, se encuentran señalizados",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-57",
+                  "orden": 14,
+                  "numeroOrigen": 57,
+                  "texto": "Sólo personas entrenadas tienen autorización para utilizar las herramientas y la maquinaria",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-58",
+                  "orden": 15,
+                  "numeroOrigen": 58,
+                  "texto": "Los equipos en movimiento tienen paradas de emergencia al alcance del trabajador",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-59",
+                  "orden": 16,
+                  "numeroOrigen": 59,
+                  "texto": "(Otros)",
+                  "esAbierto": true,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                }
+              ]
+            },
+            {
+              "clave": "INSP-ELE",
+              "orden": 3,
+              "titulo": "CONDICIÓN DE SEGURIDAD ELÉCTRICA",
+              "items": [
+                {
+                  "clave": "INSP-60",
+                  "orden": 1,
+                  "numeroOrigen": 60,
+                  "texto": "Los EPP para condiciones eléctricas son utilizados adecuadamente",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-61",
+                  "orden": 2,
+                  "numeroOrigen": 61,
+                  "texto": "El cableado principal y sus derivaciones, están organizados, empotrados y con canaletas de protección",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-62",
+                  "orden": 3,
+                  "numeroOrigen": 62,
+                  "texto": "Las conexiones no pasan por vías de circulación",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-63",
+                  "orden": 4,
+                  "numeroOrigen": 63,
+                  "texto": "Las conexiones no pasan por zonas expuestas a chispas u otras fuentes de calor",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-64",
+                  "orden": 5,
+                  "numeroOrigen": 64,
+                  "texto": "Las conexiones no tienen contacto con agua",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-65",
+                  "orden": 6,
+                  "numeroOrigen": 65,
+                  "texto": "El cableado de las computadoras y equipos están organizados",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-66",
+                  "orden": 7,
+                  "numeroOrigen": 66,
+                  "texto": "Los enchufes y tomacorrientes están en buenas condiciones",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-67",
+                  "orden": 8,
+                  "numeroOrigen": 67,
+                  "texto": "Los tomacorrientes expuestos a la intemperie o humedad cuentan con la protección para posibles salpicaduras de agua",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-68",
+                  "orden": 9,
+                  "numeroOrigen": 68,
+                  "texto": "Los equipos eléctricos cuentan con conexión a tierra",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-69",
+                  "orden": 10,
+                  "numeroOrigen": 69,
+                  "texto": "Las Extensiones o enchufes se encuentran sin sobrecargas",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-70",
+                  "orden": 11,
+                  "numeroOrigen": 70,
+                  "texto": "Se encuentran señalizadas y demarcadas las áreas de subestaciones y tableros eléctricos",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-71",
+                  "orden": 12,
+                  "numeroOrigen": 71,
+                  "texto": "Subestaciones y tableros eléctricos están encerrados o con acceso restringido para personal no autorizado",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-72",
+                  "orden": 13,
+                  "numeroOrigen": 72,
+                  "texto": "(Otros)",
+                  "esAbierto": true,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                }
+              ]
+            },
+            {
+              "clave": "INSP-EME",
+              "orden": 4,
+              "titulo": "EQUIPOS DE EMERGENCIA",
+              "items": [
+                {
+                  "clave": "INSP-E01",
+                  "orden": 1,
+                  "texto": "Los extintores están disponibles, señalizados, sin obstrucciones y con la carga vigente",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-E02",
+                  "orden": 2,
+                  "texto": "El botiquín de primeros auxilios está disponible, señalizado y dotado",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-E03",
+                  "orden": 3,
+                  "texto": "La camilla está disponible, accesible y en buen estado",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-E04",
+                  "orden": 4,
+                  "texto": "Las alarmas de emergencia funcionan y se escuchan en toda el área",
+                  "esAbierto": false,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                },
+                {
+                  "clave": "INSP-E05",
+                  "orden": 5,
+                  "texto": "(Otros)",
+                  "esAbierto": true,
+                  "requiereValidacionJuridica": false,
+                  "normas": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "normas": [
+    {
+      "nombre": "Decreto 1072 de 2015",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Decreto 1295 de 1994",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Decreto 1477 de 2014",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Decreto 1607 de 2002",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Decreto 1670 de 2007",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Decreto 2090 de 2003",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Decreto 2655 de 2014",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Ley 100 de 1993",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Ley 1010 de 2006",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Ley 1098 de 2006",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Ley 1233 de 2008",
+      "requiereValidacionJuridica": true,
+      "notaValidacion": "Revisar su pertinencia en el bloque 1 (recursos del SG-SST). Requiere validación jurídica."
+    },
+    {
+      "nombre": "Ley 1257 de 2008",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Ley 1562 de 2012",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Ley 1823 de 2017",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Ley 2101 de 2021",
+      "requiereValidacionJuridica": true,
+      "notaValidacion": "Agregada para la jornada de 42 horas desde el 15 de julio de 2026. Requiere validación jurídica."
+    },
+    {
+      "nombre": "Ley 2365 de 2024",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Ley 2466 de 2025",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Ley 776 de 2002",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Resolución 0312 de 2019",
+      "requiereValidacionJuridica": true,
+      "notaValidacion": "Agregada como marco de los bloques del SG-SST. Requiere validación jurídica."
+    },
+    {
+      "nombre": "Resolución 0324 de 2007",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Resolución 1013 de 2008",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Resolución 1016 de 1989",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Resolución 1401 de 2007",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Resolución 156 de 2005",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Resolución 1570 de 2005",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Resolución 1843 de 2025",
+      "requiereValidacionJuridica": true,
+      "notaValidacion": "Reemplaza a Resolución 2346 de 2007 y Resolución 1918 de 2009 (evaluaciones médicas ocupacionales). Requiere validación jurídica."
+    },
+    {
+      "nombre": "Resolución 2013 de 1986",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Resolución 2400 de 1979",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Resolución 256 de 2014",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Resolución 2844 de 2007",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Resolución 2851 de 2015",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Resolución 3461 de 2025",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Resolución 4272 de 2021",
+      "requiereValidacionJuridica": true,
+      "notaValidacion": "Reemplaza a Resolución 1409 de 2012 (trabajo en alturas). Requiere validación jurídica."
+    },
+    {
+      "nombre": "Resolución 4927 de 2016",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Resolución 839 de 2017",
+      "requiereValidacionJuridica": false
+    },
+    {
+      "nombre": "Resolución 908 de 2025",
+      "requiereValidacionJuridica": true,
+      "notaValidacion": "Reemplaza a Resolución 4502 de 2012 (licencia SST). Requiere validación jurídica."
+    }
+  ]
+}
