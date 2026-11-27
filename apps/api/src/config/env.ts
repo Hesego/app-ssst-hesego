@@ -40,6 +40,23 @@ export const envSchema = z
     UPLOAD_MAX_MB: z.coerce.number().positive().max(100).default(15),
     ADMIN_EMAIL: z.string().optional(),
     ADMIN_PASSWORD: z.string().optional(),
+    /** Daily overdue / due-soon alerts (cron syntax, Colombia time). Empty disables the job. */
+    ALERTAS_CRON: z.string().default('0 6 * * *'),
+    /** Days before the deadline that trigger the "por vencer" alert. */
+    ALERTAS_DIAS_AVISO: z.coerce.number().int().min(0).max(30).default(2),
+    MAIL_ENABLED: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((v) => v === 'true'),
+    SMTP_HOST: z.string().default('localhost'),
+    SMTP_PORT: z.coerce.number().int().positive().default(587),
+    SMTP_SECURE: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((v) => v === 'true'),
+    SMTP_USER: z.string().optional(),
+    SMTP_PASSWORD: z.string().optional(),
+    SMTP_FROM: z.string().default('SST Hesego <no-reply@hesegoingenieria.com>'),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;

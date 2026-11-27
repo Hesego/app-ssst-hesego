@@ -77,7 +77,10 @@ services:
       - STORAGE_DRIVER=local
       - STORAGE_LOCAL_DIR=/data/evidencias
       - UPLOAD_MAX_MB=${SST_UPLOAD_MAX_MB:-15}
-      ## ✉️ Correo (preparado; las alertas por correo llegan después de la Fase 1)
+      ## 🔔 Alertas diarias de acciones vencidas y por vencer (hora de Colombia)
+      - ALERTAS_CRON=${SST_ALERTAS_CRON:-0 6 * * *}
+      - ALERTAS_DIAS_AVISO=${SST_ALERTAS_DIAS_AVISO:-2}
+      ## ✉️ Correo (preparado y apagado; al activarlo, las alertas de vencimiento también llegan por correo)
       - MAIL_ENABLED=${SST_MAIL_ENABLED:-false}
       - SMTP_HOST=${SMTP_HOST:-smtp.gmail.com}
       - SMTP_PORT=${SMTP_PORT:-587}

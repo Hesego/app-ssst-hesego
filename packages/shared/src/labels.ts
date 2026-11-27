@@ -42,6 +42,16 @@ export const tipoFormatoLabel: Record<'AUDITORIA_LEGAL' | 'INSPECCION', string> 
   INSPECCION: 'Inspección en campo',
 };
 
+export const alertaTipoLabel: Record<
+  'ACCION_VENCIDA' | 'ACCION_POR_VENCER' | 'ACCION_ASIGNADA' | 'VERIFICACION_PENDIENTE',
+  string
+> = {
+  ACCION_VENCIDA: 'Acción vencida',
+  ACCION_POR_VENCER: 'Acción por vencer',
+  ACCION_ASIGNADA: 'Acción asignada',
+  VERIFICACION_PENDIENTE: 'Verificación pendiente',
+};
+
 export const ejecucionEstadoLabel: Record<'EN_CURSO' | 'FINALIZADA', string> = {
   EN_CURSO: 'En curso',
   FINALIZADA: 'Finalizada',

@@ -5,10 +5,12 @@ import {
   ACCION_ESTADOS_ABIERTOS,
   type AccionDto,
   type EjecucionResumenDto,
+  type PanelDto,
 } from '@hesego/shared';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarClock, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
+import { Indicadores } from '@/components/app/indicadores';
 import { ReglaColor } from '@/components/ui/brand';
 import { Tarjeta } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
@@ -18,7 +20,7 @@ import { CabeceraNavy } from '@/components/ui/navy-hero';
 import { Cargando, PantallaVacia } from '@/components/ui/states';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { formatoFecha } from '@/lib/format';
+import { formatoFecha, formatoPorcentaje } from '@/lib/format';
 
 export default function PanelPage() {
   const { user, tieneRol } = useAuth();
@@ -31,6 +33,13 @@ export default function PanelPage() {
     queryFn: () => api<EjecucionResumenDto[]>('/ejecuciones?estado=EN_CURSO'),
     enabled: tieneRol('ADMIN', 'PROFESIONAL_SST', 'INSPECTOR'),
   });
+  const supervisa = tieneRol('ADMIN', 'PROFESIONAL_SST');
+  const panel = useQuery({
+    queryKey: ['panel'],
+    queryFn: () => api<PanelDto>('/panel'),
+    enabled: supervisa,
+  });
+  const resumen = panel.data;
 
   const abiertas = (acciones.data ?? []).filter((a) => ACCION_ESTADOS_ABIERTOS.includes(a.estado));
   const vencidas = abiertas.filter((a) => a.vencida);
@@ -39,31 +48,61 @@ export default function PanelPage() {
     <div className="flex flex-col gap-8">
       <CabeceraNavy>
         <p className="etiqueta text-sm text-navy-kicker">Hola, {user?.nombre.split(' ')[0]}</p>
-        <h1 className="titular mt-2 text-4xl text-navy-texto sm:text-5xl">Tus pendientes</h1>
+        <h1 className="titular mt-2 text-4xl text-navy-texto sm:text-5xl">
+          {supervisa ? 'Panel SST' : 'Tus pendientes'}
+        </h1>
         <ReglaColor className="mt-4" />
-        <div className="mt-8 flex flex-wrap gap-x-14 gap-y-6">
-          <CifraHeroe
-            valor={abiertas.length}
-            etiqueta="Acciones por hacer"
-            tono="navy-texto"
-            etiquetaClassName="text-navy-texto-suave"
-          />
-          <CifraHeroe
-            valor={vencidas.length}
-            etiqueta="Acciones vencidas"
-            tono="navy-cifra"
-            etiquetaClassName="text-navy-texto-suave"
-          />
-          {enCurso.data && (
+        {supervisa && resumen ? (
+          <div className="mt-8 flex flex-wrap gap-x-14 gap-y-6">
             <CifraHeroe
-              valor={enCurso.data.length}
-              etiqueta="Auditorías e inspecciones en curso"
+              valor={formatoPorcentaje(resumen.auditoriaLegal?.cumplimiento ?? null)}
+              sufijo={resumen.auditoriaLegal?.cumplimiento != null ? '%' : undefined}
+              etiqueta="Cumplimiento legal"
               tono="navy-texto"
               etiquetaClassName="text-navy-texto-suave"
             />
-          )}
-        </div>
+            <CifraHeroe
+              valor={resumen.hallazgos.abiertos + resumen.hallazgos.enGestion}
+              etiqueta="Hallazgos sin cerrar"
+              tono="navy-texto"
+              etiquetaClassName="text-navy-texto-suave"
+            />
+            <CifraHeroe
+              valor={resumen.acciones.vencidas}
+              etiqueta="Acciones vencidas"
+              tono="navy-cifra"
+              etiquetaClassName="text-navy-texto-suave"
+            />
+          </div>
+        ) : (
+          <div className="mt-8 flex flex-wrap gap-x-14 gap-y-6">
+            <CifraHeroe
+              valor={abiertas.length}
+              etiqueta="Acciones por hacer"
+              tono="navy-texto"
+              etiquetaClassName="text-navy-texto-suave"
+            />
+            <CifraHeroe
+              valor={vencidas.length}
+              etiqueta="Acciones vencidas"
+              tono="navy-cifra"
+              etiquetaClassName="text-navy-texto-suave"
+            />
+            {enCurso.data && (
+              <CifraHeroe
+                valor={enCurso.data.length}
+                etiqueta="Auditorías e inspecciones en curso"
+                tono="navy-texto"
+                etiquetaClassName="text-navy-texto-suave"
+              />
+            )}
+          </div>
+        )}
       </CabeceraNavy>
+
+      {supervisa && panel.isLoading && <Cargando texto="Cargando indicadores…" />}
+      {panel.error && <Aviso tono="error">{panel.error.message}</Aviso>}
+      {resumen && <Indicadores panel={resumen} />}
 
       <section aria-labelledby="mis-acciones">
         <h2 id="mis-acciones" className="titular text-2xl">

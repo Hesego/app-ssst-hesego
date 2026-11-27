@@ -16,6 +16,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Logo } from '@/components/ui/brand';
+import { AlertasMenu } from './alertas-menu';
 import { Cargando } from '@/components/ui/states';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/cn';
@@ -104,7 +105,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             ))}
           </nav>
-          <div className="ml-auto hidden items-center gap-4 lg:flex">
+          <div className="ml-auto flex items-center gap-1 lg:ml-0">
+            <AlertasMenu />
+          </div>
+          <div className="hidden items-center gap-4 lg:flex">
             <Link href="/cuenta" className="rounded-xl px-2 py-1 text-right hover:bg-papel">
               <span className="block font-bold leading-tight">{user.nombre}</span>
               <span className="block text-sm text-metadatos">{roleLabel[user.role]}</span>
@@ -120,7 +124,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
           <button
             type="button"
-            className="ml-auto flex min-h-11 min-w-11 items-center justify-center rounded-xl lg:hidden"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-xl lg:hidden"
             aria-expanded={menuAbierto}
             aria-controls="menu-movil"
             aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'}

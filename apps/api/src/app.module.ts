@@ -1,7 +1,9 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { ScheduleModule } from '@nestjs/schedule';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { AlertasModule } from './alertas/alertas.module';
 import { AreasModule } from './areas/areas.module';
 import { AuthModule } from './auth/auth.module';
 import { CatalogoModule } from './catalogo/catalogo.module';
@@ -12,6 +14,8 @@ import { validateEnv } from './config/env';
 import { HallazgosModule } from './hallazgos/hallazgos.module';
 import { HealthModule } from './health/health.module';
 import { HistorialModule } from './historial/historial.module';
+import { MailModule } from './mail/mail.module';
+import { PanelModule } from './panel/panel.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { StorageModule } from './storage/storage.module';
 import { UsersModule } from './users/users.module';
@@ -24,6 +28,7 @@ import { UsersModule } from './users/users.module';
       validate: validateEnv,
     }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 300 }]),
+    ScheduleModule.forRoot(),
     PrismaModule,
     HistorialModule,
     StorageModule,
@@ -35,6 +40,9 @@ import { UsersModule } from './users/users.module';
     CatalogoModule,
     EvidenciasModule,
     EjecucionesModule,
+    MailModule,
+    AlertasModule,
+    PanelModule,
   ],
   providers: [
     // Runs before the auth guards registered in AuthModule.
