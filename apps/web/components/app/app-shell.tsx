@@ -8,6 +8,7 @@ import {
   ListChecks,
   LogOut,
   Menu,
+  Settings,
   TriangleAlert,
   X,
 } from 'lucide-react';
@@ -47,6 +48,7 @@ const NAV: NavItem[] = [
     icon: ListChecks,
     roles: ['ADMIN', 'PROFESIONAL_SST'],
   },
+  { href: '/administracion', label: 'Administración', icon: Settings, roles: ['ADMIN'] },
 ];
 
 /** Authenticated layout: header with the logo (top-left), navigation and the user menu. */
@@ -103,10 +105,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             ))}
           </nav>
           <div className="ml-auto hidden items-center gap-4 lg:flex">
-            <div className="text-right">
-              <p className="font-bold leading-tight">{user.nombre}</p>
-              <p className="text-sm text-metadatos">{roleLabel[user.role]}</p>
-            </div>
+            <Link href="/cuenta" className="rounded-xl px-2 py-1 text-right hover:bg-papel">
+              <span className="block font-bold leading-tight">{user.nombre}</span>
+              <span className="block text-sm text-metadatos">{roleLabel[user.role]}</span>
+            </Link>
             <button
               type="button"
               onClick={() => void logout()}
@@ -153,10 +155,12 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             ))}
             <div className="mt-3 flex items-center justify-between border-t-[1.5px] border-linea pt-3">
-              <div>
-                <p className="font-bold">{user.nombre}</p>
-                <p className="text-sm text-metadatos">{roleLabel[user.role]}</p>
-              </div>
+              <Link href="/cuenta" onClick={() => setMenuAbierto(false)}>
+                <span className="block font-bold">{user.nombre}</span>
+                <span className="block text-sm text-metadatos">
+                  {roleLabel[user.role]} · Mi cuenta
+                </span>
+              </Link>
               <button
                 type="button"
                 onClick={() => void logout()}
