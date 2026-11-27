@@ -25,8 +25,19 @@ Especificación completa: `PROMPT_CLAUDE_CODE_APP_SST_HESEGO.md`. Plan de la Fas
 7. Las fotos guardan fecha, hora y área automáticamente.
 8. Se compara la fecha real de ejecución con la fecha límite. Las vencidas generan una alerta.
 9. Cada auditoría o inspección guarda la versión del catálogo con la que se diligenció.
+10. El verificador tampoco puede ser el responsable asignado de la acción.
 
 Roles: ADMIN, PROFESIONAL_SST, INSPECTOR, RESPONSABLE (solo ve y gestiona lo suyo).
+
+## Criterios administrables (requisito de SST, 2026-11-27)
+
+La normatividad colombiana cambia, así que los criterios de las listas de chequeo se crean, modifican y eliminan desde la app. Lo hacen ADMIN y PROFESIONAL_SST.
+
+- **Lista oficial versionada:** se crea un borrador copiando la versión vigente, se editan bloques, criterios y normas (agregar, editar, reordenar, eliminar) y se publica. Al publicar, la anterior pasa a ARCHIVADA. Una versión VIGENTE o ARCHIVADA nunca se modifica; lo garantizan el API y triggers en la base de datos.
+- **Ajustes por auditoría:** en una ejecución se puede excluir un criterio oficial que no aplica (con motivo obligatorio) o agregar un criterio solo para esa ejecución (`item.ejecucionId`). Nunca tocan la lista oficial.
+- Las claves estables (`clave`) se conservan entre versiones; las evidencias de un requisito siguen vinculadas.
+- Las normas que escribe un usuario se crean con `requiereValidacionJuridica = true` hasta que jurídica las valide.
+- Todo cambio queda en el historial (entidad CATALOGO o EJECUCION) y se elimina con `deletedAt`.
 
 ## Marca (Manual de Marca Hesego v1.1)
 

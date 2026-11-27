@@ -4,6 +4,7 @@ import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AreasModule } from './areas/areas.module';
 import { AuthModule } from './auth/auth.module';
+import { CatalogoModule } from './catalogo/catalogo.module';
 import { HttpErrorFilter } from './common/http-error.filter';
 import { validateEnv } from './config/env';
 import { HallazgosModule } from './hallazgos/hallazgos.module';
@@ -27,6 +28,7 @@ import { UsersModule } from './users/users.module';
     UsersModule,
     AreasModule,
     HallazgosModule,
+    CatalogoModule,
   ],
   providers: [
     // Runs before the auth guards registered in AuthModule.

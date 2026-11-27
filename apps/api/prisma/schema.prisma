@@ -100,18 +100,19 @@ model User {
   deletedAt    DateTime? @map("deleted_at")
 
   refreshTokens       RefreshToken[]
-  ejecuciones         Ejecucion[]       @relation("EjecucionResponsable")
-  respuestas          Respuesta[]       @relation("RespuestaAutor")
-  hallazgosCreados    Hallazgo[]        @relation("HallazgoCreador")
-  hallazgosCerrados   Hallazgo[]        @relation("HallazgoCerrador")
-  accionesAsignadas   Accion[]          @relation("AccionResponsable")
-  accionesCreadas     Accion[]          @relation("AccionCreador")
-  accionesEjecutadas  Accion[]          @relation("AccionEjecutor")
-  accionesVerificadas Accion[]          @relation("AccionVerificador")
+  ejecuciones         Ejecucion[]          @relation("EjecucionResponsable")
+  respuestas          Respuesta[]          @relation("RespuestaAutor")
+  hallazgosCreados    Hallazgo[]           @relation("HallazgoCreador")
+  hallazgosCerrados   Hallazgo[]           @relation("HallazgoCerrador")
+  accionesAsignadas   Accion[]             @relation("AccionResponsable")
+  accionesCreadas     Accion[]             @relation("AccionCreador")
+  accionesEjecutadas  Accion[]             @relation("AccionEjecutor")
+  accionesVerificadas Accion[]             @relation("AccionVerificador")
   evidencias          Evidencia[]
   historial           HistorialEvento[]
   alertas             Alerta[]
-  versionesPublicadas FormatoVersion[]  @relation("VersionPublicador")
+  versionesPublicadas FormatoVersion[]     @relation("VersionPublicador")
+  exclusiones         EjecucionExclusion[] @relation("ExclusionAutor")
 
   @@map("usuario")
 }
@@ -165,7 +166,8 @@ model Formato {
   @@map("formato")
 }
 
-/// Immutable once VIGENTE: executions keep a reference to the version they used.
+/// Only BORRADOR versions can be edited. Publishing makes it VIGENTE (and archives the previous one);
+/// from then on it is immutable and executions keep a reference to it.
 model FormatoVersion {
   id             String                @id @default(uuid(7)) @db.Uuid
   formatoId      String                @map("formato_id") @db.Uuid
@@ -179,6 +181,8 @@ model FormatoVersion {
   publicadaPorId String?               @map("publicada_por_id") @db.Uuid
   publicadaPor   User?                 @relation("VersionPublicador", fields: [publicadaPorId], references: [id])
   createdAt      DateTime              @default(now()) @map("created_at")
+  /// Discarded drafts are soft-deleted.
+  deletedAt      DateTime?             @map("deleted_at")
 
   bloques     Bloque[]
   ejecuciones Ejecucion[]
@@ -195,34 +199,41 @@ model Bloque {
   clave     String
   orden     Int
   titulo    String
+  deletedAt DateTime?      @map("deleted_at")
   items     Item[]
 
   @@unique([versionId, clave])
-  @@unique([versionId, orden])
+  @@index([versionId, orden])
   @@map("bloque")
 }
 
 model Item {
-  id                         String      @id @default(uuid(7)) @db.Uuid
-  bloqueId                   String      @map("bloque_id") @db.Uuid
-  bloque                     Bloque      @relation(fields: [bloqueId], references: [id])
+  id                         String               @id @default(uuid(7)) @db.Uuid
+  bloqueId                   String               @map("bloque_id") @db.Uuid
+  bloque                     Bloque               @relation(fields: [bloqueId], references: [id])
   /// Stable key across versions (e.g. "LEGAL-B01-I03", "INSP-12"); evidence from closed findings links here.
   clave                      String
   orden                      Int
   /// Item number in the source Excel, for traceability.
-  numeroOrigen               Int?        @map("numero_origen")
+  numeroOrigen               Int?                 @map("numero_origen")
   texto                      String
-  evidenciasEsperadas        String?     @map("evidencias_esperadas")
+  evidenciasEsperadas        String?              @map("evidencias_esperadas")
   /// Free text item ("(Otros)") where the inspector describes the condition.
-  esAbierto                  Boolean     @default(false) @map("es_abierto")
+  esAbierto                  Boolean              @default(false) @map("es_abierto")
   /// The item text itself contains a legal figure that legal must validate.
-  requiereValidacionJuridica Boolean     @default(false) @map("requiere_validacion_juridica")
-  notaValidacion             String?     @map("nota_validacion")
+  requiereValidacionJuridica Boolean              @default(false) @map("requiere_validacion_juridica")
+  notaValidacion             String?              @map("nota_validacion")
+  /// Set only for criteria added to a single audit/inspection; null for the official catalog.
+  ejecucionId                String?              @map("ejecucion_id") @db.Uuid
+  ejecucion                  Ejecucion?           @relation("ItemsAdicionales", fields: [ejecucionId], references: [id])
+  deletedAt                  DateTime?            @map("deleted_at")
   normas                     ItemNorma[]
   respuestas                 Respuesta[]
   hallazgos                  Hallazgo[]
+  exclusiones                EjecucionExclusion[]
 
   @@unique([bloqueId, clave])
+  @@index([ejecucionId])
   @@index([clave])
   @@map("item")
 }
@@ -273,12 +284,33 @@ model Ejecucion {
   updatedAt     DateTime        @updatedAt @map("updated_at")
   deletedAt     DateTime?       @map("deleted_at")
 
-  respuestas Respuesta[]
-  hallazgos  Hallazgo[]
+  respuestas       Respuesta[]
+  hallazgos        Hallazgo[]
+  /// Criteria added only to this execution (they never touch the official catalog).
+  itemsAdicionales Item[]               @relation("ItemsAdicionales")
+  /// Official criteria excluded from this execution because they do not apply.
+  exclusiones      EjecucionExclusion[]
 
   @@unique([consecutivo])
   @@index([tipo, estado])
   @@map("ejecucion")
+}
+
+/// An official criterion that does not apply to one execution. Removing the exclusion soft-deletes it.
+model EjecucionExclusion {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  ejecucionId String    @map("ejecucion_id") @db.Uuid
+  ejecucion   Ejecucion @relation(fields: [ejecucionId], references: [id])
+  itemId      String    @map("item_id") @db.Uuid
+  item        Item      @relation(fields: [itemId], references: [id])
+  motivo      String
+  userId      String    @map("user_id") @db.Uuid
+  user        User      @relation("ExclusionAutor", fields: [userId], references: [id])
+  createdAt   DateTime  @default(now()) @map("created_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  @@index([ejecucionId, itemId])
+  @@map("ejecucion_exclusion")
 }
 
 model Respuesta {

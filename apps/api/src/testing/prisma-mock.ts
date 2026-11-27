@@ -13,6 +13,10 @@ const METHODS = [
   'update',
   'updateMany',
   'upsert',
+  'aggregate',
+  'deleteMany',
+  'createMany',
+  'delete',
 ] as const;
 
 const MODELS = [
@@ -22,6 +26,12 @@ const MODELS = [
   'historialEvento',
   'respuesta',
   'hallazgo',
+  'formato',
+  'formatoVersion',
+  'bloque',
+  'item',
+  'itemNorma',
+  'norma',
 ] as const;
 
 export type PrismaMock = Record<(typeof MODELS)[number], ModelMock> & {

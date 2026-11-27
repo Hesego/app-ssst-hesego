@@ -49,10 +49,11 @@ async function seedCatalog(prisma: PrismaClient, catalog: Catalog) {
             data: {
               formatoId: created.id,
               version: version.version,
-              estado: version.estado,
+              // Created as a draft so its blocks and items can be inserted (published versions are
+              // immutable, enforced by DB triggers); published at the end if it should be VIGENTE.
+              estado: 'BORRADOR',
               etiqueta: version.etiqueta,
               notas: version.notas,
-              vigenteDesde: version.estado === 'VIGENTE' ? new Date() : null,
             },
           });
           for (const bloque of version.bloques) {
@@ -82,6 +83,12 @@ async function seedCatalog(prisma: PrismaClient, catalog: Catalog) {
                   })),
                 },
               },
+            });
+          }
+          if (version.estado === 'VIGENTE') {
+            await tx.formatoVersion.update({
+              where: { id: createdVersion.id },
+              data: { estado: 'VIGENTE', vigenteDesde: new Date() },
             });
           }
         }
