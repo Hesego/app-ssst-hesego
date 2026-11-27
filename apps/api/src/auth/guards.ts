@@ -10,7 +10,12 @@ import { JwtService } from '@nestjs/jwt';
 import type { Role } from '@hesego/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { INACTIVE_USER, SESSION_EXPIRED, type AccessTokenPayload } from './auth.service';
-import { IS_PUBLIC_KEY, ROLES_KEY, type AuthenticatedRequest } from './decorators';
+import {
+  IS_PUBLIC_KEY,
+  ROLES_KEY,
+  type AuthenticatedRequest,
+  type RequestUser,
+} from './decorators';
 
 export const FORBIDDEN_ROLE =
   'Tu rol no tiene permiso para esta acción. Si lo necesitas, pídelo al administrador.';
@@ -35,6 +40,12 @@ export class JwtAuthGuard implements CanActivate {
     if (isPublic) return true;
 
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
+    request.user = await this.authenticate(request);
+    return true;
+  }
+
+  /** Validates the Bearer token of a request and returns the current user (also used by public routes with optional auth). */
+  async authenticate(request: Pick<AuthenticatedRequest, 'headers'>): Promise<RequestUser> {
     const [scheme, token] = (request.headers.authorization ?? '').split(' ');
     if (scheme !== 'Bearer' || !token) throw new UnauthorizedException(SESSION_EXPIRED);
 
@@ -52,8 +63,7 @@ export class JwtAuthGuard implements CanActivate {
     if (!user) throw new UnauthorizedException(SESSION_EXPIRED);
     if (!user.activo) throw new UnauthorizedException(INACTIVE_USER);
 
-    request.user = { id: user.id, email: user.email, role: user.role };
-    return true;
+    return { id: user.id, email: user.email, role: user.role };
   }
 }
 

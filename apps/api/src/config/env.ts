@@ -35,6 +35,9 @@ export const envSchema = z
       .min(1, { error: 'JWT_REFRESH_SECRET is required.' }),
     JWT_ACCESS_TTL: duration.default('15m'),
     JWT_REFRESH_TTL: duration.default('7d'),
+    STORAGE_DRIVER: z.enum(['local']).default('local'),
+    STORAGE_LOCAL_DIR: z.string().default('./storage/evidencias'),
+    UPLOAD_MAX_MB: z.coerce.number().positive().max(100).default(15),
     ADMIN_EMAIL: z.string().optional(),
     ADMIN_PASSWORD: z.string().optional(),
   })

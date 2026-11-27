@@ -35,6 +35,19 @@ describe('Health and auth guard (e2e, no database)', () => {
     expect(Object.keys(res.body.errors).sort()).toEqual(['email', 'password']);
   });
 
+  it('uploading evidence requires a session', () => {
+    return request(app.getHttpServer())
+      .post('/api/evidencias')
+      .attach('archivo', Buffer.from('%PDF-1.7'), 'acta.pdf')
+      .expect(401);
+  });
+
+  it('evidence files reject an invalid signature without a session', () => {
+    return request(app.getHttpServer())
+      .get('/api/evidencias/0190a000-0000-7000-8000-000000000001/archivo?exp=9999999999&sig=falsa')
+      .expect(401);
+  });
+
   it('refresh without a cookie answers 401', () => {
     return request(app.getHttpServer()).post('/api/auth/refresh').expect(401);
   });

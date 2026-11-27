@@ -6,11 +6,13 @@ import { AreasModule } from './areas/areas.module';
 import { AuthModule } from './auth/auth.module';
 import { CatalogoModule } from './catalogo/catalogo.module';
 import { HttpErrorFilter } from './common/http-error.filter';
+import { EvidenciasModule } from './evidencias/evidencias.module';
 import { validateEnv } from './config/env';
 import { HallazgosModule } from './hallazgos/hallazgos.module';
 import { HealthModule } from './health/health.module';
 import { HistorialModule } from './historial/historial.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { StorageModule } from './storage/storage.module';
 import { UsersModule } from './users/users.module';
 
 @Module({
@@ -23,12 +25,14 @@ import { UsersModule } from './users/users.module';
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 300 }]),
     PrismaModule,
     HistorialModule,
+    StorageModule,
     HealthModule,
     AuthModule,
     UsersModule,
     AreasModule,
     HallazgosModule,
     CatalogoModule,
+    EvidenciasModule,
   ],
   providers: [
     // Runs before the auth guards registered in AuthModule.

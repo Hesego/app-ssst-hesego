@@ -104,3 +104,22 @@ export interface HallazgoDetalle extends HallazgoListItem {
   historial: HistorialDto[];
   respuesta: { observaciones: string | null; textoAbierto: string | null };
 }
+
+export interface EvidenciaDto {
+  id: string;
+  nombreOriginal: string;
+  mimeType: string;
+  tamanoBytes: number;
+  esImagen: boolean;
+  /** Capture date of photos (EXIF, device time or upload time), stored automatically. */
+  tomadaAt: string;
+  area: { id: string; nombre: string } | null;
+  descripcion: string | null;
+  accionId: string | null;
+  respuestaId: string | null;
+  requisitoClave: string | null;
+  subidaPor: UserRef;
+  createdAt: string;
+  /** Relative, signed URL to view/download the file (valid for a few minutes; usable in <img src>). */
+  url: string;
+}

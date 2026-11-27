@@ -60,6 +60,13 @@ export class HttpErrorFilter implements ExceptionFilter {
     }
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
+      if (status === HttpStatus.PAYLOAD_TOO_LARGE) {
+        return {
+          statusCode: status,
+          message:
+            'El archivo supera el tamaño máximo permitido. Reduce su tamaño o toma la foto de nuevo.',
+        };
+      }
       const res = exception.getResponse();
       const message =
         typeof res === 'string'

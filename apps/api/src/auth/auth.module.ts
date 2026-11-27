@@ -24,9 +24,10 @@ import { PasswordService } from './password.service';
     AuthService,
     PasswordService,
     AdminBootstrapService,
-    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    JwtAuthGuard,
+    { provide: APP_GUARD, useExisting: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
   ],
-  exports: [AuthService, PasswordService],
+  exports: [AuthService, PasswordService, JwtAuthGuard],
 })
 export class AuthModule {}

@@ -177,3 +177,28 @@ export const comentarioSchema = z.object({
   comentario: textoRequerido(1, 2000, 'Escribe el comentario.'),
 });
 export type ComentarioInput = z.infer<typeof comentarioSchema>;
+
+// ---------------------------------------------------------------------------
+// Evidence upload (multipart fields; the file itself travels as `archivo`)
+// ---------------------------------------------------------------------------
+
+export const registrarEvidenciaSchema = z
+  .object({
+    accionId: uuidSchema.optional(),
+    respuestaId: uuidSchema.optional(),
+    descripcion: z
+      .string()
+      .trim()
+      .max(500, { error: 'La descripción puede tener máximo 500 caracteres.' })
+      .transform((v) => (v ? v : undefined))
+      .optional(),
+    /** When the device took the photo (e.g. File.lastModified). Used if the photo has no EXIF date. */
+    capturadaEn: z.iso
+      .datetime({ offset: true, error: 'La fecha de captura no es válida.' })
+      .optional(),
+  })
+  .refine((v) => Boolean(v.accionId) !== Boolean(v.respuestaId), {
+    error: 'Indica si la evidencia es de una acción o de una respuesta (solo una de las dos).',
+    path: ['accionId'],
+  });
+export type RegistrarEvidenciaInput = z.infer<typeof registrarEvidenciaSchema>;
