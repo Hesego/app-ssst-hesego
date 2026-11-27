@@ -1,4 +1,5 @@
 import { ArgumentsHost, ConflictException, HttpStatus } from '@nestjs/common';
+import { ReglaNegocioError } from '@hesego/shared';
 import { Prisma } from '../generated/prisma/client';
 import { HttpErrorFilter } from './http-error.filter';
 import { ValidationException } from './validation';
@@ -39,6 +40,17 @@ describe('HttpErrorFilter', () => {
     const { status, body } = run(prismaError('P1000'));
     expect(status).toBe(503);
     expect(body.message).toContain('No hay conexión con la base de datos');
+  });
+
+  it.each([
+    ['TRANSICION_INVALIDA', 409],
+    ['VERIFICADOR_ES_EJECUTOR', 403],
+    ['SIN_PERMISO', 403],
+    ['EJECUCION_SIN_EVIDENCIA', 422],
+  ] as const)('maps business rule %s to %i with its code', (code, expected) => {
+    const { status, body } = run(new ReglaNegocioError(code, 'Mensaje accionable.'));
+    expect(status).toBe(expected);
+    expect(body).toEqual({ statusCode: expected, message: 'Mensaje accionable.', code });
   });
 
   it('hides internal details of unexpected errors', () => {

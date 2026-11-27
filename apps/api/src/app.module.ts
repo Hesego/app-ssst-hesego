@@ -6,6 +6,7 @@ import { AreasModule } from './areas/areas.module';
 import { AuthModule } from './auth/auth.module';
 import { HttpErrorFilter } from './common/http-error.filter';
 import { validateEnv } from './config/env';
+import { HallazgosModule } from './hallazgos/hallazgos.module';
 import { HealthModule } from './health/health.module';
 import { HistorialModule } from './historial/historial.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -25,6 +26,7 @@ import { UsersModule } from './users/users.module';
     AuthModule,
     UsersModule,
     AreasModule,
+    HallazgosModule,
   ],
   providers: [
     // Runs before the auth guards registered in AuthModule.

@@ -6,13 +6,22 @@ import {
   HttpStatus,
   Logger,
 } from '@nestjs/common';
-import type { ApiErrorBody } from '@hesego/shared';
+import { ReglaNegocioError, type ApiErrorBody, type ReglaCodigo } from '@hesego/shared';
 import type { Response } from 'express';
 import { Prisma } from '../generated/prisma/client';
 import { ValidationException } from './validation';
 
 const UNEXPECTED =
   'Ocurrió un error inesperado. Intenta de nuevo y, si se repite, avisa al administrador.';
+
+/** Business rule violations: state conflicts are 409, permission problems 403, the rest 422. */
+const REGLA_STATUS: Partial<Record<ReglaCodigo, number>> = {
+  TRANSICION_INVALIDA: HttpStatus.CONFLICT,
+  HALLAZGO_CERRADO: HttpStatus.CONFLICT,
+  HALLAZGO_CON_ACCION_ACTIVA: HttpStatus.CONFLICT,
+  VERIFICADOR_ES_EJECUTOR: HttpStatus.FORBIDDEN,
+  SIN_PERMISO: HttpStatus.FORBIDDEN,
+};
 
 const DB_UNAVAILABLE: ApiErrorBody = {
   statusCode: HttpStatus.SERVICE_UNAVAILABLE,
@@ -40,6 +49,13 @@ export class HttpErrorFilter implements ExceptionFilter {
         statusCode: HttpStatus.BAD_REQUEST,
         message: exception.message,
         errors: exception.errors,
+      };
+    }
+    if (exception instanceof ReglaNegocioError) {
+      return {
+        statusCode: REGLA_STATUS[exception.code] ?? HttpStatus.UNPROCESSABLE_ENTITY,
+        message: exception.message,
+        code: exception.code,
       };
     }
     if (exception instanceof HttpException) {

@@ -29,3 +29,10 @@ export const accionEstadoLabel: Record<AccionEstado, string> = {
   EFICAZ: 'Eficaz',
   NO_EFICAZ: 'No eficaz',
 };
+
+/** Display code for a finding, e.g. H-0007. */
+export const codigoHallazgo = (consecutivo: number) => `H-${String(consecutivo).padStart(4, '0')}`;
+
+/** Display code for an execution, e.g. AUD-0003 / INS-0012. */
+export const codigoEjecucion = (tipo: 'AUDITORIA_LEGAL' | 'INSPECCION', consecutivo: number) =>
+  `${tipo === 'AUDITORIA_LEGAL' ? 'AUD' : 'INS'}-${String(consecutivo).padStart(4, '0')}`;

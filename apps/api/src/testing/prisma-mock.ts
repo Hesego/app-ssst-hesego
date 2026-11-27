@@ -15,7 +15,14 @@ const METHODS = [
   'upsert',
 ] as const;
 
-const MODELS = ['user', 'refreshToken', 'area', 'historialEvento'] as const;
+const MODELS = [
+  'user',
+  'refreshToken',
+  'area',
+  'historialEvento',
+  'respuesta',
+  'hallazgo',
+] as const;
 
 export type PrismaMock = Record<(typeof MODELS)[number], ModelMock> & {
   $transaction: MockFn;

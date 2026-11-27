@@ -120,3 +120,60 @@ export const listQuerySchema = z.object({
     .transform((v) => v === 'true'),
 });
 export type ListQuery = z.infer<typeof listQuerySchema>;
+
+// ---------------------------------------------------------------------------
+// Findings and actions
+// ---------------------------------------------------------------------------
+
+export const fechaSchema = z
+  .string({ error: 'Elige una fecha.' })
+  .regex(/^\d{4}-\d{2}-\d{2}$/, { error: 'Usa una fecha válida con el formato AAAA-MM-DD.' })
+  .refine((v) => !Number.isNaN(Date.parse(`${v}T00:00:00Z`)), {
+    error: 'Usa una fecha válida con el formato AAAA-MM-DD.',
+  });
+
+const textoRequerido = (min: number, max: number, vacio: string) =>
+  z
+    .string({ error: vacio })
+    .trim()
+    .min(min, { error: vacio })
+    .max(max, { error: `El texto puede tener máximo ${max} caracteres.` });
+
+export const asignarAccionSchema = z.object({
+  descripcion: textoRequerido(5, 2000, 'Describe la acción que se debe realizar.'),
+  responsableId: uuidSchema,
+  fechaLimite: fechaSchema,
+});
+export type AsignarAccionInput = z.infer<typeof asignarAccionSchema>;
+
+export const registrarAvanceSchema = z.object({
+  avance: textoRequerido(3, 2000, 'Describe el avance de la acción.'),
+});
+export type RegistrarAvanceInput = z.infer<typeof registrarAvanceSchema>;
+
+export const ejecutarAccionSchema = z.object({
+  descripcionEjecucion: textoRequerido(5, 4000, 'Describe lo que hiciste para cumplir la acción.'),
+});
+export type EjecutarAccionInput = z.infer<typeof ejecutarAccionSchema>;
+
+export const verificarEficaciaSchema = z
+  .object({
+    eficaz: z.boolean({ error: 'Indica si la acción fue eficaz.' }),
+    comentario: z.string().trim().max(2000).optional(),
+    /** Optional: when not effective, the new action can be assigned in the same step. */
+    nuevaAccion: asignarAccionSchema.optional(),
+  })
+  .refine((v) => v.eficaz || (v.comentario && v.comentario.length > 0), {
+    error: 'Explica por qué la acción no fue eficaz; ese comentario orienta la nueva acción.',
+    path: ['comentario'],
+  })
+  .refine((v) => !(v.eficaz && v.nuevaAccion), {
+    error: 'Si la acción fue eficaz no se asigna una nueva acción.',
+    path: ['nuevaAccion'],
+  });
+export type VerificarEficaciaInput = z.infer<typeof verificarEficaciaSchema>;
+
+export const comentarioSchema = z.object({
+  comentario: textoRequerido(1, 2000, 'Escribe el comentario.'),
+});
+export type ComentarioInput = z.infer<typeof comentarioSchema>;
