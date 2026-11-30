@@ -14,8 +14,9 @@ coverage/
 !.env.example
 
 # local storage / backups
-storage/
-backups/
+/storage/
+apps/api/storage/
+/backups/
 
 # OS / editors
 .DS_Store
