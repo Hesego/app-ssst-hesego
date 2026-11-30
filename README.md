@@ -79,7 +79,7 @@ En desarrollo, la web reenvía `/api/*` al api, así que el navegador siempre ll
 `docker-compose.yml` es el stack de producción. Sigue el mismo esquema que los demás stacks de Hesego en la VM de Azure:
 
 - **Red** externa `hesegonet`; todos los servicios llevan el prefijo `sst-`.
-- **PostgreSQL** compartido (`fact-db`) con base propia `sst_hesego` y roles `sst_owner` (migraciones) y `sst_app` (API, sin permiso para borrar filas ni editar el historial).
+- **PostgreSQL** compartido (`tf-db`) con base propia `sst_hesego` y roles `sst_owner` (migraciones) y `sst_app` (API, sin permiso para borrar filas ni editar el historial).
 - **Traefik** publica `https://sst.devops.hesegoingenieria.com`: `/api` va a `sst-api` y el resto a `sst-web`, con certificado de Let's Encrypt.
 - **`sst-init`** corre en cada despliegue: base y roles (si faltan), migraciones, permisos, catálogo y administrador inicial.
 - **Evidencias** en el volumen `sst_evidencias`; **respaldo** diario opcional (`sst-backup`).

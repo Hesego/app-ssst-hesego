@@ -2,12 +2,12 @@
 
 La app se despliega como un **stack de Portainer sobre Docker Swarm**, en la misma VM de Azure y con la misma infraestructura que los demás stacks de Hesego:
 
-| Recurso    | Valor                                                                                                           |
-| ---------- | --------------------------------------------------------------------------------------------------------------- |
-| Red        | `hesegonet` (externa, compartida)                                                                               |
-| PostgreSQL | La instancia compartida `fact-db`. La app usa su propia base `sst_hesego` con los roles `sst_owner` y `sst_app` |
-| Proxy      | Traefik, entrypoint `websecure`, certificados `letsencryptresolver`                                             |
-| URL        | `https://sst.devops.hesegoingenieria.com` (variable `SST_HOST`)                                                 |
+| Recurso    | Valor                                                                                                                                                                        |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Red        | `hesegonet` (externa, compartida)                                                                                                                                            |
+| PostgreSQL | La instancia compartida `tf-db` (PostgreSQL 15 del stack TerraforMars; variable `SST_DB_HOST`). La app usa su propia base `sst_hesego` con los roles `sst_owner` y `sst_app` |
+| Proxy      | Traefik, entrypoint `websecure`, certificados `letsencryptresolver`                                                                                                          |
+| URL        | `https://sst.devops.hesegoingenieria.com` (variable `SST_HOST`)                                                                                                              |
 
 ## Servicios
 
@@ -40,7 +40,9 @@ Genere cada secreto con `openssl rand -hex 32`. Las contraseñas de base de dato
 | `SST_HOST`                                                                                                 | No                        | Dominio público (por defecto `sst.devops.hesegoingenieria.com`)                                                                                                          |
 | `SST_OWNER_PASSWORD`                                                                                       | Sí                        | Contraseña del rol `sst_owner`                                                                                                                                           |
 | `SST_APP_PASSWORD`                                                                                         | Sí                        | Contraseña del rol `sst_app`                                                                                                                                             |
-| `POSTGRES_SUPERUSER_PASSWORD`                                                                              | Solo el primer despliegue | Contraseña del superusuario `postgres` de `fact-db` (la misma del stack de facturación). Con ella `sst-init` crea la base y los roles. Después puede dejarse vacía       |
+| `SST_DB_HOST`                                                                                              | No                        | Servicio de PostgreSQL en `hesegonet` (por defecto `tf-db`)                                                                                                              |
+| `POSTGRES_SUPERUSER`                                                                                       | No                        | Superusuario de esa instancia (por defecto `postgres`, el `DB_USERNAME` del stack TerraforMars)                                                                          |
+| `POSTGRES_SUPERUSER_PASSWORD`                                                                              | Solo el primer despliegue | Contraseña del superusuario de `tf-db` (el `DB_PASSWORD` del stack TerraforMars). Con ella `sst-init` crea la base y los roles. Después puede dejarse vacía              |
 | `SST_JWT_ACCESS_SECRET`                                                                                    | Sí                        | Secreto del token de acceso (mínimo 32 caracteres)                                                                                                                       |
 | `SST_JWT_REFRESH_SECRET`                                                                                   | Sí                        | Secreto distinto para la sesión                                                                                                                                          |
 | `SST_JWT_ACCESS_TTL` / `SST_JWT_REFRESH_TTL`                                                               | No                        | Duración del token y de la sesión (por defecto `15m` y `7d`)                                                                                                             |
@@ -70,7 +72,7 @@ docker build -f apps/api/Dockerfile --target init -t $NS/sst-init:latest .
 ## Primer despliegue
 
 1. Publique las imágenes.
-2. En Portainer → Stacks → Add stack, pegue `docker-compose.yml` y defina las variables, incluida `POSTGRES_SUPERUSER_PASSWORD`.
+2. En Portainer → Stacks → Add stack (nombre `sst`), pegue `docker-compose.yml` en _Web editor_. En _Environment variables_ use _Load variables from .env file_ con `deploy/portainer.env.example` y reemplace los valores, incluida `POSTGRES_SUPERUSER_PASSWORD`.
 3. Despliegue. Revise los logs de `sst-init`: debe terminar con `[sst-init] done`. Mientras tanto `sst-api` puede reiniciarse un par de veces.
 4. Ingrese a `https://sst.devops.hesegoingenieria.com` con el administrador y cambie la contraseña.
 5. Opcional: borre `POSTGRES_SUPERUSER_PASSWORD` del stack y actualícelo.
@@ -83,5 +85,5 @@ Publique imágenes nuevas y, en Portainer, _Update the stack_ con _Re-pull image
 
 ```bash
 docker run --rm -it --network hesegonet -v sst_backups:/backups postgres:16-alpine \
-  pg_restore -h fact-db -U sst_owner -d sst_hesego --clean --if-exists /backups/<archivo>.dump
+  pg_restore -h tf-db -U sst_owner -d sst_hesego --clean --if-exists /backups/<archivo>.dump
 ```

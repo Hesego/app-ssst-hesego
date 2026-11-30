@@ -4,7 +4,7 @@ version: '3.7'
 # Pegue este archivo en Portainer → Stacks → Add stack y defina las variables de entorno
 # listadas en docs/despliegue.md. Las imágenes las publica .github/workflows/docker-publish.yml.
 #
-# - Usa la instancia de PostgreSQL compartida (fact-db) con su propia base (sst_hesego) y roles
+# - Usa la instancia de PostgreSQL compartida (tf-db, variable SST_DB_HOST) con su propia base (sst_hesego) y roles
 #   (sst_owner para migraciones, sst_app para la API: no puede borrar filas ni editar el historial).
 # - Todos los servicios llevan el prefijo sst- porque en la red compartida hesegonet cada
 #   servicio se resuelve por su nombre corto y no debe chocar con los de otros stacks.
@@ -66,7 +66,7 @@ services:
       - TZ=America/Bogota
       - NODE_ENV=production
       - API_PORT=4000
-      - DATABASE_URL=postgresql://sst_app:${SST_APP_PASSWORD}@fact-db:5432/sst_hesego?schema=public
+      - DATABASE_URL=postgresql://sst_app:${SST_APP_PASSWORD}@${SST_DB_HOST:-tf-db}:5432/sst_hesego?schema=public
       - PUBLIC_URL=https://${SST_HOST:-sst.devops.hesegoingenieria.com}
       ## 🔐 Sesión (HTTPS por Traefik)
       - JWT_ACCESS_SECRET=${SST_JWT_ACCESS_SECRET}
@@ -123,7 +123,7 @@ services:
 
     environment:
       - TZ=America/Bogota
-      - PGHOST=fact-db
+      - PGHOST=${SST_DB_HOST:-tf-db}
       - PGPORT=5432
       - SST_DB_NAME=sst_hesego
       - SST_OWNER_USER=sst_owner
@@ -131,7 +131,7 @@ services:
       - SST_APP_USER=sst_app
       - SST_APP_PASSWORD=${SST_APP_PASSWORD}
       ## 🛠️ Solo para crear la base y los roles la primera vez (puede quitarse después)
-      - POSTGRES_SUPERUSER=postgres
+      - POSTGRES_SUPERUSER=${POSTGRES_SUPERUSER:-postgres}
       - POSTGRES_SUPERUSER_PASSWORD=${POSTGRES_SUPERUSER_PASSWORD:-}
       ## 🌱 Semillas
       - ADMIN_EMAIL=${SST_ADMIN_EMAIL}
@@ -165,7 +165,7 @@ services:
 
     environment:
       - TZ=America/Bogota
-      - PGHOST=fact-db
+      - PGHOST=${SST_DB_HOST:-tf-db}
       - PGUSER=sst_owner
       - PGPASSWORD=${SST_OWNER_PASSWORD}
       - PGDATABASE=sst_hesego

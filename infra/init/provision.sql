@@ -1,4 +1,4 @@
--- Runs as the PostgreSQL superuser of the shared instance (fact-db). Idempotent.
+-- Runs as the PostgreSQL superuser of the shared instance (tf-db by default). Idempotent.
 -- Creates the SST roles and database if they do not exist and keeps their passwords in sync.
 -- Variables (psql -v): owner, owner_pw, app, app_pw, db
 \set ON_ERROR_STOP on
