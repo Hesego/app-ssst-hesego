@@ -168,7 +168,7 @@ export function GraficaLineasPorcentaje<T extends { etiqueta: string }>({
       <Leyenda series={series} />
       <div style={{ height: alto }} className="w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={datos} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
+          <LineChart data={datos} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
             <CartesianGrid vertical={false} stroke={COLOR.linea} />
             <XAxis dataKey="etiqueta" {...EJE} minTickGap={12} />
             <YAxis
@@ -177,7 +177,7 @@ export function GraficaLineasPorcentaje<T extends { etiqueta: string }>({
               domain={[0, 100]}
               ticks={[0, 25, 50, 75, 100]}
               tickFormatter={(v: number) => `${v} %`}
-              width={56}
+              width={60}
             />
             <Tooltip
               cursor={{ stroke: COLOR.metadatos, strokeDasharray: '3 3' }}
@@ -217,7 +217,7 @@ export function TablaDatos({
 }) {
   return (
     <details open={abierta} className="group">
-      <summary className="etiqueta inline-flex min-h-11 cursor-pointer items-center text-sm text-teal-profundo">
+      <summary className="etiqueta inline-flex min-h-11 cursor-pointer items-center text-sm text-teal-profundo print:hidden">
         Ver datos en tabla
       </summary>
       <div className="mt-2 overflow-x-auto">

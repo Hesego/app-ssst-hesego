@@ -214,7 +214,7 @@ export default function ReportesPage() {
         <p className="etiqueta text-sm text-navy-kicker">Reportes</p>
         <h1 className="titular mt-2 text-4xl text-navy-texto sm:text-5xl">Indicadores SST</h1>
         <ReglaColor className="mt-4" />
-        <p className="mt-4 max-w-2xl text-navy-texto-suave">{resumenFiltros}</p>
+        <p className="mt-4 max-w-4xl text-navy-texto-suave">{resumenFiltros}</p>
         {r && (
           <div className="mt-8 flex flex-wrap gap-x-14 gap-y-6">
             <CifraHeroe
@@ -418,7 +418,7 @@ export default function ReportesPage() {
             <CifraApoyo valor={r.resumen.inspecciones} etiqueta="Inspecciones" />
             <CifraApoyo valor={r.resumen.hallazgosCreados} etiqueta="Hallazgos creados" />
             <CifraApoyo
-              valor={r.resumen.diasPromedioCierre ?? '—'}
+              valor={r.resumen.diasPromedioCierre?.toLocaleString('es-CO') ?? '—'}
               etiqueta="Días promedio para cerrar"
             />
             <CifraApoyo valor={r.resumen.accionesEjecutadas} etiqueta="Acciones ejecutadas" />

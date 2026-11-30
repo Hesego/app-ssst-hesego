@@ -89,35 +89,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link href="/" aria-label="Ir al panel" className="-my-2 -ml-5">
             <Logo alto={80} />
           </Link>
-          <nav
-            aria-label="Principal"
-            className="hidden min-w-0 flex-1 items-center gap-0.5 xl:flex"
-          >
-            {items.map(({ href, label, icon: Icon }) => (
-              <Link
-                key={href}
-                href={href}
-                aria-current={activo(href) ? 'page' : undefined}
-                className={cn(
-                  'etiqueta flex min-h-11 items-center gap-2 whitespace-nowrap rounded-xl px-2.5 text-sm',
-                  activo(href)
-                    ? 'bg-papel text-teal-profundo'
-                    : 'text-texto-secundario hover:text-ink',
-                )}
-              >
-                <Icon aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
-                {label}
-              </Link>
-            ))}
-          </nav>
-          <div className="ml-auto flex items-center gap-1 xl:ml-0">
+          <div className="ml-auto flex items-center gap-1">
             <AlertasMenu />
           </div>
-          <div className="hidden items-center gap-1 xl:flex">
+          <div className="hidden items-center gap-1 lg:flex">
             <Link
               href="/cuenta"
               title="Mi cuenta"
-              className="max-w-44 rounded-xl px-2 py-1 text-right hover:bg-papel"
+              className="max-w-64 rounded-xl px-2 py-1 text-right hover:bg-papel"
             >
               <span className="block truncate font-bold leading-tight">{user.nombre}</span>
               <span className="block truncate text-sm text-metadatos">{roleLabel[user.role]}</span>
@@ -134,7 +113,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
           <button
             type="button"
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-xl xl:hidden"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-xl lg:hidden"
             aria-expanded={menuAbierto}
             aria-controls="menu-movil"
             aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'}
@@ -147,11 +126,32 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
           </button>
         </div>
+        {/* Desktop navigation: its own row under the logo bar, so items never crowd the user menu. */}
+        <nav aria-label="Principal" className="hidden border-t-[1.5px] border-linea lg:block">
+          <div className="mx-auto flex max-w-7xl items-center gap-0.5 overflow-x-auto px-2 py-1.5 xl:gap-1 xl:px-4">
+            {items.map(({ href, label, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={activo(href) ? 'page' : undefined}
+                className={cn(
+                  'etiqueta flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-2 text-sm xl:px-3',
+                  activo(href)
+                    ? 'bg-papel text-teal-profundo'
+                    : 'text-texto-secundario hover:bg-papel/60 hover:text-ink',
+                )}
+              >
+                <Icon aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+                {label}
+              </Link>
+            ))}
+          </div>
+        </nav>
         {menuAbierto && (
           <nav
             id="menu-movil"
             aria-label="Principal"
-            className="border-t-[1.5px] border-linea px-4 py-3 xl:hidden"
+            className="border-t-[1.5px] border-linea px-4 py-3 lg:hidden"
           >
             {items.map(({ href, label, icon: Icon }) => (
               <Link
