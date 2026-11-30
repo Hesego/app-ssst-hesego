@@ -101,6 +101,22 @@ body {
   }
 }
 
+/* PDF of the reports: the browser's "Save as PDF", letter size, white paper, no app chrome. */
+@media print {
+  @page {
+    size: letter;
+    margin: 12mm;
+  }
+  body {
+    background: var(--color-blanco);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .break-inside-avoid {
+    break-inside: avoid;
+  }
+}
+
 @layer components {
   /* Anton headlines: uppercase, line-height 1.0, one idea per headline. */
   .titular {

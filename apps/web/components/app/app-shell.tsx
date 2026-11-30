@@ -2,6 +2,7 @@
 
 import { roleLabel, type Role } from '@hesego/shared';
 import {
+  ChartColumn,
   ClipboardCheck,
   HardHat,
   LayoutDashboard,
@@ -43,6 +44,7 @@ const NAV: NavItem[] = [
     roles: ['ADMIN', 'PROFESIONAL_SST', 'INSPECTOR'],
   },
   { href: '/hallazgos', label: 'Hallazgos', icon: TriangleAlert },
+  { href: '/reportes', label: 'Reportes', icon: ChartColumn, roles: ['ADMIN', 'PROFESIONAL_SST'] },
   {
     href: '/catalogo',
     label: 'Listas de chequeo',
@@ -82,7 +84,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         Saltar al contenido
       </a>
-      <header className="border-b-[1.5px] border-linea bg-blanco">
+      <header className="border-b-[1.5px] border-linea bg-blanco print:hidden">
         <div className="mx-auto flex max-w-7xl items-center gap-6 px-4">
           <Link href="/" aria-label="Ir al panel" className="-my-2 -ml-5">
             <Logo alto={80} />
@@ -185,7 +187,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
         )}
       </header>
-      <main id="contenido" className="mx-auto max-w-7xl px-4 py-8 sm:py-10">
+      <main
+        id="contenido"
+        className="mx-auto max-w-7xl px-4 py-8 sm:py-10 print:max-w-none print:p-0"
+      >
         {children}
       </main>
     </div>

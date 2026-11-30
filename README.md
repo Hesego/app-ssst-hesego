@@ -8,12 +8,12 @@ Aplicación web del área SST de **Hesego Ingeniería S.A.S.** Unifica el Checkl
 
 ## Qué hace
 
-| Rol             | Puede                                                                                                                                                            |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Administrador   | Usuarios, áreas y sedes (`/administracion`), auditorías, inspecciones, listas de chequeo y panel. Asignar y verificar acciones le corresponde al profesional SST |
-| Profesional SST | Auditorías legales, inspecciones, listas de chequeo versionadas, asignar acciones y verificar su eficacia, panel de indicadores                                  |
-| Inspector       | Inspecciones en campo desde el celular (SI / NO / N/A, fotos con la cámara)                                                                                      |
-| Responsable     | Ver y gestionar solo sus acciones: avance, evidencias y marcarlas como ejecutadas                                                                                |
+| Rol             | Puede                                                                                                                                                                      |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Administrador   | Usuarios, áreas y sedes (`/administracion`), auditorías, inspecciones, listas de chequeo, panel y reportes. Asignar y verificar acciones le corresponde al profesional SST |
+| Profesional SST | Auditorías legales, inspecciones, listas de chequeo versionadas, asignar acciones y verificar su eficacia, panel de indicadores y reportes                                 |
+| Inspector       | Inspecciones en campo desde el celular (SI / NO / N/A, fotos con la cámara)                                                                                                |
+| Responsable     | Ver y gestionar solo sus acciones: avance, evidencias y marcarlas como ejecutadas                                                                                          |
 
 - **Auditoría legal** (escritorio): bloques numerados con avance, evidencias esperadas y marco legal a la vista.
 - **Inspección en campo** (celular): un ítem a la vez, avance por grupo, “Otros” con descripción obligatoria y fotos con fecha, hora y área automáticas.
@@ -21,6 +21,7 @@ Aplicación web del área SST de **Hesego Ingeniería S.A.S.** Unifica el Checkl
 - **Ciclo de acciones**: asignar → avance → evidencia → ejecutada → verificación por otra persona → eficaz (cierra) o no eficaz (nueva acción). Todo queda en el historial, que la base de datos no deja editar ni borrar.
 - **Listas de chequeo administrables**: borradores versionados de la lista oficial y ajustes por auditoría (excluir con motivo, agregar criterios).
 - **Panel e indicadores**: cumplimiento por bloque y por área, hallazgos abiertos y cerrados, acciones vencidas por responsable.
+- **Reportes** (`/reportes`, administrador y profesional SST): indicadores por día, mes o año con filtros por área, tipo de formato y responsable. Hallazgos creados y cerrados, cumplimiento en el tiempo, oportunidad de las acciones, actividad por área y cumplimiento legal por bloque. Descarga en Excel y en PDF (desde el navegador).
 - **Alertas**: acción asignada, por vencer, vencida (revisión diaria a las 6:00 a. m.) y lista para verificar. El correo está preparado y apagado.
 
 ## Estructura

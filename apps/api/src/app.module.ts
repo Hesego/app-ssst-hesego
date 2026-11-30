@@ -16,6 +16,7 @@ import { HealthModule } from './health/health.module';
 import { HistorialModule } from './historial/historial.module';
 import { MailModule } from './mail/mail.module';
 import { PanelModule } from './panel/panel.module';
+import { ReportesModule } from './reportes/reportes.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { StorageModule } from './storage/storage.module';
 import { UsersModule } from './users/users.module';
@@ -43,6 +44,7 @@ import { UsersModule } from './users/users.module';
     MailModule,
     AlertasModule,
     PanelModule,
+    ReportesModule,
   ],
   providers: [
     // Runs before the auth guards registered in AuthModule.

@@ -132,6 +132,31 @@ export async function api<T>(path: string, options: RequestOptions = {}, retry =
   return (await response.json()) as T;
 }
 
+/** Downloads a file from the API (with the session token) and saves it with the given name. */
+export async function descargar(path: string, nombreArchivo: string, retry = true): Promise<void> {
+  const headers: Record<string, string> = {};
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  let response: Response;
+  try {
+    response = await fetch(`/api${path}`, { credentials: 'same-origin', headers });
+  } catch {
+    throw new ApiError(0, SIN_CONEXION);
+  }
+  if (response.status === 401 && retry) {
+    const session = await refreshSession();
+    if (session) return descargar(path, nombreArchivo, false);
+  }
+  if (!response.ok) throw await toApiError(response);
+  const url = URL.createObjectURL(await response.blob());
+  const enlace = document.createElement('a');
+  enlace.href = url;
+  enlace.download = nombreArchivo;
+  document.body.append(enlace);
+  enlace.click();
+  enlace.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 /** First message for a field from an ApiError (form validation). */
 export function errorDeCampo(error: unknown, campo: string): string | undefined {
   return error instanceof ApiError ? error.errors?.[campo]?.[0] : undefined;
