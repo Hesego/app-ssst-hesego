@@ -56,6 +56,7 @@ export interface UploadedEvidenceFile {
 }
 
 const evidenciaInclude = {
+  sede: { select: { id: true, nombre: true } },
   area: { select: { id: true, nombre: true } },
   subidaPor: { select: { id: true, nombre: true } },
 } satisfies Prisma.EvidenciaInclude;
@@ -103,6 +104,7 @@ export class EvidenciasService {
       tamanoBytes: e.tamanoBytes,
       esImagen: e.mimeType.startsWith('image/'),
       tomadaAt: e.tomadaAt.toISOString(),
+      sede: e.sede,
       area: e.area,
       descripcion: e.descripcion,
       accionId: e.accionId,
@@ -118,7 +120,7 @@ export class EvidenciasService {
 
   /**
    * "Registrar evidencia". Validates the real file type, compresses photos and stores capture
-   * date, time and area automatically. Attached to an open action or to an answer of an
+   * date, time, site and area automatically. Attached to an open action or to an answer of an
    * execution in progress.
    */
   async registrar(
@@ -158,6 +160,7 @@ export class EvidenciasService {
             tamanoBytes: processed.content.length,
             sha256,
             tomadaAt,
+            sedeId: destino.sedeId,
             areaId: destino.areaId,
             descripcion: input.descripcion ?? null,
             accionId: input.accionId ?? null,
@@ -209,7 +212,7 @@ export class EvidenciasService {
         estado: true,
         responsableId: true,
         hallazgoId: true,
-        hallazgo: { select: { areaId: true } },
+        hallazgo: { select: { sedeId: true, areaId: true } },
       },
     });
     if (!accion) throw new NotFoundException('No encontramos esa acción. Actualiza la página.');
@@ -217,7 +220,11 @@ export class EvidenciasService {
     if (!ACCION_ESTADOS_ABIERTOS.includes(accion.estado)) {
       throw new ReglaNegocioError('TRANSICION_INVALIDA', ACCION_CERRADA_PARA_EVIDENCIA);
     }
-    return { areaId: accion.hallazgo.areaId, hallazgoId: accion.hallazgoId };
+    return {
+      sedeId: accion.hallazgo.sedeId,
+      areaId: accion.hallazgo.areaId,
+      hallazgoId: accion.hallazgoId,
+    };
   }
 
   private async destinoRespuesta(respuestaId: string, actor: Actor) {
@@ -225,7 +232,15 @@ export class EvidenciasService {
       where: { id: respuestaId },
       select: {
         hallazgo: { select: { id: true } },
-        ejecucion: { select: { estado: true, areaId: true, responsableId: true, deletedAt: true } },
+        ejecucion: {
+          select: {
+            estado: true,
+            sedeId: true,
+            areaId: true,
+            responsableId: true,
+            deletedAt: true,
+          },
+        },
       },
     });
     if (!respuesta || respuesta.ejecucion.deletedAt) {
@@ -237,7 +252,11 @@ export class EvidenciasService {
     if (respuesta.ejecucion.estado !== 'EN_CURSO') {
       throw new ReglaNegocioError('TRANSICION_INVALIDA', EJECUCION_CERRADA_PARA_EVIDENCIA);
     }
-    return { areaId: respuesta.ejecucion.areaId, hallazgoId: respuesta.hallazgo?.id ?? null };
+    return {
+      sedeId: respuesta.ejecucion.sedeId,
+      areaId: respuesta.ejecucion.areaId,
+      hallazgoId: respuesta.hallazgo?.id ?? null,
+    };
   }
 
   private puedeGestionarEjecucion(actor: Actor, responsableId: string): boolean {

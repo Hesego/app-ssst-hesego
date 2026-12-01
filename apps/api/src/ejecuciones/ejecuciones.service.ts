@@ -34,13 +34,12 @@ import { Prisma } from '../generated/prisma/client';
 import { HallazgosService } from '../hallazgos/hallazgos.service';
 import { HistorialService } from '../historial/historial.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { assertUbicacion } from '../sedes/ubicacion';
 
 export const EJECUCION_NOT_FOUND =
   'No encontramos esa auditoría o inspección. Puede que se haya eliminado; actualiza la lista.';
 export const SIN_VERSION_VIGENTE =
   'Este formato no tiene una versión vigente. Publica una versión del catálogo antes de empezar.';
-export const AREA_REQUERIDA = 'Elige el área o sede que vas a inspeccionar.';
-export const AREA_INVALIDA = 'El área elegida no existe o está inactiva. Elige otra.';
 export const CRITERIO_NO_PERTENECE =
   'Ese criterio no pertenece a esta auditoría o inspección. Actualiza la página.';
 export const CRITERIO_EXCLUIDO =
@@ -69,6 +68,7 @@ const resumenInclude = {
       formato: { select: { id: true, codigo: true, nombre: true } },
     },
   },
+  sede: { select: { id: true, nombre: true } },
   area: { select: { id: true, nombre: true } },
   responsable: { select: { id: true, nombre: true } },
   _count: { select: { hallazgos: { where: { deletedAt: null } } } },
@@ -106,20 +106,15 @@ export class EjecucionesService {
     }
     const vigente = formato.versiones[0];
     if (!vigente) throw new ReglaNegocioError('TRANSICION_INVALIDA', SIN_VERSION_VIGENTE);
-    if (formato.tipo === 'INSPECCION' && !input.areaId)
-      throw new BadRequestException(AREA_REQUERIDA);
-    if (input.areaId) {
-      const area = await this.prisma.area.findFirst({
-        where: { id: input.areaId, activo: true, deletedAt: null },
-      });
-      if (!area) throw new BadRequestException(AREA_INVALIDA);
-    }
+    // Site required, area optional; the area must belong to the site.
+    await assertUbicacion(this.prisma, input.sedeId, input.areaId);
 
     const id = await this.prisma.$transaction(async (tx) => {
       const ejecucion = await tx.ejecucion.create({
         data: {
           tipo: formato.tipo,
           versionId: vigente.id,
+          sedeId: input.sedeId,
           areaId: input.areaId ?? null,
           responsableId: actor.id,
           observaciones: input.observaciones,
@@ -132,7 +127,12 @@ export class EjecucionesService {
           tipo: 'CREADA',
           estadoNuevo: 'EN_CURSO',
           userId: actor.id,
-          datos: { formato: formato.codigo, versionId: vigente.id, areaId: input.areaId ?? null },
+          datos: {
+            formato: formato.codigo,
+            versionId: vigente.id,
+            sedeId: input.sedeId,
+            areaId: input.areaId ?? null,
+          },
         },
         tx,
       );
@@ -607,6 +607,7 @@ export class EjecucionesService {
       estado: e.estado,
       formato: e.version.formato,
       version: { id: e.version.id, version: e.version.version },
+      sede: e.sede,
       area: e.area,
       responsable: e.responsable,
       fecha: e.fecha.toISOString(),

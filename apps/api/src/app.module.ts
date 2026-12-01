@@ -5,6 +5,7 @@ import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AlertasModule } from './alertas/alertas.module';
 import { AreasModule } from './areas/areas.module';
+import { SedesModule } from './sedes/sedes.module';
 import { AuthModule } from './auth/auth.module';
 import { CatalogoModule } from './catalogo/catalogo.module';
 import { HttpErrorFilter } from './common/http-error.filter';
@@ -36,6 +37,7 @@ import { UsersModule } from './users/users.module';
     HealthModule,
     AuthModule,
     UsersModule,
+    SedesModule,
     AreasModule,
     HallazgosModule,
     CatalogoModule,

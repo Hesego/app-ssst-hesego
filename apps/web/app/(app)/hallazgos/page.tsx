@@ -3,7 +3,6 @@
 import {
   hallazgoEstadoLabel,
   tipoFormatoLabel,
-  type AreaDto,
   type HallazgoEstado,
   type HallazgoListItem,
   type TipoFormato,
@@ -12,6 +11,7 @@ import { useQuery } from '@tanstack/react-query';
 import { CalendarClock, ChevronRight, Search } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
+import { CamposUbicacion } from '@/components/app/campos-ubicacion';
 import { EstadoAccion, EstadoHallazgo, PlazoAccion } from '@/components/app/estados';
 import { TituloPagina } from '@/components/ui/brand';
 import { Tarjeta } from '@/components/ui/card';
@@ -28,6 +28,7 @@ import {
   queryHallazgos,
   type FiltrosHallazgos,
 } from '@/lib/hallazgos';
+import { textoUbicacion } from '@/lib/ubicacion';
 
 const ESTADOS: (HallazgoEstado | '')[] = ['', 'ABIERTO', 'EN_GESTION', 'CERRADO'];
 
@@ -41,7 +42,6 @@ export default function HallazgosPage() {
     queryKey: ['hallazgos', queryHallazgos(filtros)],
     queryFn: () => api<HallazgoListItem[]>(`/hallazgos${queryHallazgos(filtros)}`),
   });
-  const areas = useQuery({ queryKey: ['areas'], queryFn: () => api<AreaDto[]>('/areas') });
 
   const lista = filtrarHallazgos(query.data ?? [], filtros);
   const abiertos = lista.filter((h) => h.estado !== 'CERRADO').length;
@@ -81,7 +81,7 @@ export default function HallazgosPage() {
           ))}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto] lg:items-end">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:items-end xl:grid-cols-[2fr_1fr_1fr_1fr_auto]">
           <Campo etiqueta="Buscar">
             {(p) => (
               <div className="relative">
@@ -94,7 +94,7 @@ export default function HallazgosPage() {
                   {...p}
                   type="search"
                   className="pl-10"
-                  placeholder="Código, requisito, área o responsable"
+                  placeholder="Código, requisito, sede, área o responsable"
                   value={filtros.texto}
                   onChange={(e) => set('texto', e.target.value)}
                 />
@@ -114,22 +114,12 @@ export default function HallazgosPage() {
               </Selector>
             )}
           </Campo>
-          <Campo etiqueta="Área o sede">
-            {(p) => (
-              <Selector
-                {...p}
-                value={filtros.areaId}
-                onChange={(e) => set('areaId', e.target.value)}
-              >
-                <option value="">Todas</option>
-                {areas.data?.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.nombre}
-                  </option>
-                ))}
-              </Selector>
-            )}
-          </Campo>
+          <CamposUbicacion
+            modo="filtro"
+            sedeId={filtros.sedeId}
+            areaId={filtros.areaId}
+            onChange={(u) => setFiltros((f) => ({ ...f, ...u }))}
+          />
           <label className="flex min-h-11 cursor-pointer items-center gap-2 text-ink">
             <input
               type="checkbox"
@@ -220,7 +210,7 @@ export default function HallazgosPage() {
                         <p className="mt-1 line-clamp-2">{h.descripcion}</p>
                       </td>
                       <td className="px-4 py-4 text-texto-secundario">
-                        {h.area?.nombre ?? 'Toda la empresa'}
+                        {textoUbicacion(h.sede, h.area)}
                       </td>
                       <td className="px-4 py-4">
                         {h.accionActual ? (
@@ -276,8 +266,7 @@ export default function HallazgosPage() {
                         </div>
                         <p className="mt-2 font-bold">{h.descripcion}</p>
                         <p className="mt-1 text-sm text-metadatos">
-                          {h.item.clave} · {h.area?.nombre ?? 'Toda la empresa'} ·{' '}
-                          {h.ejecucion.codigo}
+                          {h.item.clave} · {textoUbicacion(h.sede, h.area)} · {h.ejecucion.codigo}
                         </p>
                         {h.accionActual && (
                           <div className="mt-3 flex flex-wrap items-center gap-2">

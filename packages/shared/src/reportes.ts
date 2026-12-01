@@ -4,7 +4,7 @@
  * the web (charts) agree on every number.
  */
 import { z } from 'zod';
-import type { UserRef } from './api-types';
+import type { AreaRef, SedeRef, UserRef } from './api-types';
 import type { AccionEstado, RespuestaValor, TipoFormato } from './enums';
 import { calcularProgreso } from './ejecuciones';
 import { cumplimientoPorGrupo, type CumplimientoGrupo } from './panel';
@@ -117,11 +117,16 @@ export const reporteFiltrosSchema = z
     agrupacion: z
       .enum(AGRUPACIONES, { error: 'Elige si agrupar por día, mes o año.' })
       .default('MES'),
+    sedeId: uuidSchema.optional(),
     areaId: uuidSchema.optional(),
     tipoFormato: z
       .enum(['AUDITORIA_LEGAL', 'INSPECCION'], { error: 'Elige auditoría legal o inspección.' })
       .optional(),
     responsableId: uuidSchema.optional(),
+  })
+  .refine((f) => !f.areaId || f.sedeId, {
+    path: ['areaId'],
+    error: 'Elige primero la sede del área.',
   })
   .refine((f) => f.desde <= f.hasta, {
     path: ['hasta'],
@@ -143,11 +148,6 @@ export type ReporteFiltros = z.infer<typeof reporteFiltrosSchema>;
 // Report DTO
 // ---------------------------------------------------------------------------
 
-export interface AreaRef {
-  id: string;
-  nombre: string;
-}
-
 export interface SerieReporte {
   periodo: string;
   auditorias: number;
@@ -162,8 +162,9 @@ export interface SerieReporte {
   accionesTarde: number;
 }
 
+/** One row per site and area; area null groups what was recorded for the whole site. */
 export interface ActividadArea {
-  /** null groups audits and findings without an area. */
+  sede: SedeRef;
   area: AreaRef | null;
   auditorias: number;
   inspecciones: number;
@@ -205,7 +206,7 @@ export interface ReporteDto {
   series: SerieReporte[];
   /** Legal audits of the range, compliance per block. */
   bloques: CumplimientoGrupo[];
-  /** Lowest compliance first; the "no area" row goes last. */
+  /** Lowest compliance first, then by site and area. */
   areas: ActividadArea[];
   /** Most overdue first. */
   responsables: OportunidadResponsable[];
@@ -219,6 +220,7 @@ export interface DatosReporte {
   ejecuciones: {
     tipo: TipoFormato;
     fecha: Date;
+    sede: SedeRef;
     area: AreaRef | null;
     respuestas: {
       valor: RespuestaValor;
@@ -227,8 +229,8 @@ export interface DatosReporte {
       bloque: { clave: string; titulo: string; orden: number };
     }[];
   }[];
-  hallazgosCreados: { createdAt: Date; area: AreaRef | null }[];
-  hallazgosCerrados: { createdAt: Date; closedAt: Date; area: AreaRef | null }[];
+  hallazgosCreados: { createdAt: Date; sede: SedeRef; area: AreaRef | null }[];
+  hallazgosCerrados: { createdAt: Date; closedAt: Date; sede: SedeRef; area: AreaRef | null }[];
   accionesEjecutadas: { ejecutadaAt: Date; aTiempo: boolean; responsable: UserRef }[];
   accionesAsignadas: { responsable: UserRef }[];
   /** Open actions whose deadline (YYYY-MM-DD) falls in the range. */
@@ -306,17 +308,17 @@ export function construirReporte(
     };
   });
 
-  // Per area -------------------------------------------------------------------
-  const SIN_AREA = '';
+  // Per site and area ----------------------------------------------------------
   const porArea = new Map<
     string,
     ActividadArea & { valores: RespuestaValor[]; cerrados: number }
   >();
-  const filaArea = (area: AreaRef | null) => {
-    const clave = area?.id ?? SIN_AREA;
+  const filaArea = ({ sede, area }: { sede: SedeRef; area: AreaRef | null }) => {
+    const clave = `${sede.id}:${area?.id ?? ''}`;
     let fila = porArea.get(clave);
     if (!fila) {
       fila = {
+        sede,
         area,
         auditorias: 0,
         inspecciones: 0,
@@ -333,7 +335,7 @@ export function construirReporte(
     return fila;
   };
   for (const e of datos.ejecuciones) {
-    const fila = filaArea(e.area);
+    const fila = filaArea(e);
     if (e.tipo === 'AUDITORIA_LEGAL') fila.auditorias += 1;
     else fila.inspecciones += 1;
     for (const r of e.respuestas) {
@@ -341,21 +343,20 @@ export function construirReporte(
       if (r.valor === 'NO' && r.cerrado) fila.cerrados += 1;
     }
   }
-  for (const h of datos.hallazgosCreados) filaArea(h.area).hallazgosCreados += 1;
-  for (const h of datos.hallazgosCerrados) filaArea(h.area).hallazgosCerrados += 1;
+  for (const h of datos.hallazgosCreados) filaArea(h).hallazgosCreados += 1;
+  for (const h of datos.hallazgosCerrados) filaArea(h).hallazgosCerrados += 1;
 
   const areas: ActividadArea[] = [...porArea.values()]
     .map(({ valores, cerrados, ...fila }) => {
       const p = calcularProgreso(valores, cerrados);
       return { ...fila, si: p.si, no: p.no, cumplimiento: p.cumplimiento };
     })
-    .sort((a, b) => {
-      if (!a.area !== !b.area) return a.area ? -1 : 1;
-      return (
+    .sort(
+      (a, b) =>
         (a.cumplimiento ?? 101) - (b.cumplimiento ?? 101) ||
-        (a.area?.nombre ?? '').localeCompare(b.area?.nombre ?? '', 'es')
-      );
-    });
+        a.sede.nombre.localeCompare(b.sede.nombre, 'es') ||
+        (a.area?.nombre ?? '').localeCompare(b.area?.nombre ?? '', 'es'),
+    );
 
   // Per responsible person -----------------------------------------------------
   const porResponsable = new Map<string, OportunidadResponsable>();

@@ -2,7 +2,6 @@
 
 import {
   ejecucionEstadoLabel,
-  type AreaDto,
   type EjecucionDetalleDto,
   type EjecucionResumenDto,
   type FormatoDto,
@@ -21,10 +20,12 @@ import { AreaTexto, Aviso, Campo, Selector } from '@/components/ui/form';
 import { Cargando, PantallaVacia } from '@/components/ui/states';
 import { api, ApiError, errorDeCampo } from '@/lib/api';
 import { formatoFecha, formatoPorcentaje } from '@/lib/format';
+import { textoUbicacion } from '@/lib/ubicacion';
+import { CamposUbicacion, type Ubicacion } from './campos-ubicacion';
 
 const TEXTOS: Record<
   TipoFormato,
-  { crear: string; vacio: string; vacioTexto: string; ruta: string; requiereArea: boolean }
+  { crear: string; vacio: string; vacioTexto: string; ruta: string }
 > = {
   AUDITORIA_LEGAL: {
     crear: 'Crear auditoría',
@@ -32,14 +33,12 @@ const TEXTOS: Record<
     vacioTexto:
       'Crea la primera para revisar el cumplimiento de los requisitos legales del SG-SST.',
     ruta: '/auditorias',
-    requiereArea: false,
   },
   INSPECCION: {
     crear: 'Crear inspección',
     vacio: 'Aún no hay inspecciones',
-    vacioTexto: 'Crea la primera para tu área.',
+    vacioTexto: 'Crea la primera para tu sede o tu área.',
     ruta: '/inspecciones',
-    requiereArea: true,
   },
 };
 
@@ -105,7 +104,7 @@ export function EjecucionesLista({ tipo, puedeCrear }: { tipo: TipoFormato; pued
                       <p className="etiqueta text-xs text-metadatos">
                         {e.codigo} · {formatoFecha(e.fecha)}
                       </p>
-                      <p className="mt-1 font-bold">{e.area?.nombre ?? e.formato.nombre}</p>
+                      <p className="mt-1 font-bold">{textoUbicacion(e.sede, e.area)}</p>
                       <p className="text-sm text-metadatos">
                         {e.formato.codigo} · versión {e.version.version} · {e.responsable.nombre}
                       </p>
@@ -154,13 +153,12 @@ function FormularioCrear({ tipo, onCancelar }: { tipo: TipoFormato; onCancelar: 
     queryKey: ['catalogo', 'formatos'],
     queryFn: () => api<FormatoDto[]>('/catalogo/formatos'),
   });
-  const areas = useQuery({ queryKey: ['areas'], queryFn: () => api<AreaDto[]>('/areas') });
   const disponibles = (formatos.data ?? []).filter(
     (f) => f.tipo === tipo && f.versiones.some((v) => v.estado === 'VIGENTE'),
   );
 
   const [formatoId, setFormatoId] = useState('');
-  const [areaId, setAreaId] = useState('');
+  const [ubicacion, setUbicacion] = useState<Ubicacion>({ sedeId: '', areaId: '' });
   const [observaciones, setObservaciones] = useState('');
   const formatoElegido = formatoId || disponibles[0]?.id || '';
 
@@ -170,7 +168,8 @@ function FormularioCrear({ tipo, onCancelar }: { tipo: TipoFormato; onCancelar: 
         method: 'POST',
         body: {
           formatoId: formatoElegido,
-          areaId: areaId || null,
+          sedeId: ubicacion.sedeId,
+          areaId: ubicacion.areaId || null,
           observaciones: observaciones || null,
         },
       }),
@@ -215,34 +214,18 @@ function FormularioCrear({ tipo, onCancelar }: { tipo: TipoFormato; onCancelar: 
             )}
           </Campo>
         )}
-        <Campo
-          etiqueta={textos.requiereArea ? 'Área o sede a inspeccionar' : 'Área o sede (opcional)'}
-          error={
+        <CamposUbicacion
+          modo="formulario"
+          {...ubicacion}
+          onChange={setUbicacion}
+          errorSede={errorDeCampo(crear.error, 'sedeId')}
+          errorArea={
             errorDeCampo(crear.error, 'areaId') ??
             (crear.error instanceof ApiError && crear.error.status === 400
               ? crear.error.message
               : undefined)
           }
-        >
-          {(props) => (
-            <Selector
-              {...props}
-              value={areaId}
-              onChange={(e) => setAreaId(e.target.value)}
-              required={textos.requiereArea}
-            >
-              <option value="">
-                {textos.requiereArea ? 'Elige el área o sede' : 'Toda la empresa'}
-              </option>
-              {areas.data?.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.nombre}
-                  {a.sede ? ` · ${a.sede}` : ''}
-                </option>
-              ))}
-            </Selector>
-          )}
-        </Campo>
+        />
         <Campo etiqueta="Observaciones (opcional)" className="md:col-span-2">
           {(props) => (
             <AreaTexto
@@ -258,7 +241,11 @@ function FormularioCrear({ tipo, onCancelar }: { tipo: TipoFormato; onCancelar: 
           </div>
         )}
         <div className="flex flex-wrap gap-3 md:col-span-2">
-          <Boton type="submit" cargando={crear.isPending} disabled={!formatoElegido}>
+          <Boton
+            type="submit"
+            cargando={crear.isPending}
+            disabled={!formatoElegido || !ubicacion.sedeId}
+          >
             {textos.crear}
           </Boton>
           <Boton type="button" variante="fantasma" onClick={onCancelar}>

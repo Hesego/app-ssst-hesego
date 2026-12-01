@@ -8,6 +8,7 @@ export interface AuthUser {
   nombre: string;
   cargo: string | null;
   role: Role;
+  sedeId: string | null;
   areaId: string | null;
 }
 
@@ -20,15 +21,36 @@ export interface LoginResponse {
 
 export interface UserDto extends AuthUser {
   activo: boolean;
-  area: { id: string; nombre: string } | null;
+  sede: SedeRef | null;
+  area: AreaRef | null;
   lastLoginAt: string | null;
+  createdAt: string;
+}
+
+export interface SedeRef {
+  id: string;
+  nombre: string;
+}
+
+export interface AreaRef {
+  id: string;
+  nombre: string;
+}
+
+export interface SedeDto {
+  id: string;
+  nombre: string;
+  descripcion: string | null;
+  activo: boolean;
+  /** Active areas of the site. */
+  areas: number;
   createdAt: string;
 }
 
 export interface AreaDto {
   id: string;
   nombre: string;
-  sede: string | null;
+  sede: SedeRef;
   descripcion: string | null;
   activo: boolean;
   createdAt: string;
@@ -92,7 +114,8 @@ export interface HallazgoListItem {
   estado: HallazgoEstado;
   descripcion: string;
   item: { clave: string; texto: string };
-  area: { id: string; nombre: string } | null;
+  sede: SedeRef;
+  area: AreaRef | null;
   ejecucion: { id: string; codigo: string; fecha: string };
   accionActual: AccionDto | null;
   createdAt: string;
@@ -113,7 +136,8 @@ export interface EvidenciaDto {
   esImagen: boolean;
   /** Capture date of photos (EXIF, device time or upload time), stored automatically. */
   tomadaAt: string;
-  area: { id: string; nombre: string } | null;
+  sede: SedeRef;
+  area: AreaRef | null;
   descripcion: string | null;
   accionId: string | null;
   respuestaId: string | null;

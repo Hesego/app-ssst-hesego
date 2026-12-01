@@ -3,6 +3,7 @@ import type { HallazgoEstado, HallazgoListItem, TipoFormato } from '@hesego/shar
 export interface FiltrosHallazgos {
   estado: HallazgoEstado | '';
   tipoFormato: TipoFormato | '';
+  sedeId: string;
   areaId: string;
   texto: string;
   soloVencidos: boolean;
@@ -11,16 +12,18 @@ export interface FiltrosHallazgos {
 export const FILTROS_INICIALES: FiltrosHallazgos = {
   estado: '',
   tipoFormato: '',
+  sedeId: '',
   areaId: '',
   texto: '',
   soloVencidos: false,
 };
 
-/** Query string for the server-side filters (state, format, area). */
+/** Query string for the server-side filters (state, format, site, area). */
 export function queryHallazgos(f: FiltrosHallazgos): string {
   const params = new URLSearchParams();
   if (f.estado) params.set('estado', f.estado);
   if (f.tipoFormato) params.set('tipoFormato', f.tipoFormato);
+  if (f.sedeId) params.set('sedeId', f.sedeId);
   if (f.areaId) params.set('areaId', f.areaId);
   const qs = params.toString();
   return qs ? `?${qs}` : '';
@@ -43,6 +46,7 @@ export function filtrarHallazgos(lista: HallazgoListItem[], f: FiltrosHallazgos)
       h.item.clave,
       h.item.texto,
       h.descripcion,
+      h.sede.nombre,
       h.area?.nombre ?? '',
       h.accionActual?.responsable.nombre ?? '',
       h.ejecucion.codigo,

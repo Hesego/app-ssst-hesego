@@ -29,6 +29,7 @@ import { api, errorDeCampo } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/cn';
 import { formatoFecha, formatoFechaHora, hoyColombia } from '@/lib/format';
+import { textoUbicacion } from '@/lib/ubicacion';
 import { EstadoAccion, EstadoHallazgo, PlazoAccion } from './estados';
 import { Evidencias } from './evidencias';
 
@@ -71,7 +72,7 @@ export function HallazgoDetalle({ hallazgo }: { hallazgo: HallazgoDetalleDto }) 
         </div>
         <ReglaColor className="mt-4" />
         <p className="mt-4 text-texto-secundario">
-          {hallazgo.area?.nombre ?? 'Toda la empresa'} · Detectado el{' '}
+          {textoUbicacion(hallazgo.sede, hallazgo.area)} · Detectado el{' '}
           {formatoFecha(hallazgo.createdAt)} en{' '}
           {tieneRol('RESPONSABLE') ? (
             hallazgo.ejecucion.codigo

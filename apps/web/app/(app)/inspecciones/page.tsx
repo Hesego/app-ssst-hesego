@@ -9,8 +9,8 @@ export default function InspeccionesPage() {
   return (
     <>
       <TituloPagina kicker="Inspección en campo" titulo="Inspecciones de seguridad">
-        Verifica las condiciones locativas, mecánicas y eléctricas de cada área o sede. Cada “NO” se
-        convierte en un hallazgo con su plan de acción.
+        Verifica las condiciones locativas, mecánicas y eléctricas de cada sede y sus áreas. Cada
+        “NO” se convierte en un hallazgo con su plan de acción.
       </TituloPagina>
       <EjecucionesLista
         tipo="INSPECCION"

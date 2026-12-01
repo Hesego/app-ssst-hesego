@@ -23,6 +23,7 @@ const METHODS = [
 const MODELS = [
   'user',
   'refreshToken',
+  'sede',
   'area',
   'historialEvento',
   'respuesta',

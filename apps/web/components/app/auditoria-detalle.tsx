@@ -14,6 +14,7 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/cn';
 import { formatoFecha, formatoPorcentaje } from '@/lib/format';
+import { textoUbicacion } from '@/lib/ubicacion';
 import {
   AgregarCriterio,
   Finalizar,
@@ -43,7 +44,7 @@ export function AuditoriaDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDto
           <h1 className="titular mt-2 text-4xl sm:text-5xl">Auditoría legal</h1>
           <ReglaColor className="mt-4" />
           <p className="mt-4 text-texto-secundario">
-            {ejecucion.area?.nombre ?? 'Toda la empresa'} · {formatoFecha(ejecucion.fecha)} ·{' '}
+            {textoUbicacion(ejecucion.sede, ejecucion.area)} · {formatoFecha(ejecucion.fecha)} ·{' '}
             {ejecucion.responsable.nombre}
           </p>
         </div>

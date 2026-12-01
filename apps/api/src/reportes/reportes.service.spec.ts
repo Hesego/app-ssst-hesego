@@ -6,6 +6,7 @@ import { ReportesService } from './reportes.service';
 
 const NOW = new Date('2026-11-30T15:00:00Z');
 const AREA = '0190f0c0-0000-7000-8000-000000000001';
+const SEDE = '0190a000-0000-7000-8000-0000000000c1';
 const RESP = '0190f0c0-0000-7000-8000-000000000002';
 
 class TestReportesService extends ReportesService {
@@ -46,17 +47,19 @@ describe('ReportesService', () => {
     expect(cerrados).toMatchObject({ deletedAt: null, estado: 'CERRADO' });
   });
 
-  it('applies area, format type and responsible filters to every source', async () => {
+  it('applies site, area, format type and responsible filters to every source', async () => {
     await service.generar(
-      filtros({ areaId: AREA, tipoFormato: 'INSPECCION', responsableId: RESP }),
+      filtros({ sedeId: SEDE, areaId: AREA, tipoFormato: 'INSPECCION', responsableId: RESP }),
     );
     expect(prisma.ejecucion.findMany.mock.calls[0][0].where).toMatchObject({
       tipo: 'INSPECCION',
+      sedeId: SEDE,
       areaId: AREA,
       responsableId: RESP,
     });
     expect(prisma.hallazgo.findMany.mock.calls[0][0].where).toMatchObject({
       tipoFormato: 'INSPECCION',
+      sedeId: SEDE,
       areaId: AREA,
       acciones: { some: { responsableId: RESP, deletedAt: null } },
     });
@@ -64,7 +67,7 @@ describe('ReportesService', () => {
       expect(args.where).toMatchObject({
         deletedAt: null,
         responsableId: RESP,
-        hallazgo: { deletedAt: null, tipoFormato: 'INSPECCION', areaId: AREA },
+        hallazgo: { deletedAt: null, tipoFormato: 'INSPECCION', sedeId: SEDE, areaId: AREA },
       });
     }
   });
@@ -75,7 +78,8 @@ describe('ReportesService', () => {
       {
         tipo: 'INSPECCION',
         fecha: new Date('2026-11-10T15:00:00Z'),
-        area: { id: AREA, nombre: 'Sede Norte' },
+        sede: { id: SEDE, nombre: 'Jamundí' },
+        area: { id: AREA, nombre: 'Almacén' },
         respuestas: [
           { valor: 'SI', hallazgo: null, item: { bloque } },
           { valor: 'NO', hallazgo: { estado: 'CERRADO', deletedAt: null }, item: { bloque } },
@@ -109,28 +113,32 @@ describe('reporteExcel', () => {
     const prisma = createPrismaMock();
     prisma.ejecucion.findMany.mockResolvedValue([]);
     prisma.hallazgo.findMany.mockResolvedValue([
-      { createdAt: new Date('2026-11-05T15:00:00Z'), area: null },
+      {
+        createdAt: new Date('2026-11-05T15:00:00Z'),
+        sede: { id: SEDE, nombre: 'Jamundí' },
+        area: null,
+      },
     ]);
     prisma.accion.findMany.mockResolvedValue([]);
     const reporte = await new TestReportesService(asPrismaService(prisma)).generar(
       filtros({ agrupacion: 'MES' }),
     );
 
-    const buffer = await reporteExcel(reporte, { area: 'Sede Norte' });
+    const buffer = await reporteExcel(reporte, { sede: 'Jamundí', area: 'Almacén' });
     const libro = new ExcelJS.Workbook();
     await libro.xlsx.load(buffer as unknown as ArrayBuffer);
 
     expect(libro.worksheets.map((w) => w.name)).toEqual([
       'Resumen',
       'Por periodo',
-      'Por área',
+      'Por sede y área',
       'Por bloque legal',
       'Por responsable',
     ]);
     const resumen = libro.getWorksheet('Resumen')!;
     const valores = resumen.getSheetValues().flat().filter(Boolean);
     expect(valores).toEqual(
-      expect.arrayContaining(['Área o sede', 'Sede Norte', 'Responsable', 'Todos']),
+      expect.arrayContaining(['Sede', 'Jamundí', 'Área', 'Almacén', 'Responsable', 'Todos']),
     );
     const periodo = libro.getWorksheet('Por periodo')!;
     expect(periodo.getRow(2).getCell(1).value).toBe('nov 2026');

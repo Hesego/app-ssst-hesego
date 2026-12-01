@@ -7,6 +7,7 @@ import { ReglaColor } from '@/components/ui/brand';
 import { Tarjeta } from '@/components/ui/card';
 import { BarraProgreso, CifraApoyo } from '@/components/ui/figures';
 import { formatoFecha, formatoPorcentaje } from '@/lib/format';
+import { textoUbicacion } from '@/lib/ubicacion';
 
 function Seccion({ id, titulo, children }: { id: string; titulo: string; children: ReactNode }) {
   return (
@@ -45,7 +46,7 @@ function FilaCumplimiento({
   );
 }
 
-/** Dashboard for SST: compliance by block and area, findings and overdue actions per person. */
+/** Dashboard for SST: compliance by block, site and area, findings and overdue actions per person. */
 export function Indicadores({ panel }: { panel: PanelDto }) {
   const { auditoriaLegal, areas, hallazgos, acciones } = panel;
   const tipos: TipoFormato[] = ['AUDITORIA_LEGAL', 'INSPECCION'];
@@ -93,18 +94,20 @@ export function Indicadores({ panel }: { panel: PanelDto }) {
         )}
       </Seccion>
 
-      <Seccion id="cumplimiento-areas" titulo="Cumplimiento por área">
+      <Seccion id="cumplimiento-areas" titulo="Cumplimiento por sede y área">
         {areas.length > 0 ? (
           <Tarjeta className="p-5 pt-6">
             <p className="text-sm text-metadatos">
-              Inspecciones de los últimos {panel.diasInspecciones} días. Primero las áreas con menor
-              cumplimiento.
+              Inspecciones de los últimos {panel.diasInspecciones} días. Primero las sedes y áreas
+              con menor cumplimiento.
             </p>
             <ul className="mt-5 flex flex-col gap-5">
               {areas.map((a) => (
                 <FilaCumplimiento
-                  key={a.area.id}
-                  nombre={a.area.nombre}
+                  key={`${a.sede.id}:${a.area?.id ?? ''}`}
+                  nombre={
+                    a.area ? textoUbicacion(a.sede, a.area) : `${a.sede.nombre} · Toda la sede`
+                  }
                   cumplimiento={a.cumplimiento}
                   detalle={`${a.inspecciones} ${a.inspecciones === 1 ? 'inspección' : 'inspecciones'} · última el ${formatoFecha(a.ultimaFecha)} · ${a.no} NO`}
                 />

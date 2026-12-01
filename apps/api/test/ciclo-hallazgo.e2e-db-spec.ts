@@ -36,6 +36,7 @@ describe('Finding cycle (e2e, real database)', () => {
     'inspector' | 'sstA' | 'sstB' | 'responsable',
     { id: string; token: string }
   >;
+  let sedeId: string;
   let areaId: string;
   let formatoId: string;
   let itemId: string;
@@ -60,7 +61,9 @@ describe('Finding cycle (e2e, real database)', () => {
       .jpeg()
       .toBuffer();
 
-    const area = await prisma.area.create({ data: { nombre: `Bodega e2e ${RUN}` } });
+    const sede = await prisma.sede.create({ data: { nombre: `Sede e2e ${RUN}` } });
+    sedeId = sede.id;
+    const area = await prisma.area.create({ data: { sedeId, nombre: `Bodega e2e ${RUN}` } });
     areaId = area.id;
 
     const passwordHash = await passwords.hash(PASSWORD);
@@ -135,7 +138,7 @@ describe('Finding cycle (e2e, real database)', () => {
     const creada = await http()
       .post('/api/ejecuciones')
       .set(as('inspector'))
-      .send({ formatoId, areaId })
+      .send({ formatoId, sedeId, areaId })
       .expect(201);
     const ejecucionId = (creada.body as EjecucionDetalleDto).id;
     const respondida = await http()
@@ -147,7 +150,12 @@ describe('Finding cycle (e2e, real database)', () => {
     expect(respuesta.hallazgo).not.toBeNull();
     const hallazgoId = respuesta.hallazgo!.id;
     let h = await hallazgo(hallazgoId);
-    expect(h).toMatchObject({ estado: 'ABIERTO', tipoFormato: 'INSPECCION', area: { id: areaId } });
+    expect(h).toMatchObject({
+      estado: 'ABIERTO',
+      tipoFormato: 'INSPECCION',
+      sede: { id: sedeId },
+      area: { id: areaId },
+    });
     expect(h.item.clave).toBe('INSP-01');
     expect(h.ejecucion.id).toBe(ejecucionId);
 

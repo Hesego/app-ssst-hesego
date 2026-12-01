@@ -3,6 +3,7 @@ import type { AuthService } from '../auth/auth.service';
 import type { PasswordService } from '../auth/password.service';
 import type { HistorialService } from '../historial/historial.service';
 import { asPrismaService, createPrismaMock, type PrismaMock } from '../testing/prisma-mock';
+import { AREA_FUERA_DE_SEDE } from '../sedes/ubicacion';
 import { CANNOT_CHANGE_SELF, EMAIL_TAKEN, LAST_ADMIN, UsersService } from './users.service';
 
 const ADMIN_ID = '0190a000-0000-7000-8000-00000000000a';
@@ -14,10 +15,12 @@ const row = (overrides: Record<string, unknown> = {}) => ({
   nombre: 'Otro',
   cargo: null,
   role: 'RESPONSABLE',
+  sedeId: null,
   areaId: null,
   activo: true,
   lastLoginAt: null,
   createdAt: new Date('2026-11-27T00:00:00Z'),
+  sede: null,
   area: null,
   deletedAt: null,
   ...overrides,
@@ -48,12 +51,15 @@ describe('UsersService', () => {
       nombre: 'Nuevo',
       cargo: null,
       role: 'INSPECTOR' as const,
-      areaId: null,
+      sedeId: 'sede-1',
+      areaId: 'area-1',
       password: 'una-clave-larga',
     };
 
     it('stores only the password hash and records the history', async () => {
       prisma.user.findUnique.mockResolvedValue(null);
+      prisma.sede.findFirst.mockResolvedValue({ id: 'sede-1' });
+      prisma.area.findFirst.mockResolvedValue({ id: 'area-1' });
       prisma.user.create.mockResolvedValue(row({ email: input.email, role: 'INSPECTOR' }));
 
       await service.create(input, ADMIN_ID);
@@ -65,6 +71,19 @@ describe('UsersService', () => {
         expect.objectContaining({ entidad: 'USUARIO', tipo: 'CREADO', userId: ADMIN_ID }),
       );
       expect(JSON.stringify(historial.record.mock.calls)).not.toContain('una-clave-larga');
+    });
+
+    it('rejects an area that does not belong to the site', async () => {
+      prisma.user.findUnique.mockResolvedValue(null);
+      prisma.sede.findFirst.mockResolvedValue({ id: 'sede-1' });
+      prisma.area.findFirst.mockResolvedValue(null);
+      await expect(service.create(input, ADMIN_ID)).rejects.toThrow(
+        new BadRequestException(AREA_FUERA_DE_SEDE),
+      );
+      expect(prisma.area.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({ where: expect.objectContaining({ sedeId: 'sede-1' }) }),
+      );
+      expect(prisma.user.create).not.toHaveBeenCalled();
     });
 
     it('rejects a repeated email', async () => {

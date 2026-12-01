@@ -8,12 +8,12 @@ Aplicación web del área SST de **Hesego Ingeniería S.A.S.** Unifica el Checkl
 
 ## Qué hace
 
-| Rol             | Puede                                                                                                                                                                      |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Administrador   | Usuarios, áreas y sedes (`/administracion`), auditorías, inspecciones, listas de chequeo, panel y reportes. Asignar y verificar acciones le corresponde al profesional SST |
-| Profesional SST | Auditorías legales, inspecciones, listas de chequeo versionadas, asignar acciones y verificar su eficacia, panel de indicadores y reportes                                 |
-| Inspector       | Inspecciones en campo desde el celular (SI / NO / N/A, fotos con la cámara)                                                                                                |
-| Responsable     | Ver y gestionar solo sus acciones: avance, evidencias y marcarlas como ejecutadas                                                                                          |
+| Rol             | Puede                                                                                                                                                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Administrador   | Usuarios, sedes y sus áreas (`/administracion`), auditorías, inspecciones, listas de chequeo, panel y reportes. Asignar y verificar acciones le corresponde al profesional SST |
+| Profesional SST | Auditorías legales, inspecciones, listas de chequeo versionadas, asignar acciones y verificar su eficacia, panel de indicadores y reportes                                     |
+| Inspector       | Inspecciones en campo desde el celular (SI / NO / N/A, fotos con la cámara)                                                                                                    |
+| Responsable     | Ver y gestionar solo sus acciones: avance, evidencias y marcarlas como ejecutadas                                                                                              |
 
 - **Auditoría legal** (escritorio): bloques numerados con avance, evidencias esperadas y marco legal a la vista.
 - **Inspección en campo** (celular): un ítem a la vez, avance por grupo, “Otros” con descripción obligatoria y fotos con fecha, hora y área automáticas.

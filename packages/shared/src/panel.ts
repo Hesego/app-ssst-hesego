@@ -32,8 +32,10 @@ export interface CumplimientoGrupo {
   cumplimientoInicial: number | null;
 }
 
+/** Inspections per site and area; area null groups inspections of the whole site. */
 export interface CumplimientoArea {
-  area: { id: string; nombre: string };
+  sede: { id: string; nombre: string };
+  area: { id: string; nombre: string } | null;
   inspecciones: number;
   si: number;
   no: number;
@@ -55,7 +57,7 @@ export interface PanelDto {
     cumplimiento: number | null;
     bloques: CumplimientoGrupo[];
   } | null;
-  /** Inspections of the last `diasInspecciones` days, aggregated per area. */
+  /** Inspections of the last `diasInspecciones` days, aggregated per site and area. */
   areas: CumplimientoArea[];
   diasInspecciones: number;
   hallazgos: {

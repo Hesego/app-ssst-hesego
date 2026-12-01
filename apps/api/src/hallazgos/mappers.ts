@@ -24,6 +24,7 @@ export type AccionRow = Prisma.AccionGetPayload<{ include: typeof accionInclude 
 
 export const hallazgoListInclude = {
   item: { select: { clave: true, texto: true } },
+  sede: { select: { id: true, nombre: true } },
   area: { select: { id: true, nombre: true } },
   ejecucion: { select: { id: true, tipo: true, consecutivo: true, fecha: true } },
   acciones: {
@@ -79,6 +80,7 @@ export function toHallazgoListItem(h: HallazgoListRow, ahora = new Date()): Hall
     estado: h.estado,
     descripcion: h.descripcion,
     item: h.item,
+    sede: h.sede,
     area: h.area,
     ejecucion: {
       id: h.ejecucion.id,

@@ -36,8 +36,11 @@ export class ReportesController {
     @Query(filtrosPipe) filtros: ReporteFiltros,
     @Res({ passthrough: true }) res: Response,
   ): Promise<StreamableFile> {
-    const [reporte, area, responsable] = await Promise.all([
+    const [reporte, sede, area, responsable] = await Promise.all([
       this.reportes.generar(filtros),
+      filtros.sedeId
+        ? this.prisma.sede.findUnique({ where: { id: filtros.sedeId }, select: { nombre: true } })
+        : null,
       filtros.areaId
         ? this.prisma.area.findUnique({ where: { id: filtros.areaId }, select: { nombre: true } })
         : null,
@@ -49,6 +52,7 @@ export class ReportesController {
         : null,
     ]);
     const buffer = await reporteExcel(reporte, {
+      sede: sede?.nombre,
       area: area?.nombre,
       responsable: responsable?.nombre,
     });

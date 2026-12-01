@@ -81,13 +81,17 @@ export class PanelService {
     };
   }
 
-  /** Lowest compliance first, so the areas that need attention come up. */
+  /**
+   * Per site and area (area null = inspections of the whole site). Lowest compliance first, so
+   * the places that need attention come up.
+   */
   private async cumplimientoPorArea(ahora: Date): Promise<CumplimientoArea[]> {
     const desde = new Date(ahora.getTime() - DIAS_INSPECCIONES * 86_400_000);
     const inspecciones = await this.prisma.ejecucion.findMany({
-      where: { tipo: 'INSPECCION', deletedAt: null, fecha: { gte: desde }, areaId: { not: null } },
+      where: { tipo: 'INSPECCION', deletedAt: null, fecha: { gte: desde } },
       select: {
         fecha: true,
+        sede: { select: { id: true, nombre: true } },
         area: { select: { id: true, nombre: true } },
         respuestas: {
           select: { valor: true, hallazgo: { select: { estado: true, deletedAt: true } } },
@@ -97,7 +101,8 @@ export class PanelService {
     const porArea = new Map<
       string,
       {
-        area: { id: string; nombre: string };
+        sede: { id: string; nombre: string };
+        area: { id: string; nombre: string } | null;
         n: number;
         valores: RespuestaValor[];
         cerrados: number;
@@ -105,8 +110,9 @@ export class PanelService {
       }
     >();
     for (const i of inspecciones) {
-      if (!i.area) continue;
-      const fila = porArea.get(i.area.id) ?? {
+      const clave = `${i.sede.id}:${i.area?.id ?? ''}`;
+      const fila = porArea.get(clave) ?? {
+        sede: i.sede,
         area: i.area,
         n: 0,
         valores: [],
@@ -119,12 +125,13 @@ export class PanelService {
         (r) => r.valor === 'NO' && r.hallazgo?.estado === 'CERRADO' && !r.hallazgo.deletedAt,
       ).length;
       if (i.fecha > fila.ultima) fila.ultima = i.fecha;
-      porArea.set(i.area.id, fila);
+      porArea.set(clave, fila);
     }
     return [...porArea.values()]
       .map((f) => {
         const p = calcularProgreso(f.valores, f.cerrados);
         return {
+          sede: f.sede,
           area: f.area,
           inspecciones: f.n,
           si: p.si,

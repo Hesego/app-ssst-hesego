@@ -63,21 +63,36 @@ describe('PanelService', () => {
     expect(auditoriaLegal?.bloques[0]?.cumplimientoInicial).toBe(33.3);
   });
 
-  it('aggregates inspections per area, lowest compliance first', async () => {
+  it('aggregates inspections per site and area, lowest compliance first', async () => {
+    const sede = { id: 's1', nombre: 'Jamundí' };
     const bodega = { id: 'a1', nombre: 'Bodega' };
     const oficina = { id: 'a2', nombre: 'Oficina' };
     prisma.ejecucion.findMany.mockResolvedValue([
-      { fecha: new Date('2026-11-01T12:00:00Z'), area: oficina, respuestas: [{ valor: 'SI' }] },
+      {
+        fecha: new Date('2026-11-01T12:00:00Z'),
+        sede,
+        area: oficina,
+        respuestas: [{ valor: 'SI' }],
+      },
       {
         fecha: new Date('2026-11-10T12:00:00Z'),
+        sede,
         area: bodega,
         respuestas: [{ valor: 'NO' }, { valor: 'SI' }],
       },
-      { fecha: new Date('2026-11-20T12:00:00Z'), area: bodega, respuestas: [{ valor: 'NO' }] },
+      {
+        fecha: new Date('2026-11-20T12:00:00Z'),
+        sede,
+        area: bodega,
+        respuestas: [{ valor: 'NO' }],
+      },
+      // Inspection of the whole site, without an area.
+      { fecha: new Date('2026-11-21T12:00:00Z'), sede, area: null, respuestas: [{ valor: 'SI' }] },
     ]);
     const { areas } = await service.resumen();
     expect(areas).toEqual([
       {
+        sede,
         area: bodega,
         inspecciones: 2,
         si: 1,
@@ -86,12 +101,22 @@ describe('PanelService', () => {
         ultimaFecha: '2026-11-20T12:00:00.000Z',
       },
       {
+        sede,
         area: oficina,
         inspecciones: 1,
         si: 1,
         no: 0,
         cumplimiento: 100,
         ultimaFecha: '2026-11-01T12:00:00.000Z',
+      },
+      {
+        sede,
+        area: null,
+        inspecciones: 1,
+        si: 1,
+        no: 0,
+        cumplimiento: 100,
+        ultimaFecha: '2026-11-21T12:00:00.000Z',
       },
     ]);
     expect(prisma.ejecucion.findMany.mock.calls[0][0].where.fecha.gte).toEqual(

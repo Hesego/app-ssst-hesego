@@ -1,6 +1,6 @@
 'use client';
 
-import { PASSWORD_MIN_LENGTH, Role, roleLabel, type AreaDto, type UserDto } from '@hesego/shared';
+import { PASSWORD_MIN_LENGTH, Role, roleLabel, type UserDto } from '@hesego/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { KeyRound, Pencil, Trash2, UserPlus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
@@ -12,6 +12,8 @@ import { Cargando, PantallaVacia } from '@/components/ui/states';
 import { api, errorDeCampo } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { formatoFechaHora } from '@/lib/format';
+import { textoUbicacion } from '@/lib/ubicacion';
+import { CamposUbicacion } from './campos-ubicacion';
 
 const ROLES = Object.values(Role);
 
@@ -26,7 +28,6 @@ export function AdminUsuarios() {
     queryKey: ['users', 'todos'],
     queryFn: () => api<UserDto[]>('/users?incluirInactivos=true'),
   });
-  const areas = useQuery({ queryKey: ['areas'], queryFn: () => api<AreaDto[]>('/areas') });
 
   return (
     <div className="flex flex-col gap-5">
@@ -43,7 +44,7 @@ export function AdminUsuarios() {
           </Boton>
         )}
       </div>
-      {creando && <CrearUsuario areas={areas.data ?? []} onCerrar={() => setCreando(false)} />}
+      {creando && <CrearUsuario onCerrar={() => setCreando(false)} />}
       {usuarios.isLoading && <Cargando texto="Cargando usuarios…" />}
       {usuarios.error && <Aviso tono="error">{usuarios.error.message}</Aviso>}
       {usuarios.data?.length === 0 && (
@@ -53,20 +54,21 @@ export function AdminUsuarios() {
       )}
       <ul className="grid gap-3">
         {usuarios.data?.map((u) => (
-          <FilaUsuario key={`${u.id}-${u.activo}-${u.role}`} usuario={u} areas={areas.data ?? []} />
+          <FilaUsuario key={`${u.id}-${u.activo}-${u.role}`} usuario={u} />
         ))}
       </ul>
     </div>
   );
 }
 
-function CrearUsuario({ areas, onCerrar }: { areas: AreaDto[]; onCerrar: () => void }) {
+function CrearUsuario({ onCerrar }: { onCerrar: () => void }) {
   const invalidar = useInvalidarUsuarios();
   const [v, setV] = useState({
     email: '',
     nombre: '',
     cargo: '',
     role: 'RESPONSABLE' as Role,
+    sedeId: '',
     areaId: '',
     password: '',
   });
@@ -74,7 +76,7 @@ function CrearUsuario({ areas, onCerrar }: { areas: AreaDto[]; onCerrar: () => v
     mutationFn: () =>
       api<UserDto>('/users', {
         method: 'POST',
-        body: { ...v, cargo: v.cargo || null, areaId: v.areaId || null },
+        body: { ...v, cargo: v.cargo || null },
       }),
     onSuccess: () => {
       invalidar();
@@ -119,12 +121,15 @@ function CrearUsuario({ areas, onCerrar }: { areas: AreaDto[]; onCerrar: () => v
         <Campo etiqueta="Cargo (opcional)" error={err('cargo')}>
           {(p) => <Entrada {...p} value={v.cargo} onChange={(e) => set('cargo', e.target.value)} />}
         </Campo>
-        <CamposRolArea
-          role={v.role}
+        <CampoRol role={v.role} onRole={(r) => set('role', r)} />
+        <CamposUbicacion
+          modo="formulario"
+          areaRequerida
+          sedeId={v.sedeId}
           areaId={v.areaId}
-          areas={areas}
-          onRole={(r) => set('role', r)}
-          onArea={(a) => set('areaId', a)}
+          onChange={(u) => setV((s) => ({ ...s, ...u }))}
+          errorSede={err('sedeId')}
+          errorArea={err('areaId')}
         />
         <Campo
           etiqueta="Contraseña temporal"
@@ -161,53 +166,33 @@ function CrearUsuario({ areas, onCerrar }: { areas: AreaDto[]; onCerrar: () => v
   );
 }
 
-function CamposRolArea({
+function CampoRol({
   role,
-  areaId,
-  areas,
   onRole,
-  onArea,
+  className,
 }: {
   role: Role;
-  areaId: string;
-  areas: AreaDto[];
   onRole: (r: Role) => void;
-  onArea: (a: string) => void;
+  className?: string;
 }) {
   return (
-    <>
-      <Campo etiqueta="Rol">
-        {(p) => (
-          <Selector {...p} value={role} onChange={(e) => onRole(e.target.value as Role)}>
-            {ROLES.map((r) => (
-              <option key={r} value={r}>
-                {roleLabel[r]}
-              </option>
-            ))}
-          </Selector>
-        )}
-      </Campo>
-      <Campo etiqueta="Área o sede (opcional)">
-        {(p) => (
-          <Selector {...p} value={areaId} onChange={(e) => onArea(e.target.value)}>
-            <option value="">Sin área</option>
-            {areas
-              .filter((a) => a.activo || a.id === areaId)
-              .map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.nombre}
-                </option>
-              ))}
-          </Selector>
-        )}
-      </Campo>
-    </>
+    <Campo etiqueta="Rol" className={className}>
+      {(p) => (
+        <Selector {...p} value={role} onChange={(e) => onRole(e.target.value as Role)}>
+          {ROLES.map((r) => (
+            <option key={r} value={r}>
+              {roleLabel[r]}
+            </option>
+          ))}
+        </Selector>
+      )}
+    </Campo>
   );
 }
 
 type Modo = 'ver' | 'editar' | 'contrasena' | 'eliminar';
 
-function FilaUsuario({ usuario, areas }: { usuario: UserDto; areas: AreaDto[] }) {
+function FilaUsuario({ usuario }: { usuario: UserDto }) {
   const { user } = useAuth();
   const invalidar = useInvalidarUsuarios();
   const [modo, setModo] = useState<Modo>('ver');
@@ -215,6 +200,7 @@ function FilaUsuario({ usuario, areas }: { usuario: UserDto; areas: AreaDto[] })
     nombre: usuario.nombre,
     cargo: usuario.cargo ?? '',
     role: usuario.role,
+    sedeId: usuario.sedeId ?? '',
     areaId: usuario.areaId ?? '',
   });
   const [password, setPassword] = useState('');
@@ -257,7 +243,8 @@ function FilaUsuario({ usuario, areas }: { usuario: UserDto; areas: AreaDto[] })
             <p className="mt-1 text-sm text-metadatos">
               {usuario.email}
               {usuario.cargo && ` · ${usuario.cargo}`}
-              {usuario.area && ` · ${usuario.area.nombre}`}
+              {' · '}
+              {usuario.sede ? textoUbicacion(usuario.sede, usuario.area) : 'Sin sede asignada'}
             </p>
             <p className="text-sm text-metadatos">
               {usuario.lastLoginAt
@@ -312,7 +299,8 @@ function FilaUsuario({ usuario, areas }: { usuario: UserDto; areas: AreaDto[] })
                 nombre: v.nombre,
                 cargo: v.cargo || null,
                 role: v.role,
-                areaId: v.areaId || null,
+                // Site and area travel together; the area must belong to the site.
+                ...(v.sedeId ? { sedeId: v.sedeId, areaId: v.areaId } : {}),
               });
             }}
           >
@@ -335,12 +323,19 @@ function FilaUsuario({ usuario, areas }: { usuario: UserDto; areas: AreaDto[] })
                 />
               )}
             </Campo>
-            <CamposRolArea
+            <CampoRol
               role={v.role}
-              areaId={v.areaId}
-              areas={areas}
               onRole={(role) => setV((s) => ({ ...s, role }))}
-              onArea={(areaId) => setV((s) => ({ ...s, areaId }))}
+              className="md:col-span-2"
+            />
+            <CamposUbicacion
+              modo="formulario"
+              areaRequerida
+              sedeId={v.sedeId}
+              areaId={v.areaId}
+              onChange={(u) => setV((s) => ({ ...s, ...u }))}
+              errorSede={errorDeCampo(actualizar.error, 'sedeId')}
+              errorArea={errorDeCampo(actualizar.error, 'areaId')}
             />
             <div className="flex flex-wrap gap-3 md:col-span-2">
               <Boton type="submit" cargando={actualizar.isPending}>

@@ -13,12 +13,12 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   createAreaSchema,
-  listQuerySchema,
+  listAreasQuerySchema,
   updateAreaSchema,
   uuidSchema,
   type AreaDto,
   type CreateAreaInput,
-  type ListQuery,
+  type ListAreasQuery,
   type UpdateAreaInput,
 } from '@hesego/shared';
 import { CurrentUser, Roles, type RequestUser } from '../auth/decorators';
@@ -34,8 +34,10 @@ export class AreasController {
   constructor(private readonly areas: AreasService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Lista áreas y sedes (todos los usuarios autenticados)' })
-  list(@Query(new ZodValidationPipe(listQuerySchema)) query: ListQuery): Promise<AreaDto[]> {
+  @ApiOperation({ summary: 'Lista las áreas, opcionalmente de una sede (usuarios autenticados)' })
+  list(
+    @Query(new ZodValidationPipe(listAreasQuerySchema)) query: ListAreasQuery,
+  ): Promise<AreaDto[]> {
     return this.areas.list(query);
   }
 
@@ -63,7 +65,7 @@ export class AreasController {
   @Delete(':id')
   @Roles('ADMIN')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Elimina un área o sede (borrado lógico)' })
+  @ApiOperation({ summary: 'Elimina un área (borrado lógico)' })
   remove(@Param('id', idPipe) id: string, @CurrentUser() actor: RequestUser): Promise<void> {
     return this.areas.remove(id, actor.id);
   }

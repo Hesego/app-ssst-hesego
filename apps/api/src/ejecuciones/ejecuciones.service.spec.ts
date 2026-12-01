@@ -5,12 +5,12 @@ import type { HallazgosService } from '../hallazgos/hallazgos.service';
 import { HistorialService } from '../historial/historial.service';
 import { asPrismaService, createPrismaMock, type PrismaMock } from '../testing/prisma-mock';
 import {
-  AREA_REQUERIDA,
   CRITERIO_EXCLUIDO,
   CRITERIO_YA_RESPONDIDO,
   EjecucionesService,
   SIN_VERSION_VIGENTE,
 } from './ejecuciones.service';
+import { AREA_FUERA_DE_SEDE, SEDE_INVALIDA } from '../sedes/ubicacion';
 
 const SST: Actor = { id: 'sst-1', role: 'PROFESIONAL_SST' };
 const INSP: Actor = { id: 'insp-1', role: 'INSPECTOR' };
@@ -77,15 +77,25 @@ describe('EjecucionesService', () => {
 
     it('uses the current version of the format and records the history', async () => {
       prisma.formato.findUnique.mockResolvedValue(formato('INSPECCION'));
+      prisma.sede.findFirst.mockResolvedValue({ id: 'sede-1' });
       prisma.area.findFirst.mockResolvedValue({ id: 'area-1' });
       prisma.ejecucion.create.mockResolvedValue({ id: 'e-new' });
 
-      await service.crear({ formatoId: 'f-1', areaId: 'area-1', observaciones: null }, INSP);
+      await service.crear(
+        { formatoId: 'f-1', sedeId: 'sede-1', areaId: 'area-1', observaciones: null },
+        INSP,
+      );
 
+      expect(prisma.area.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ id: 'area-1', sedeId: 'sede-1' }),
+        }),
+      );
       expect(prisma.ejecucion.create).toHaveBeenCalledWith({
         data: expect.objectContaining({
           tipo: 'INSPECCION',
           versionId: 'v-vig',
+          sedeId: 'sede-1',
           areaId: 'area-1',
           responsableId: INSP.id,
         }),
@@ -96,22 +106,50 @@ describe('EjecucionesService', () => {
     it('inspectors cannot create legal audits', async () => {
       prisma.formato.findUnique.mockResolvedValue(formato('AUDITORIA_LEGAL'));
       await expect(
-        service.crear({ formatoId: 'f-1', observaciones: null }, INSP),
+        service.crear({ formatoId: 'f-1', sedeId: 'sede-1', observaciones: null }, INSP),
       ).rejects.toBeInstanceOf(ReglaNegocioError);
     });
 
-    it('an inspection needs an area', async () => {
+    it('the area is optional: an audit can cover the whole site', async () => {
+      prisma.formato.findUnique.mockResolvedValue(formato('AUDITORIA_LEGAL'));
+      prisma.sede.findFirst.mockResolvedValue({ id: 'sede-1' });
+      prisma.ejecucion.create.mockResolvedValue({ id: 'e-new' });
+
+      await service.crear({ formatoId: 'f-1', sedeId: 'sede-1', observaciones: null }, SST);
+
+      expect(prisma.area.findFirst).not.toHaveBeenCalled();
+      expect(prisma.ejecucion.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({ sedeId: 'sede-1', areaId: null }),
+      });
+    });
+
+    it('rejects an inactive site', async () => {
       prisma.formato.findUnique.mockResolvedValue(formato('INSPECCION'));
-      await expect(service.crear({ formatoId: 'f-1', observaciones: null }, INSP)).rejects.toThrow(
-        new BadRequestException(AREA_REQUERIDA),
-      );
+      prisma.sede.findFirst.mockResolvedValue(null);
+      await expect(
+        service.crear({ formatoId: 'f-1', sedeId: 'sede-x', observaciones: null }, INSP),
+      ).rejects.toThrow(new BadRequestException(SEDE_INVALIDA));
+      expect(prisma.ejecucion.create).not.toHaveBeenCalled();
+    });
+
+    it('rejects an area of another site', async () => {
+      prisma.formato.findUnique.mockResolvedValue(formato('INSPECCION'));
+      prisma.sede.findFirst.mockResolvedValue({ id: 'sede-1' });
+      prisma.area.findFirst.mockResolvedValue(null);
+      await expect(
+        service.crear(
+          { formatoId: 'f-1', sedeId: 'sede-1', areaId: 'area-otra-sede', observaciones: null },
+          INSP,
+        ),
+      ).rejects.toThrow(new BadRequestException(AREA_FUERA_DE_SEDE));
+      expect(prisma.ejecucion.create).not.toHaveBeenCalled();
     });
 
     it('needs a published version', async () => {
       prisma.formato.findUnique.mockResolvedValue(formato('AUDITORIA_LEGAL', []));
-      await expect(service.crear({ formatoId: 'f-1', observaciones: null }, SST)).rejects.toThrow(
-        SIN_VERSION_VIGENTE,
-      );
+      await expect(
+        service.crear({ formatoId: 'f-1', sedeId: 'sede-1', observaciones: null }, SST),
+      ).rejects.toThrow(SIN_VERSION_VIGENTE);
     });
   });
 

@@ -6,6 +6,7 @@ import {
   etiquetaPeriodo,
   tipoFormatoLabel,
   type AreaDto,
+  type SedeDto,
   type ReporteDto,
   type ReporteFiltros,
   type TipoFormato,
@@ -14,6 +15,7 @@ import {
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { FileSpreadsheet, Printer } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
+import { CamposUbicacion } from '@/components/app/campos-ubicacion';
 import {
   COLOR,
   GraficaBarras,
@@ -34,6 +36,7 @@ import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/cn';
 import { formatoFecha, formatoFechaHora, formatoPorcentaje, hoyColombia } from '@/lib/format';
 import { queryReporte, rangoRapido, RANGOS_RAPIDOS, type RangoRapido } from '@/lib/reportes';
+import { textoUbicacion } from '@/lib/ubicacion';
 
 function Seccion({
   id,
@@ -104,10 +107,15 @@ export default function ReportesPage() {
     enabled: supervisa && fechasValidas,
     placeholderData: keepPreviousData,
   });
-  const areas = useQuery({
-    queryKey: ['areas'],
-    queryFn: () => api<AreaDto[]>('/areas'),
+  const sedes = useQuery({
+    queryKey: ['sedes'],
+    queryFn: () => api<SedeDto[]>('/sedes'),
     enabled: supervisa,
+  });
+  const areas = useQuery({
+    queryKey: ['areas', 'sede', filtros.sedeId ?? ''],
+    queryFn: () => api<AreaDto[]>(`/areas?sedeId=${encodeURIComponent(filtros.sedeId ?? '')}`),
+    enabled: supervisa && Boolean(filtros.sedeId),
   });
   const usuarios = useQuery({
     queryKey: ['usuarios'],
@@ -134,6 +142,7 @@ export default function ReportesPage() {
   );
   type Fila = (typeof datos)[number];
 
+  const nombreSede = sedes.data?.find((s) => s.id === filtros.sedeId)?.nombre;
   const nombreArea = areas.data?.find((a) => a.id === filtros.areaId)?.nombre;
   const nombreResponsable = usuarios.data?.find((u) => u.id === filtros.responsableId)?.nombre;
 
@@ -191,6 +200,7 @@ export default function ReportesPage() {
   const resumenFiltros = [
     `${formatoFecha(filtros.desde)} a ${formatoFecha(filtros.hasta)}`,
     agrupacionLabel[filtros.agrupacion],
+    nombreSede ?? 'Todas las sedes',
     nombreArea ?? 'Todas las áreas',
     filtros.tipoFormato ? tipoFormatoLabel[filtros.tipoFormato] : 'Auditorías e inspecciones',
     nombreResponsable ?? 'Todos los responsables',
@@ -262,7 +272,7 @@ export default function ReportesPage() {
           ))}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           <Campo etiqueta="Desde">
             {(p) => (
               <Entrada
@@ -325,23 +335,14 @@ export default function ReportesPage() {
               ))}
             </div>
           </div>
-          <Campo etiqueta="Área o sede">
-            {(p) => (
-              <Selector
-                {...p}
-                value={filtros.areaId ?? ''}
-                onChange={(e) => cambiar({ areaId: e.target.value || undefined })}
-              >
-                <option value="">Todas</option>
-                {areas.data?.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.nombre}
-                    {a.activo ? '' : ' (inactiva)'}
-                  </option>
-                ))}
-              </Selector>
-            )}
-          </Campo>
+          <CamposUbicacion
+            modo="filtro"
+            sedeId={filtros.sedeId ?? ''}
+            areaId={filtros.areaId ?? ''}
+            onChange={(u) =>
+              cambiar({ sedeId: u.sedeId || undefined, areaId: u.areaId || undefined })
+            }
+          />
           <Campo etiqueta="Tipo de formato">
             {(p) => (
               <Selector
@@ -532,19 +533,21 @@ export default function ReportesPage() {
           <div className="grid gap-10 xl:grid-cols-2">
             <Seccion
               id="rep-areas"
-              titulo="Actividad por área"
-              descripcion="Las áreas con menor cumplimiento aparecen primero."
+              titulo="Actividad por sede y área"
+              descripcion="Las sedes y áreas con menor cumplimiento aparecen primero."
             >
               {r.areas.length === 0 ? (
                 <p className="text-texto-secundario">
-                  Sin auditorías, inspecciones ni hallazgos por área.
+                  Sin auditorías, inspecciones ni hallazgos por sede o área.
                 </p>
               ) : (
                 <ul className="flex flex-col gap-5">
                   {r.areas.map((a) => (
                     <FilaCumplimiento
-                      key={a.area?.id ?? 'sin-area'}
-                      nombre={a.area?.nombre ?? 'Sin área asignada'}
+                      key={`${a.sede.id}:${a.area?.id ?? ''}`}
+                      nombre={
+                        a.area ? textoUbicacion(a.sede, a.area) : `${a.sede.nombre} · Toda la sede`
+                      }
                       cumplimiento={a.cumplimiento}
                       detalle={[
                         plural(a.inspecciones, 'inspección', 'inspecciones'),

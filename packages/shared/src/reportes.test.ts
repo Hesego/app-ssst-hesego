@@ -13,7 +13,8 @@ import {
 
 const AHORA = new Date('2026-11-30T15:00:00Z');
 const B1 = { clave: 'LEGAL-B01', titulo: 'Recursos', orden: 1 };
-const NORTE = { id: 'a1', nombre: 'Sede Norte' };
+const JAMUNDI = { id: 's1', nombre: 'Jamundí' };
+const NORTE = { id: 'a1', nombre: 'Almacén' };
 const ANA = { id: 'u1', nombre: 'Ana' };
 const LUIS = { id: 'u2', nombre: 'Luis' };
 
@@ -96,6 +97,16 @@ describe('reporteFiltrosSchema', () => {
     expect(r.success).toBe(false);
     expect(r.error?.issues[0]?.path).toEqual(['agrupacion']);
   });
+
+  it('only filters by area within a site', () => {
+    const areaId = '0193f0a0-0000-7000-8000-000000000002';
+    const sedeId = '0193f0a0-0000-7000-8000-000000000001';
+    const base = { desde: '2026-01-01', hasta: '2026-03-31' };
+    const r = reporteFiltrosSchema.safeParse({ ...base, areaId });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0]?.path).toEqual(['areaId']);
+    expect(reporteFiltrosSchema.safeParse({ ...base, sedeId, areaId }).success).toBe(true);
+  });
 });
 
 describe('construirReporte', () => {
@@ -118,7 +129,11 @@ describe('construirReporte', () => {
   it('places records in the Colombian calendar period, not the UTC one', () => {
     const datos = vacio();
     // 2026-12-01 02:00 UTC is still 30 November in Colombia.
-    datos.hallazgosCreados.push({ createdAt: new Date('2026-12-01T02:00:00Z'), area: null });
+    datos.hallazgosCreados.push({
+      createdAt: new Date('2026-12-01T02:00:00Z'),
+      sede: JAMUNDI,
+      area: null,
+    });
     const r = construirReporte(datos, filtros(), AHORA);
     expect(r.series.find((s) => s.periodo === '2026-11')?.hallazgosCreados).toBe(1);
     expect(r.series.find((s) => s.periodo === '2026-12')?.hallazgosCreados).toBe(0);
@@ -130,6 +145,7 @@ describe('construirReporte', () => {
       {
         tipo: 'AUDITORIA_LEGAL',
         fecha: new Date('2026-03-10T15:00:00Z'),
+        sede: JAMUNDI,
         area: null,
         respuestas: [
           { valor: 'SI', cerrado: false, bloque: B1 },
@@ -141,6 +157,7 @@ describe('construirReporte', () => {
       {
         tipo: 'INSPECCION',
         fecha: new Date('2026-03-20T15:00:00Z'),
+        sede: JAMUNDI,
         area: NORTE,
         respuestas: [
           { valor: 'SI', cerrado: false, bloque: B1 },
@@ -161,33 +178,44 @@ describe('construirReporte', () => {
     expect(r.bloques[0]).toMatchObject({ clave: 'LEGAL-B01', cumplimiento: 66.7 });
   });
 
-  it('groups activity per area, lowest compliance first and "no area" last', () => {
+  it('groups activity per site and area, lowest compliance first', () => {
     const datos = vacio();
-    const sur = { id: 'a2', nombre: 'Sede Sur' };
+    const sur = { id: 'a2', nombre: 'Taller' };
     datos.ejecuciones.push(
       {
         tipo: 'INSPECCION',
         fecha: new Date('2026-05-01T15:00:00Z'),
+        sede: JAMUNDI,
         area: NORTE,
         respuestas: [{ valor: 'SI', cerrado: false, bloque: B1 }],
       },
       {
         tipo: 'INSPECCION',
         fecha: new Date('2026-05-02T15:00:00Z'),
+        sede: JAMUNDI,
         area: sur,
         respuestas: [{ valor: 'NO', cerrado: false, bloque: B1 }],
       },
       {
         tipo: 'AUDITORIA_LEGAL',
         fecha: new Date('2026-05-03T15:00:00Z'),
+        sede: JAMUNDI,
         area: null,
         respuestas: [{ valor: 'NO', cerrado: false, bloque: B1 }],
       },
     );
-    datos.hallazgosCreados.push({ createdAt: new Date('2026-05-02T15:00:00Z'), area: sur });
+    datos.hallazgosCreados.push({
+      createdAt: new Date('2026-05-02T15:00:00Z'),
+      sede: JAMUNDI,
+      area: sur,
+    });
     const r = construirReporte(datos, filtros(), AHORA);
-    expect(r.areas.map((a) => a.area?.nombre ?? null)).toEqual(['Sede Sur', 'Sede Norte', null]);
-    expect(r.areas[0]).toMatchObject({ inspecciones: 1, cumplimiento: 0, hallazgosCreados: 1 });
+    expect(r.areas.map((a) => [a.sede.nombre, a.area?.nombre ?? null])).toEqual([
+      ['Jamundí', null],
+      ['Jamundí', 'Taller'],
+      ['Jamundí', 'Almacén'],
+    ]);
+    expect(r.areas[1]).toMatchObject({ inspecciones: 1, cumplimiento: 0, hallazgosCreados: 1 });
   });
 
   it('measures action timeliness per person and the average days to close findings', () => {
@@ -207,11 +235,13 @@ describe('construirReporte', () => {
       {
         createdAt: new Date('2026-06-01T15:00:00Z'),
         closedAt: new Date('2026-06-11T15:00:00Z'),
+        sede: JAMUNDI,
         area: null,
       },
       {
         createdAt: new Date('2026-06-01T15:00:00Z'),
         closedAt: new Date('2026-06-06T15:00:00Z'),
+        sede: JAMUNDI,
         area: null,
       },
     );

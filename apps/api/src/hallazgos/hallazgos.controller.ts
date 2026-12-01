@@ -27,6 +27,7 @@ const idPipe = new ZodValidationPipe(uuidSchema);
 const filtrosSchema = z.object({
   estado: z.enum(['ABIERTO', 'EN_GESTION', 'CERRADO']).optional(),
   tipoFormato: z.enum(['AUDITORIA_LEGAL', 'INSPECCION']).optional(),
+  sedeId: uuidSchema.optional(),
   areaId: uuidSchema.optional(),
 });
 

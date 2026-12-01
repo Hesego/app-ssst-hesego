@@ -123,7 +123,9 @@ const textoOpcional = (max: number) =>
 
 export const crearEjecucionSchema = z.object({
   formatoId: z.uuid({ error: 'Elige el formato.' }),
-  areaId: z.uuid({ error: 'Elige el área o sede.' }).optional().nullable(),
+  sedeId: z.uuid({ error: 'Elige la sede.' }),
+  /** Optional; when present it must belong to the chosen site. */
+  areaId: z.uuid({ error: 'Elige un área válida de la sede.' }).optional().nullable(),
   observaciones: textoOpcional(2000),
 });
 export type CrearEjecucionInput = z.infer<typeof crearEjecucionSchema>;
@@ -150,6 +152,7 @@ export interface EjecucionResumenDto {
   estado: EjecucionEstado;
   formato: { id: string; codigo: string; nombre: string };
   version: { id: string; version: number };
+  sede: { id: string; nombre: string };
   area: { id: string; nombre: string } | null;
   responsable: { id: string; nombre: string };
   fecha: string;

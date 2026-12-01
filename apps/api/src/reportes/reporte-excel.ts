@@ -9,6 +9,7 @@ import ExcelJS from 'exceljs';
 
 /** Names of the filtered entities, shown in the summary sheet. */
 export interface NombresFiltros {
+  sede?: string;
   area?: string;
   responsable?: string;
 }
@@ -82,7 +83,8 @@ export async function reporteExcel(reporte: ReporteDto, nombres: NombresFiltros)
     ['Desde', filtros.desde],
     ['Hasta', filtros.hasta],
     ['Agrupación', agrupacionLabel[filtros.agrupacion]],
-    ['Área o sede', nombres.area ?? 'Todas'],
+    ['Sede', nombres.sede ?? 'Todas'],
+    ['Área', nombres.area ?? 'Todas'],
     ['Tipo de formato', filtros.tipoFormato ? tipoFormatoLabel[filtros.tipoFormato] : 'Todos'],
     ['Responsable', nombres.responsable ?? 'Todos'],
     ['Generado', `${fechaColombia(new Date(reporte.generadoAt))} (hora de Colombia)`],
@@ -142,9 +144,10 @@ export async function reporteExcel(reporte: ReporteDto, nombres: NombresFiltros)
   );
   hoja(
     libro,
-    'Por área',
+    'Por sede y área',
     [
-      { header: 'Área o sede', key: 'area', width: 32 },
+      { header: 'Sede', key: 'sede', width: 24 },
+      { header: 'Área', key: 'area', width: 28 },
       { header: 'Auditorías legales', key: 'auditorias', width: 12 },
       { header: 'Inspecciones', key: 'inspecciones', width: 13 },
       { header: 'Respuestas SI', key: 'si', width: 11 },
@@ -153,7 +156,11 @@ export async function reporteExcel(reporte: ReporteDto, nombres: NombresFiltros)
       { header: 'Hallazgos creados', key: 'hallazgosCreados', width: 12 },
       { header: 'Hallazgos cerrados', key: 'hallazgosCerrados', width: 12 },
     ],
-    reporte.areas.map((a) => ({ ...a, area: a.area?.nombre ?? 'Sin área asignada' })),
+    reporte.areas.map((a) => ({
+      ...a,
+      sede: a.sede.nombre,
+      area: a.area?.nombre ?? 'Toda la sede',
+    })),
   );
   hoja(
     libro,

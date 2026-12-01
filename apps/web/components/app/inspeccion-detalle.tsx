@@ -35,6 +35,7 @@ import {
   siguientePendiente,
   type Posicion,
 } from '@/lib/navegacion';
+import { textoUbicacion } from '@/lib/ubicacion';
 import { RespuestaBotones } from './respuesta-botones';
 
 /** Field inspection, mobile first: one item at a time, thumb-sized answers, camera capture. */
@@ -81,7 +82,7 @@ export function InspeccionDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDt
             {ejecucion.codigo} · {ejecucion.formato.codigo} versión {ejecucion.version.version}
           </p>
           <h1 className="titular mt-2 text-4xl sm:text-5xl">
-            {ejecucion.area?.nombre ?? 'Inspección'}
+            {textoUbicacion(ejecucion.sede, ejecucion.area)}
           </h1>
           <ReglaColor className="mt-4" />
           <p className="mt-4 text-texto-secundario">

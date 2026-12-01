@@ -10,6 +10,7 @@ import { PasswordService } from '../auth/password.service';
 import { Prisma } from '../generated/prisma/client';
 import { HistorialService } from '../historial/historial.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { assertUbicacion } from '../sedes/ubicacion';
 
 export const USER_NOT_FOUND =
   'No encontramos ese usuario. Puede que se haya eliminado; actualiza la lista.';
@@ -19,7 +20,6 @@ export const CANNOT_CHANGE_SELF =
   'No puedes desactivar, eliminar ni quitarte el rol de administrador a ti mismo. Pide a otro administrador que lo haga.';
 export const LAST_ADMIN =
   'Debe quedar al menos un administrador activo. Asigna el rol a otra persona antes de hacer este cambio.';
-export const AREA_NOT_FOUND = 'El área elegida no existe o está inactiva. Elige otra área.';
 
 const userSelect = {
   id: true,
@@ -27,10 +27,12 @@ const userSelect = {
   nombre: true,
   cargo: true,
   role: true,
+  sedeId: true,
   areaId: true,
   activo: true,
   lastLoginAt: true,
   createdAt: true,
+  sede: { select: { id: true, nombre: true } },
   area: { select: { id: true, nombre: true } },
 } satisfies Prisma.UserSelect;
 
@@ -42,8 +44,10 @@ const toDto = (u: UserRow): UserDto => ({
   nombre: u.nombre,
   cargo: u.cargo,
   role: u.role,
+  sedeId: u.sedeId,
   areaId: u.areaId,
   activo: u.activo,
+  sede: u.sede,
   area: u.area,
   lastLoginAt: u.lastLoginAt?.toISOString() ?? null,
   createdAt: u.createdAt.toISOString(),
@@ -89,14 +93,15 @@ export class UsersService {
 
   async create(input: CreateUserInput, actorId: string): Promise<UserDto> {
     await this.assertEmailFree(input.email);
-    if (input.areaId) await this.assertAreaActive(input.areaId);
+    await assertUbicacion(this.prisma, input.sedeId, input.areaId);
     const user = await this.prisma.user.create({
       data: {
         email: input.email,
         nombre: input.nombre,
         cargo: input.cargo,
         role: input.role,
-        areaId: input.areaId ?? null,
+        sedeId: input.sedeId,
+        areaId: input.areaId,
         passwordHash: await this.passwords.hash(input.password),
       },
       select: userSelect,
@@ -106,7 +111,7 @@ export class UsersService {
       entidadId: user.id,
       tipo: 'CREADO',
       userId: actorId,
-      datos: { email: user.email, role: user.role, areaId: user.areaId },
+      datos: { email: user.email, role: user.role, sedeId: user.sedeId, areaId: user.areaId },
     });
     return toDto(user);
   }
@@ -121,7 +126,8 @@ export class UsersService {
     if (id === actorId && losesAdmin) throw new BadRequestException(CANNOT_CHANGE_SELF);
     if (id === actorId && input.activo === false) throw new BadRequestException(CANNOT_CHANGE_SELF);
     if (losesAdmin) await this.assertNotLastAdmin(id);
-    if (input.areaId) await this.assertAreaActive(input.areaId);
+    // The schema sends site and area together; the area must belong to the site.
+    if (input.sedeId) await assertUbicacion(this.prisma, input.sedeId, input.areaId);
 
     const user = await this.prisma.user.update({
       where: { id },
@@ -185,13 +191,6 @@ export class UsersService {
   private async assertEmailFree(email: string): Promise<void> {
     const existing = await this.prisma.user.findUnique({ where: { email } });
     if (existing) throw new ConflictException(EMAIL_TAKEN);
-  }
-
-  private async assertAreaActive(areaId: string): Promise<void> {
-    const area = await this.prisma.area.findFirst({
-      where: { id: areaId, deletedAt: null, activo: true },
-    });
-    if (!area) throw new BadRequestException(AREA_NOT_FOUND);
   }
 
   private async assertNotLastAdmin(excludingId: string): Promise<void> {

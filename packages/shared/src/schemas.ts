@@ -71,7 +71,8 @@ export const createUserSchema = z.object({
   nombre: nombreSchema,
   cargo: optionalText(120, 'El cargo'),
   role: roleSchema,
-  areaId: uuidSchema.optional().nullable(),
+  sedeId: z.uuid({ error: 'Elige la sede del usuario.' }),
+  areaId: z.uuid({ error: 'Elige el área del usuario dentro de su sede.' }),
   password: passwordSchema,
 });
 export type CreateUserInput = z.infer<typeof createUserSchema>;
@@ -81,31 +82,54 @@ export const updateUserSchema = z
     nombre: nombreSchema,
     cargo: optionalText(120, 'El cargo'),
     role: roleSchema,
-    areaId: uuidSchema.nullable(),
+    sedeId: z.uuid({ error: 'Elige la sede del usuario.' }),
+    areaId: z.uuid({ error: 'Elige el área del usuario dentro de su sede.' }),
     activo: z.boolean(),
   })
-  .partial();
+  .partial()
+  // The area must belong to the site, so both travel together.
+  .refine((v) => (v.sedeId === undefined) === (v.areaId === undefined), {
+    error: 'Elige la sede y el área del usuario.',
+    path: ['areaId'],
+  });
 export type UpdateUserInput = z.infer<typeof updateUserSchema>;
 
 export const resetPasswordSchema = z.object({ password: passwordSchema });
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
 // ---------------------------------------------------------------------------
-// Areas / sedes
+// Sedes and areas: every area belongs to one site and never moves to another
 // ---------------------------------------------------------------------------
 
-export const createAreaSchema = z.object({
+export const createSedeSchema = z.object({
   nombre: z
     .string()
     .trim()
-    .min(2, { error: 'Escribe el nombre del área o sede.' })
+    .min(2, { error: 'Escribe el nombre de la sede.' })
     .max(120, { error: 'El nombre puede tener máximo 120 caracteres.' }),
-  sede: optionalText(120, 'La sede'),
+  descripcion: optionalText(500, 'La descripción'),
+});
+export type CreateSedeInput = z.infer<typeof createSedeSchema>;
+
+export const updateSedeSchema = createSedeSchema.extend({ activo: z.boolean() }).partial();
+export type UpdateSedeInput = z.infer<typeof updateSedeSchema>;
+
+export const createAreaSchema = z.object({
+  sedeId: z.uuid({ error: 'Elige la sede a la que pertenece el área.' }),
+  nombre: z
+    .string()
+    .trim()
+    .min(2, { error: 'Escribe el nombre del área.' })
+    .max(120, { error: 'El nombre puede tener máximo 120 caracteres.' }),
   descripcion: optionalText(500, 'La descripción'),
 });
 export type CreateAreaInput = z.infer<typeof createAreaSchema>;
 
-export const updateAreaSchema = createAreaSchema.extend({ activo: z.boolean() }).partial();
+/** The site is fixed at creation: past audits and findings must keep pointing to the right place. */
+export const updateAreaSchema = createAreaSchema
+  .omit({ sedeId: true })
+  .extend({ activo: z.boolean() })
+  .partial();
 export type UpdateAreaInput = z.infer<typeof updateAreaSchema>;
 
 // ---------------------------------------------------------------------------
@@ -120,6 +144,9 @@ export const listQuerySchema = z.object({
     .transform((v) => v === 'true'),
 });
 export type ListQuery = z.infer<typeof listQuerySchema>;
+
+export const listAreasQuerySchema = listQuerySchema.extend({ sedeId: uuidSchema.optional() });
+export type ListAreasQuery = z.infer<typeof listAreasQuerySchema>;
 
 // ---------------------------------------------------------------------------
 // Findings and actions

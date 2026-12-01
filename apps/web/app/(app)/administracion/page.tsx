@@ -1,8 +1,8 @@
 'use client';
 
-import { MapPin, Users } from 'lucide-react';
+import { Building2, Users } from 'lucide-react';
 import { useState } from 'react';
-import { AdminAreas } from '@/components/app/admin-areas';
+import { AdminSedes } from '@/components/app/admin-sedes';
 import { AdminUsuarios } from '@/components/app/admin-usuarios';
 import { TituloPagina } from '@/components/ui/brand';
 import { PantallaVacia } from '@/components/ui/states';
@@ -11,7 +11,7 @@ import { cn } from '@/lib/cn';
 
 const PESTANAS = [
   { id: 'usuarios', label: 'Usuarios', icon: Users },
-  { id: 'areas', label: 'Áreas y sedes', icon: MapPin },
+  { id: 'sedes', label: 'Sedes y áreas', icon: Building2 },
 ] as const;
 
 export default function AdministracionPage() {
@@ -21,15 +21,15 @@ export default function AdministracionPage() {
   if (!tieneRol('ADMIN')) {
     return (
       <PantallaVacia titulo="Esta sección es del administrador">
-        Si necesitas crear un usuario o un área, pídeselo al administrador de la app.
+        Si necesitas crear un usuario, una sede o un área, pídeselo al administrador de la app.
       </PantallaVacia>
     );
   }
 
   return (
     <>
-      <TituloPagina kicker="Administración" titulo="Usuarios y áreas">
-        Gestiona quién ingresa a la app y las áreas o sedes donde se inspecciona.
+      <TituloPagina kicker="Administración" titulo="Usuarios y sedes">
+        Gestiona quién ingresa a la app y las sedes y áreas donde se audita e inspecciona.
       </TituloPagina>
       <div role="tablist" aria-label="Secciones de administración" className="mb-6 flex gap-2">
         {PESTANAS.map(({ id, label, icon: Icon }) => (
@@ -54,7 +54,7 @@ export default function AdministracionPage() {
         ))}
       </div>
       <div role="tabpanel" id={`panel-${pestana}`} aria-labelledby={`tab-${pestana}`}>
-        {pestana === 'usuarios' ? <AdminUsuarios /> : <AdminAreas />}
+        {pestana === 'usuarios' ? <AdminUsuarios /> : <AdminSedes />}
       </div>
     </>
   );

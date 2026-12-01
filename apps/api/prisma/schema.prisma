@@ -64,6 +64,7 @@ enum AccionEstado {
 
 enum HistorialEntidad {
   USUARIO
+  SEDE
   AREA
   CATALOGO
   EJECUCION
@@ -81,7 +82,7 @@ enum AlertaTipo {
 }
 
 // ============================================================================
-// Users, auth and areas
+// Users, auth, sites (sedes) and areas
 // ============================================================================
 
 model User {
@@ -92,8 +93,12 @@ model User {
   passwordHash String    @map("password_hash")
   role         Role
   activo       Boolean   @default(true)
+  /// Site the user belongs to. Null only for the bootstrap administrator.
+  sedeId       String?   @map("sede_id") @db.Uuid
+  sede         Sede?     @relation(fields: [sedeId], references: [id], onDelete: Restrict)
+  /// Optional area; it must belong to `sedeId` (composite foreign key).
   areaId       String?   @map("area_id") @db.Uuid
-  area         Area?     @relation(fields: [areaId], references: [id])
+  area         Area?     @relation(fields: [areaId, sedeId], references: [id, sedeId], onDelete: Restrict, onUpdate: Restrict)
   lastLoginAt  DateTime? @map("last_login_at")
   createdAt    DateTime  @default(now()) @map("created_at")
   updatedAt    DateTime  @updatedAt @map("updated_at")
@@ -132,11 +137,31 @@ model RefreshToken {
   @@map("refresh_token")
 }
 
-/// Area or site (sede) where inspections happen and users belong.
-model Area {
+/// A Hesego site (sede). Every audit, inspection, finding and user belongs to one.
+model Sede {
   id          String    @id @default(uuid(7)) @db.Uuid
   nombre      String    @unique
-  sede        String?
+  descripcion String?
+  activo      Boolean   @default(true)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  areas       Area[]
+  usuarios    User[]
+  ejecuciones Ejecucion[]
+  hallazgos   Hallazgo[]
+  evidencias  Evidencia[]
+
+  @@map("sede")
+}
+
+/// An area inside one site. Its site never changes, so past records stay consistent.
+model Area {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  sedeId      String    @map("sede_id") @db.Uuid
+  sede        Sede      @relation(fields: [sedeId], references: [id], onDelete: Restrict)
+  nombre      String
   descripcion String?
   activo      Boolean   @default(true)
   createdAt   DateTime  @default(now()) @map("created_at")
@@ -148,6 +173,9 @@ model Area {
   hallazgos   Hallazgo[]
   evidencias  Evidencia[]
 
+  /// Target of the composite foreign keys (area_id, sede_id) that keep area and site consistent.
+  @@unique([id, sedeId])
+  @@unique([sedeId, nombre])
   @@map("area")
 }
 
@@ -272,8 +300,11 @@ model Ejecucion {
   tipo          TipoFormato
   versionId     String          @map("version_id") @db.Uuid
   version       FormatoVersion  @relation(fields: [versionId], references: [id])
+  sedeId        String          @map("sede_id") @db.Uuid
+  sede          Sede            @relation(fields: [sedeId], references: [id], onDelete: Restrict)
+  /// Optional area; it must belong to `sedeId` (composite foreign key).
   areaId        String?         @map("area_id") @db.Uuid
-  area          Area?           @relation(fields: [areaId], references: [id])
+  area          Area?           @relation(fields: [areaId, sedeId], references: [id, sedeId], onDelete: Restrict, onUpdate: Restrict)
   responsableId String          @map("responsable_id") @db.Uuid
   responsable   User            @relation("EjecucionResponsable", fields: [responsableId], references: [id])
   estado        EjecucionEstado @default(EN_CURSO)
@@ -293,6 +324,7 @@ model Ejecucion {
 
   @@unique([consecutivo])
   @@index([tipo, estado])
+  @@index([sedeId])
   @@map("ejecucion")
 }
 
@@ -352,8 +384,11 @@ model Hallazgo {
   item        Item           @relation(fields: [itemId], references: [id])
   respuestaId String         @unique @map("respuesta_id") @db.Uuid
   respuesta   Respuesta      @relation(fields: [respuestaId], references: [id])
+  /// Copied from the execution: site is required, area optional and within the site.
+  sedeId      String         @map("sede_id") @db.Uuid
+  sede        Sede           @relation(fields: [sedeId], references: [id], onDelete: Restrict)
   areaId      String?        @map("area_id") @db.Uuid
-  area        Area?          @relation(fields: [areaId], references: [id])
+  area        Area?          @relation(fields: [areaId, sedeId], references: [id, sedeId], onDelete: Restrict, onUpdate: Restrict)
   descripcion String
   estado      HallazgoEstado @default(ABIERTO)
   createdById String         @map("created_by_id") @db.Uuid
@@ -371,6 +406,7 @@ model Hallazgo {
   @@unique([consecutivo])
   @@index([estado])
   @@index([tipoFormato, estado])
+  @@index([sedeId])
   @@map("hallazgo")
 }
 
@@ -428,8 +464,11 @@ model Evidencia {
   sha256         String
   /// Capture time for photos (from the device or upload time), stored automatically.
   tomadaAt       DateTime   @default(now()) @map("tomada_at")
+  /// Site and area stored automatically from the execution or finding.
+  sedeId         String     @map("sede_id") @db.Uuid
+  sede           Sede       @relation(fields: [sedeId], references: [id], onDelete: Restrict)
   areaId         String?    @map("area_id") @db.Uuid
-  area           Area?      @relation(fields: [areaId], references: [id])
+  area           Area?      @relation(fields: [areaId, sedeId], references: [id, sedeId], onDelete: Restrict, onUpdate: Restrict)
   descripcion    String?
   respuestaId    String?    @map("respuesta_id") @db.Uuid
   respuesta      Respuesta? @relation(fields: [respuestaId], references: [id])

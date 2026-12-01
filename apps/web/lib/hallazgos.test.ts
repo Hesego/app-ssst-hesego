@@ -10,6 +10,7 @@ const h = (over: Partial<HallazgoListItem>): HallazgoListItem =>
     estado: 'ABIERTO',
     descripcion: 'Extintor sin recarga',
     item: { clave: 'INSP-12', texto: 'Extintores con carga vigente' },
+    sede: { id: 's', nombre: 'Jamundí' },
     area: { id: 'a', nombre: 'Bodega Funza' },
     ejecucion: { id: 'e', codigo: 'INS-0001', fecha: '2026-11-27' },
     accionActual: null,
@@ -24,13 +25,17 @@ describe('findings filters', () => {
     expect(
       queryHallazgos({ ...FILTROS_INICIALES, estado: 'ABIERTO', tipoFormato: 'AUDITORIA_LEGAL' }),
     ).toBe('?estado=ABIERTO&tipoFormato=AUDITORIA_LEGAL');
+    expect(queryHallazgos({ ...FILTROS_INICIALES, sedeId: 's1', areaId: 'a1' })).toBe(
+      '?sedeId=s1&areaId=a1',
+    );
   });
 
-  it('searches without accents or case across code, requirement and area', () => {
+  it('searches without accents or case across code, requirement, site and area', () => {
     const lista = [h({ id: '1' }), h({ id: '2', area: { id: 'b', nombre: 'Oficina' } })];
     expect(filtrarHallazgos(lista, { ...FILTROS_INICIALES, texto: 'FUNZA' })).toHaveLength(1);
     expect(filtrarHallazgos(lista, { ...FILTROS_INICIALES, texto: 'oficína' })).toHaveLength(1);
     expect(filtrarHallazgos(lista, { ...FILTROS_INICIALES, texto: 'insp-12' })).toHaveLength(2);
+    expect(filtrarHallazgos(lista, { ...FILTROS_INICIALES, texto: 'jamundi' })).toHaveLength(2);
   });
 
   it('keeps only findings whose current action is overdue', () => {

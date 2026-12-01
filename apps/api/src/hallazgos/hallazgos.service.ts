@@ -27,6 +27,7 @@ export const HALLAZGO_FORBIDDEN =
 export interface HallazgoFiltros {
   estado?: HallazgoEstado;
   tipoFormato?: TipoFormato;
+  sedeId?: string;
   areaId?: string;
 }
 
@@ -52,7 +53,7 @@ export class HallazgosService {
       include: {
         hallazgo: { select: { id: true, deletedAt: true } },
         item: { select: { texto: true } },
-        ejecucion: { select: { id: true, tipo: true, areaId: true } },
+        ejecucion: { select: { id: true, tipo: true, sedeId: true, areaId: true } },
       },
     });
     if (respuesta.valor !== 'NO') return null;
@@ -83,6 +84,7 @@ export class HallazgosService {
         ejecucionId: respuesta.ejecucion.id,
         itemId: respuesta.itemId,
         respuestaId: respuesta.id,
+        sedeId: respuesta.ejecucion.sedeId,
         areaId: respuesta.ejecucion.areaId,
         descripcion: descripcion || respuesta.item.texto,
         createdById: actorId,
@@ -154,6 +156,7 @@ export class HallazgosService {
         deletedAt: null,
         ...(filtros.estado ? { estado: filtros.estado } : {}),
         ...(filtros.tipoFormato ? { tipoFormato: filtros.tipoFormato } : {}),
+        ...(filtros.sedeId ? { sedeId: filtros.sedeId } : {}),
         ...(filtros.areaId ? { areaId: filtros.areaId } : {}),
         ...this.visibilidad(actor),
       },

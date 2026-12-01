@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   changePasswordSchema,
   createAreaSchema,
+  createSedeSchema,
   createUserSchema,
   listQuerySchema,
   loginSchema,
   respuestaValorSchema,
+  updateAreaSchema,
   updateUserSchema,
 } from './schemas';
 
@@ -36,6 +38,8 @@ describe('createUserSchema', () => {
     email: 'colaborador@hesego.co',
     nombre: 'Laura Gómez',
     role: 'RESPONSABLE',
+    sedeId: '0193f0a0-0000-7000-8000-000000000001',
+    areaId: '0193f0a0-0000-7000-8000-000000000002',
     password: 'una-clave-larga',
   };
 
@@ -54,12 +58,29 @@ describe('createUserSchema', () => {
   it('rejects unknown roles', () => {
     expect(createUserSchema.safeParse({ ...valid, role: 'OBRERO' }).success).toBe(false);
   });
+
+  it('requires the site and the area of the user', () => {
+    expect(createUserSchema.safeParse({ ...valid, sedeId: undefined }).success).toBe(false);
+    expect(createUserSchema.safeParse({ ...valid, areaId: undefined }).success).toBe(false);
+  });
 });
 
 describe('updateUserSchema', () => {
   it('accepts partial updates', () => {
     expect(updateUserSchema.safeParse({ activo: false }).success).toBe(true);
     expect(updateUserSchema.safeParse({}).success).toBe(true);
+  });
+
+  it('changes site and area together', () => {
+    expect(
+      updateUserSchema.safeParse({
+        sedeId: '0193f0a0-0000-7000-8000-000000000001',
+        areaId: '0193f0a0-0000-7000-8000-000000000002',
+      }).success,
+    ).toBe(true);
+    const soloSede = updateUserSchema.safeParse({ sedeId: '0193f0a0-0000-7000-8000-000000000001' });
+    expect(soloSede.success).toBe(false);
+    expect(soloSede.error?.issues[0]?.path).toEqual(['areaId']);
   });
 });
 
@@ -75,9 +96,34 @@ describe('changePasswordSchema', () => {
 });
 
 describe('createAreaSchema', () => {
+  it('requires a name and the site it belongs to', () => {
+    expect(
+      createAreaSchema.safeParse({ sedeId: '0193f0a0-0000-7000-8000-000000000001', nombre: '' })
+        .success,
+    ).toBe(false);
+    expect(createAreaSchema.safeParse({ nombre: 'Almacén' }).success).toBe(false);
+    expect(
+      createAreaSchema.safeParse({
+        sedeId: '0193f0a0-0000-7000-8000-000000000001',
+        nombre: 'Almacén',
+      }).success,
+    ).toBe(true);
+  });
+
+  it('does not let an area move to another site', () => {
+    const result = updateAreaSchema.safeParse({
+      sedeId: '0193f0a0-0000-7000-8000-000000000001',
+      nombre: 'Almacén',
+    });
+    expect(result.success).toBe(true);
+    expect(result.data).not.toHaveProperty('sedeId');
+  });
+});
+
+describe('createSedeSchema', () => {
   it('requires a name', () => {
-    expect(createAreaSchema.safeParse({ nombre: '' }).success).toBe(false);
-    expect(createAreaSchema.safeParse({ nombre: 'Sede Jamundí' }).success).toBe(true);
+    expect(createSedeSchema.safeParse({ nombre: '' }).success).toBe(false);
+    expect(createSedeSchema.safeParse({ nombre: 'Jamundí' }).success).toBe(true);
   });
 });
 

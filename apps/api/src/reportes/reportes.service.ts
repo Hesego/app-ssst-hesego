@@ -12,6 +12,7 @@ import type { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
 const AREA = { select: { id: true, nombre: true } } as const;
+const SEDE = AREA;
 const USUARIO = { select: { id: true, nombre: true } } as const;
 
 @Injectable()
@@ -24,24 +25,26 @@ export class ReportesService {
 
   /**
    * Indicators for a date range (Colombia calendar). Filters:
-   * - area and format type apply to audits/inspections, findings and their actions;
+   * - site, area and format type apply to audits/inspections, findings and their actions;
    * - responsable is the person in charge of the audit/inspection, the person assigned to the
    *   action, and for findings, someone with an action assigned in that finding.
    */
   async generar(filtros: ReporteFiltros): Promise<ReporteDto> {
     const rango = rangoColombia(filtros.desde, filtros.hasta);
-    const { areaId, tipoFormato, responsableId } = filtros;
+    const { sedeId, areaId, tipoFormato, responsableId } = filtros;
 
     const ejecucionWhere: Prisma.EjecucionWhereInput = {
       deletedAt: null,
       fecha: rango,
       ...(tipoFormato && { tipo: tipoFormato }),
+      ...(sedeId && { sedeId }),
       ...(areaId && { areaId }),
       ...(responsableId && { responsableId }),
     };
     const hallazgoWhere: Prisma.HallazgoWhereInput = {
       deletedAt: null,
       ...(tipoFormato && { tipoFormato }),
+      ...(sedeId && { sedeId }),
       ...(areaId && { areaId }),
       ...(responsableId && { acciones: { some: { responsableId, deletedAt: null } } }),
     };
@@ -50,6 +53,7 @@ export class ReportesService {
       hallazgo: {
         deletedAt: null,
         ...(tipoFormato && { tipoFormato }),
+        ...(sedeId && { sedeId }),
         ...(areaId && { areaId }),
       },
       ...(responsableId && { responsableId }),
@@ -61,6 +65,7 @@ export class ReportesService {
         select: {
           tipo: true,
           fecha: true,
+          sede: SEDE,
           area: AREA,
           respuestas: {
             select: {
@@ -73,11 +78,11 @@ export class ReportesService {
       }),
       this.prisma.hallazgo.findMany({
         where: { ...hallazgoWhere, createdAt: rango },
-        select: { createdAt: true, area: AREA },
+        select: { createdAt: true, sede: SEDE, area: AREA },
       }),
       this.prisma.hallazgo.findMany({
         where: { ...hallazgoWhere, estado: 'CERRADO', closedAt: rango },
-        select: { createdAt: true, closedAt: true, area: AREA },
+        select: { createdAt: true, closedAt: true, sede: SEDE, area: AREA },
       }),
       this.prisma.accion.findMany({
         where: { ...accionWhere, ejecutadaAt: rango, aTiempo: { not: null } },
@@ -102,6 +107,7 @@ export class ReportesService {
         ejecuciones: ejecuciones.map((e) => ({
           tipo: e.tipo,
           fecha: e.fecha,
+          sede: e.sede,
           area: e.area,
           respuestas: e.respuestas.map((r) => ({
             valor: r.valor,
@@ -111,7 +117,9 @@ export class ReportesService {
         })),
         hallazgosCreados: creados,
         hallazgosCerrados: cerrados.flatMap((h) =>
-          h.closedAt ? [{ createdAt: h.createdAt, closedAt: h.closedAt, area: h.area }] : [],
+          h.closedAt
+            ? [{ createdAt: h.createdAt, closedAt: h.closedAt, sede: h.sede, area: h.area }]
+            : [],
         ),
         accionesEjecutadas: ejecutadas.flatMap((a) =>
           a.ejecutadaAt && a.aTiempo !== null
