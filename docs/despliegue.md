@@ -7,7 +7,7 @@ La app se despliega como un **stack de Portainer sobre Docker Swarm**, en la mis
 | Red        | `hesegonet` (externa, compartida)                                                                                                                                            |
 | PostgreSQL | La instancia compartida `tf-db` (PostgreSQL 15 del stack TerraforMars; variable `SST_DB_HOST`). La app usa su propia base `sst_hesego` con los roles `sst_owner` y `sst_app` |
 | Proxy      | Traefik, entrypoint `websecure`, certificados `letsencryptresolver`                                                                                                          |
-| URL        | `https://sst.devops.hesegoingenieria.com` (variable `SST_HOST`)                                                                                                              |
+| URL        | `https://paneljuridico.devops.hesegoingenieria.com` (variable `SST_HOST`)                                                                                                    |
 
 ## Servicios
 
@@ -37,7 +37,7 @@ Genere cada secreto con `openssl rand -hex 32`. Las contraseñas de base de dato
 | ---------------------------------------------------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `DOCKERHUB_NAMESPACE`                                                                                      | Sí                        | Usuario u organización de Docker Hub donde se publican las imágenes                                                                                                      |
 | `SST_IMAGE_TAG`                                                                                            | No                        | Etiqueta de las imágenes (por defecto `latest`)                                                                                                                          |
-| `SST_HOST`                                                                                                 | No                        | Dominio público (por defecto `sst.devops.hesegoingenieria.com`)                                                                                                          |
+| `SST_HOST`                                                                                                 | No                        | Dominio público (por defecto `paneljuridico.devops.hesegoingenieria.com`)                                                                                                |
 | `SST_OWNER_PASSWORD`                                                                                       | Sí                        | Contraseña del rol `sst_owner`                                                                                                                                           |
 | `SST_APP_PASSWORD`                                                                                         | Sí                        | Contraseña del rol `sst_app`                                                                                                                                             |
 | `SST_DB_HOST`                                                                                              | No                        | Servicio de PostgreSQL en `hesegonet` (por defecto `tf-db`)                                                                                                              |
@@ -74,7 +74,7 @@ docker build -f apps/api/Dockerfile --target init -t $NS/sst-init:latest .
 1. Publique las imágenes.
 2. En Portainer → Stacks → Add stack (nombre `sst`), pegue `docker-compose.yml` en _Web editor_. En _Environment variables_ use _Load variables from .env file_ con `deploy/portainer.env.example` y reemplace los valores, incluida `POSTGRES_SUPERUSER_PASSWORD`.
 3. Despliegue. Revise los logs de `sst-init`: debe terminar con `[sst-init] done`. Mientras tanto `sst-api` puede reiniciarse un par de veces.
-4. Ingrese a `https://sst.devops.hesegoingenieria.com` con el administrador y cambie la contraseña.
+4. Ingrese a `https://paneljuridico.devops.hesegoingenieria.com` con el administrador y cambie la contraseña.
 5. Opcional: borre `POSTGRES_SUPERUSER_PASSWORD` del stack y actualícelo.
 
 ## Actualizaciones

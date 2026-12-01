@@ -49,7 +49,7 @@ export default function PanelPage() {
       <CabeceraNavy>
         <p className="etiqueta text-sm text-navy-kicker">Hola, {user?.nombre.split(' ')[0]}</p>
         <h1 className="titular mt-2 text-4xl text-navy-texto sm:text-5xl">
-          {supervisa ? 'Panel SST' : 'Tus pendientes'}
+          {supervisa ? 'Panel jurídico' : 'Tus pendientes'}
         </h1>
         <ReglaColor className="mt-4" />
         {supervisa && resumen ? (

@@ -8,7 +8,7 @@ version: '3.7'
 #   (sst_owner para migraciones, sst_app para la API: no puede borrar filas ni editar el historial).
 # - Todos los servicios llevan el prefijo sst- porque en la red compartida hesegonet cada
 #   servicio se resuelve por su nombre corto y no debe chocar con los de otros stacks.
-# - Traefik publica https://sst.devops.hesegoingenieria.com: /api va a sst-api y el resto a sst-web.
+# - Traefik publica https://paneljuridico.devops.hesegoingenieria.com: /api va a sst-api y el resto a sst-web.
 
 services:
   ## ------------------------------- SST ------------------------------- ##
@@ -41,7 +41,7 @@ services:
           memory: 384M
       labels:
         - traefik.enable=true
-        - traefik.http.routers.sst-app.rule=Host(`${SST_HOST:-sst.devops.hesegoingenieria.com}`)
+        - traefik.http.routers.sst-app.rule=Host(`${SST_HOST:-paneljuridico.devops.hesegoingenieria.com}`)
         - traefik.http.routers.sst-app.priority=10
         - traefik.http.services.sst-app.loadbalancer.server.port=3000
         - traefik.http.routers.sst-app.service=sst-app
@@ -67,7 +67,7 @@ services:
       - NODE_ENV=production
       - API_PORT=4000
       - DATABASE_URL=postgresql://sst_app:${SST_APP_PASSWORD}@${SST_DB_HOST:-tf-db}:5432/sst_hesego?schema=public
-      - PUBLIC_URL=https://${SST_HOST:-sst.devops.hesegoingenieria.com}
+      - PUBLIC_URL=https://${SST_HOST:-paneljuridico.devops.hesegoingenieria.com}
       ## 🔐 Sesión (HTTPS por Traefik)
       - JWT_ACCESS_SECRET=${SST_JWT_ACCESS_SECRET}
       - JWT_REFRESH_SECRET=${SST_JWT_REFRESH_SECRET}
@@ -105,7 +105,7 @@ services:
           memory: 512M
       labels:
         - traefik.enable=true
-        - traefik.http.routers.sst-api.rule=Host(`${SST_HOST:-sst.devops.hesegoingenieria.com}`) && PathPrefix(`/api`)
+        - traefik.http.routers.sst-api.rule=Host(`${SST_HOST:-paneljuridico.devops.hesegoingenieria.com}`) && PathPrefix(`/api`)
         - traefik.http.routers.sst-api.priority=20
         - traefik.http.services.sst-api.loadbalancer.server.port=4000
         - traefik.http.routers.sst-api.service=sst-api

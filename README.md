@@ -81,7 +81,7 @@ En desarrollo, la web reenvía `/api/*` al api, así que el navegador siempre ll
 
 - **Red** externa `hesegonet`; todos los servicios llevan el prefijo `sst-`.
 - **PostgreSQL** compartido (`tf-db`) con base propia `sst_hesego` y roles `sst_owner` (migraciones) y `sst_app` (API, sin permiso para borrar filas ni editar el historial).
-- **Traefik** publica `https://sst.devops.hesegoingenieria.com`: `/api` va a `sst-api` y el resto a `sst-web`, con certificado de Let's Encrypt.
+- **Traefik** publica `https://paneljuridico.devops.hesegoingenieria.com`: `/api` va a `sst-api` y el resto a `sst-web`, con certificado de Let's Encrypt.
 - **`sst-init`** corre en cada despliegue: base y roles (si faltan), migraciones, permisos, catálogo y administrador inicial.
 - **Evidencias** en el volumen `sst_evidencias`; **respaldo** diario opcional (`sst-backup`).
 - Imágenes publicadas en Docker Hub por `.github/workflows/docker-publish.yml`.
