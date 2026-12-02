@@ -71,6 +71,8 @@ export const createUserSchema = z.object({
   nombre: nombreSchema,
   cargo: optionalText(120, 'El cargo'),
   role: roleSchema,
+  /** Only auditors keep it; for other roles the API stores `false`. */
+  puedeValidarNormas: z.boolean().default(false),
   sedeId: z.uuid({ error: 'Elige la sede del usuario.' }),
   areaId: z.uuid({ error: 'Elige el área del usuario dentro de su sede.' }),
   password: passwordSchema,
@@ -82,6 +84,7 @@ export const updateUserSchema = z
     nombre: nombreSchema,
     cargo: optionalText(120, 'El cargo'),
     role: roleSchema,
+    puedeValidarNormas: z.boolean(),
     sedeId: z.uuid({ error: 'Elige la sede del usuario.' }),
     areaId: z.uuid({ error: 'Elige el área del usuario dentro de su sede.' }),
     activo: z.boolean(),

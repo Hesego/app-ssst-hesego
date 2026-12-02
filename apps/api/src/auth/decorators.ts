@@ -16,6 +16,8 @@ export interface RequestUser {
   id: string;
   email: string;
   role: Role;
+  /** Auditor privilege granted by an administrator; see `puedeValidarNormas` in shared. */
+  puedeValidarNormas: boolean;
 }
 
 export type AuthenticatedRequest = Request & { user: RequestUser };

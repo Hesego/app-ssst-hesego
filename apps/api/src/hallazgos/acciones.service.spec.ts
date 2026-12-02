@@ -5,11 +5,12 @@ import type { PrismaService } from '../prisma/prisma.service';
 import { AccionesService } from './acciones.service';
 import { FakeDb } from './testing/fake-db';
 
-const SST_1: Actor = { id: 'sst-1', role: 'PROFESIONAL_SST' };
-const SST_2: Actor = { id: 'sst-2', role: 'PROFESIONAL_SST' };
-const RESP: Actor = { id: 'resp-1', role: 'RESPONSABLE' };
-const OTRO: Actor = { id: 'resp-2', role: 'RESPONSABLE' };
-const INSP: Actor = { id: 'insp-1', role: 'INSPECTOR' };
+const SST_1: Actor = { id: 'sst-1', role: 'AUDITOR' };
+const SST_2: Actor = { id: 'sst-2', role: 'AUDITOR' };
+const RESP: Actor = { id: 'resp-1', role: 'AUDITADO' };
+const OTRO: Actor = { id: 'resp-2', role: 'AUDITADO' };
+/** An audited user with no action assigned: cannot assign nor verify. */
+const INSP: Actor = { id: 'insp-1', role: 'AUDITADO' };
 
 /** Fixed clock: 2026-11-27 10:00 in Colombia. */
 const NOW = new Date('2026-11-27T15:00:00Z');

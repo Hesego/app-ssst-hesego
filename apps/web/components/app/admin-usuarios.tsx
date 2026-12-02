@@ -2,7 +2,7 @@
 
 import { PASSWORD_MIN_LENGTH, Role, roleLabel, type UserDto } from '@hesego/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { KeyRound, Pencil, Trash2, UserPlus } from 'lucide-react';
+import { KeyRound, Pencil, Scale, Trash2, UserPlus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Boton } from '@/components/ui/button';
 import { Tarjeta } from '@/components/ui/card';
@@ -54,7 +54,7 @@ export function AdminUsuarios() {
       )}
       <ul className="grid gap-3">
         {usuarios.data?.map((u) => (
-          <FilaUsuario key={`${u.id}-${u.activo}-${u.role}`} usuario={u} />
+          <FilaUsuario key={`${u.id}-${u.activo}-${u.role}-${u.puedeValidarNormas}`} usuario={u} />
         ))}
       </ul>
     </div>
@@ -67,7 +67,8 @@ function CrearUsuario({ onCerrar }: { onCerrar: () => void }) {
     email: '',
     nombre: '',
     cargo: '',
-    role: 'RESPONSABLE' as Role,
+    role: 'AUDITADO' as Role,
+    puedeValidarNormas: false,
     sedeId: '',
     areaId: '',
     password: '',
@@ -76,14 +77,19 @@ function CrearUsuario({ onCerrar }: { onCerrar: () => void }) {
     mutationFn: () =>
       api<UserDto>('/users', {
         method: 'POST',
-        body: { ...v, cargo: v.cargo || null },
+        body: {
+          ...v,
+          cargo: v.cargo || null,
+          puedeValidarNormas: v.role === 'AUDITOR' && v.puedeValidarNormas,
+        },
       }),
     onSuccess: () => {
       invalidar();
       onCerrar();
     },
   });
-  const set = (k: keyof typeof v, value: string) => setV((s) => ({ ...s, [k]: value }));
+  const set = (k: Exclude<keyof typeof v, 'puedeValidarNormas'>, value: string) =>
+    setV((s) => ({ ...s, [k]: value }));
   const err = (campo: string) => errorDeCampo(crear.error, campo);
 
   return (
@@ -121,7 +127,15 @@ function CrearUsuario({ onCerrar }: { onCerrar: () => void }) {
         <Campo etiqueta="Cargo (opcional)" error={err('cargo')}>
           {(p) => <Entrada {...p} value={v.cargo} onChange={(e) => set('cargo', e.target.value)} />}
         </Campo>
-        <CampoRol role={v.role} onRole={(r) => set('role', r)} />
+        <div className="flex flex-col gap-2">
+          <CampoRol role={v.role} onRole={(role) => setV((s) => ({ ...s, role }))} />
+          {v.role === 'AUDITOR' && (
+            <CasillaValidarNormas
+              checked={v.puedeValidarNormas}
+              onChange={(puedeValidarNormas) => setV((s) => ({ ...s, puedeValidarNormas }))}
+            />
+          )}
+        </div>
         <CamposUbicacion
           modo="formulario"
           areaRequerida
@@ -190,6 +204,33 @@ function CampoRol({
   );
 }
 
+/** Privilege an administrator grants to some auditors: confirm norms pending legal validation. */
+function CasillaValidarNormas({
+  checked,
+  onChange,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-start gap-2 text-ink">
+      <input
+        type="checkbox"
+        className="mt-1 h-5 w-5 shrink-0 accent-[var(--color-teal-profundo)]"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      <span>
+        Puede validar normas
+        <span className="block text-sm text-metadatos">
+          Marca como validadas las normas que aparecen “Por validar” en el marco legal, o les quita
+          la validación.
+        </span>
+      </span>
+    </label>
+  );
+}
+
 type Modo = 'ver' | 'editar' | 'contrasena' | 'eliminar';
 
 function FilaUsuario({ usuario }: { usuario: UserDto }) {
@@ -200,6 +241,7 @@ function FilaUsuario({ usuario }: { usuario: UserDto }) {
     nombre: usuario.nombre,
     cargo: usuario.cargo ?? '',
     role: usuario.role,
+    puedeValidarNormas: usuario.puedeValidarNormas,
     sedeId: usuario.sedeId ?? '',
     areaId: usuario.areaId ?? '',
   });
@@ -238,6 +280,14 @@ function FilaUsuario({ usuario }: { usuario: UserDto }) {
               <Chip variante={usuario.role === 'ADMIN' ? 'navy' : 'neutro'}>
                 {roleLabel[usuario.role]}
               </Chip>
+              {usuario.role === 'AUDITOR' && usuario.puedeValidarNormas && (
+                <Chip
+                  variante="teal"
+                  icono={<Scale aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />}
+                >
+                  Valida normas
+                </Chip>
+              )}
               {!usuario.activo && <Chip variante="naranja">Inactivo</Chip>}
             </div>
             <p className="mt-1 text-sm text-metadatos">
@@ -299,6 +349,7 @@ function FilaUsuario({ usuario }: { usuario: UserDto }) {
                 nombre: v.nombre,
                 cargo: v.cargo || null,
                 role: v.role,
+                puedeValidarNormas: v.role === 'AUDITOR' && v.puedeValidarNormas,
                 // Site and area travel together; the area must belong to the site.
                 ...(v.sedeId ? { sedeId: v.sedeId, areaId: v.areaId } : {}),
               });
@@ -323,11 +374,15 @@ function FilaUsuario({ usuario }: { usuario: UserDto }) {
                 />
               )}
             </Campo>
-            <CampoRol
-              role={v.role}
-              onRole={(role) => setV((s) => ({ ...s, role }))}
-              className="md:col-span-2"
-            />
+            <div className="flex flex-col gap-2 md:col-span-2">
+              <CampoRol role={v.role} onRole={(role) => setV((s) => ({ ...s, role }))} />
+              {v.role === 'AUDITOR' && (
+                <CasillaValidarNormas
+                  checked={v.puedeValidarNormas}
+                  onChange={(puedeValidarNormas) => setV((s) => ({ ...s, puedeValidarNormas }))}
+                />
+              )}
+            </div>
             <CamposUbicacion
               modo="formulario"
               areaRequerida

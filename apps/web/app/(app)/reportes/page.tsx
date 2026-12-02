@@ -89,7 +89,7 @@ const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno
 
 export default function ReportesPage() {
   const { tieneRol } = useAuth();
-  const supervisa = tieneRol('ADMIN', 'PROFESIONAL_SST');
+  const supervisa = tieneRol('ADMIN', 'AUDITOR');
 
   const [rango, setRango] = useState<RangoRapido | null>('ESTE_ANIO');
   const [filtros, setFiltros] = useState<ReporteFiltros>(() =>
@@ -148,9 +148,9 @@ export default function ReportesPage() {
 
   if (!supervisa) {
     return (
-      <PantallaVacia titulo="Reportes solo para SST">
-        Los reportes los consultan el administrador y los profesionales SST. Si necesitas uno,
-        pídeselo a tu profesional SST.
+      <PantallaVacia titulo="Reportes solo para auditores">
+        Los reportes los consultan el administrador y los auditores. Si necesitas uno, pídeselo a un
+        auditor.
       </PantallaVacia>
     );
   }

@@ -21,7 +21,7 @@ export class ReportesController {
   ) {}
 
   @Get()
-  @Roles('ADMIN', 'PROFESIONAL_SST')
+  @Roles('ADMIN', 'AUDITOR')
   @ApiOperation({
     summary: 'Indicadores por día, mes o año: hallazgos, cumplimiento, acciones y áreas',
   })
@@ -30,7 +30,7 @@ export class ReportesController {
   }
 
   @Get('excel')
-  @Roles('ADMIN', 'PROFESIONAL_SST')
+  @Roles('ADMIN', 'AUDITOR')
   @ApiOperation({ summary: 'Descarga el reporte con los mismos filtros en Excel (.xlsx)' })
   async excel(
     @Query(filtrosPipe) filtros: ReporteFiltros,

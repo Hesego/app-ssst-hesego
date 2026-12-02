@@ -8,12 +8,13 @@ Aplicación web del área SST de **Hesego Ingeniería S.A.S.** Unifica el Checkl
 
 ## Qué hace
 
-| Rol             | Puede                                                                                                                                                                          |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Administrador   | Usuarios, sedes y sus áreas (`/administracion`), auditorías, inspecciones, listas de chequeo, panel y reportes. Asignar y verificar acciones le corresponde al profesional SST |
-| Profesional SST | Auditorías legales, inspecciones, listas de chequeo versionadas, asignar acciones y verificar su eficacia, panel de indicadores y reportes                                     |
-| Inspector       | Inspecciones en campo desde el celular (SI / NO / N/A, fotos con la cámara)                                                                                                    |
-| Responsable     | Ver y gestionar solo sus acciones: avance, evidencias y marcarlas como ejecutadas                                                                                              |
+| Rol           | Puede                                                                                                                                                                                                             |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Administrador | Usuarios, sedes y sus áreas (`/administracion`), auditorías, inspecciones, listas de chequeo, panel y reportes. Valida normas. Asignar y verificar acciones le corresponde al auditor                             |
+| Auditor       | Auditorías legales, inspecciones en campo, listas de chequeo versionadas, asignar acciones y verificar su eficacia, panel de indicadores y reportes. Valida normas solo si el administrador le activa ese permiso |
+| Auditado      | Ver y gestionar solo sus acciones: avance, evidencias y marcarlas como ejecutadas                                                                                                                                 |
+
+Las normas marcadas “Por validar” en el marco legal son un aviso para el auditor: no bloquean responder ni finalizar una auditoría. Las validan el administrador y los auditores con el permiso “Puede validar normas”.
 
 - **Auditoría legal** (escritorio): bloques numerados con avance, evidencias esperadas y marco legal a la vista.
 - **Inspección en campo** (celular): un ítem a la vez, avance por grupo, “Otros” con descripción obligatoria y fotos con fecha, hora y área automáticas.

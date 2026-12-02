@@ -18,7 +18,8 @@ const user = {
   email: 'ana@hesego.co',
   nombre: 'Ana',
   cargo: null,
-  role: 'PROFESIONAL_SST' as const,
+  role: 'AUDITOR' as const,
+  puedeValidarNormas: false,
   areaId: null,
   activo: true,
   deletedAt: null,
@@ -59,9 +60,7 @@ describe('AuthService', () => {
 
       expect(session.accessToken).toEqual(expect.any(String));
       expect(session.expiresIn).toBe(900);
-      expect(session.user).toEqual(
-        expect.objectContaining({ id: user.id, role: 'PROFESIONAL_SST' }),
-      );
+      expect(session.user).toEqual(expect.objectContaining({ id: user.id, role: 'AUDITOR' }));
       const stored = prisma.refreshToken.create.mock.calls[0][0].data;
       expect(stored.tokenHash).toBe(sha256(session.refreshToken));
       expect(stored.tokenHash).not.toBe(session.refreshToken);

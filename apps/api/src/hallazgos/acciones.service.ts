@@ -65,7 +65,7 @@ export class AccionesService {
 
   async asignar(hallazgoId: string, input: AsignarAccionInput, actor: Actor): Promise<AccionDto> {
     if (!puedeAsignarAcciones(actor)) {
-      throw sinPermiso('Solo un profesional SST puede asignar acciones.');
+      throw sinPermiso('Solo un auditor puede asignar acciones.');
     }
     const id = await this.prisma.$transaction((tx) =>
       this.asignarEnTx(tx, hallazgoId, input, actor),
@@ -268,7 +268,7 @@ export class AccionesService {
    */
   async verificar(id: string, input: VerificarEficaciaInput, actor: Actor): Promise<AccionDto> {
     if (!ROLES_GESTION_SST.includes(actor.role)) {
-      throw sinPermiso('Solo un profesional SST puede verificar la eficacia de una acción.');
+      throw sinPermiso('Solo un auditor puede verificar la eficacia de una acción.');
     }
     await this.prisma.$transaction(async (tx) => {
       const accion = await this.findForUpdate(tx, id);
@@ -384,7 +384,7 @@ export class AccionesService {
   private assertGestion(actor: Actor, accion: { responsableId: string }): void {
     if (!puedeGestionarAccion(actor, accion)) {
       throw sinPermiso(
-        'Esta acción está asignada a otra persona. Solo su responsable o un profesional SST pueden gestionarla.',
+        'Esta acción está asignada a otra persona. Solo su responsable o un auditor pueden gestionarla.',
       );
     }
   }
@@ -394,12 +394,12 @@ export class AccionesService {
     accion: { responsableId: string; ejecutadaPorId: string | null },
   ): void {
     if (!ROLES_GESTION_SST.includes(actor.role)) {
-      throw sinPermiso('Solo un profesional SST puede verificar la eficacia de una acción.');
+      throw sinPermiso('Solo un auditor puede verificar la eficacia de una acción.');
     }
     if (!esVerificadorPermitido({ verificadorId: actor.id, ...accion })) {
       throw new ReglaNegocioError(
         'VERIFICADOR_ES_EJECUTOR',
-        'No puedes verificar una acción que tú ejecutaste o que tienes asignada. Pide a otro profesional SST que verifique su eficacia.',
+        'No puedes verificar una acción que tú ejecutaste o que tienes asignada. Pide a otro auditor que verifique su eficacia.',
       );
     }
   }

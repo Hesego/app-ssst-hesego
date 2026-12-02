@@ -8,6 +8,8 @@ export interface AuthUser {
   nombre: string;
   cargo: string | null;
   role: Role;
+  /** Only meaningful for auditors: an administrator lets them validate norms. */
+  puedeValidarNormas: boolean;
   sedeId: string | null;
   areaId: string | null;
 }

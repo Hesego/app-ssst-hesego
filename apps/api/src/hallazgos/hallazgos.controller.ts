@@ -72,7 +72,7 @@ export class HallazgosController {
   }
 
   @Post(':id/acciones')
-  @ApiOperation({ summary: 'Asignar acción (profesional SST)' })
+  @ApiOperation({ summary: 'Asignar acción (auditor)' })
   @ApiZodBody(asignarAccionSchema)
   asignar(
     @Param('id', idPipe) id: string,

@@ -37,7 +37,7 @@ describe('createUserSchema', () => {
   const valid = {
     email: 'colaborador@hesego.co',
     nombre: 'Laura Gómez',
-    role: 'RESPONSABLE',
+    role: 'AUDITADO',
     sedeId: '0193f0a0-0000-7000-8000-000000000001',
     areaId: '0193f0a0-0000-7000-8000-000000000002',
     password: 'una-clave-larga',

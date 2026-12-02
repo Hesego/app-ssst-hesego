@@ -108,7 +108,7 @@ describe('AlertasService', () => {
   });
 
   describe('in-app alerts', () => {
-    const actor: Actor = { id: 'resp-1', role: 'RESPONSABLE' };
+    const actor: Actor = { id: 'resp-1', role: 'AUDITADO' };
 
     it('lists the latest alerts with the finding to open and the unread count', async () => {
       prisma.alerta.findMany.mockResolvedValue([

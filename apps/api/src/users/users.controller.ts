@@ -36,14 +36,14 @@ export class UsersController {
   constructor(private readonly users: UsersService) {}
 
   @Get()
-  @Roles('ADMIN', 'PROFESIONAL_SST')
+  @Roles('ADMIN', 'AUDITOR')
   @ApiOperation({ summary: 'Lista usuarios (para gestión y para asignar acciones)' })
   list(@Query(new ZodValidationPipe(listQuerySchema)) query: ListQuery): Promise<UserDto[]> {
     return this.users.list(query);
   }
 
   @Get(':id')
-  @Roles('ADMIN', 'PROFESIONAL_SST')
+  @Roles('ADMIN', 'AUDITOR')
   get(@Param('id', idPipe) id: string): Promise<UserDto> {
     return this.users.get(id);
   }

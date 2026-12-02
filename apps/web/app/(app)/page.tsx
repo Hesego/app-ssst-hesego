@@ -31,9 +31,9 @@ export default function PanelPage() {
   const enCurso = useQuery({
     queryKey: ['ejecuciones', { estado: 'EN_CURSO' }],
     queryFn: () => api<EjecucionResumenDto[]>('/ejecuciones?estado=EN_CURSO'),
-    enabled: tieneRol('ADMIN', 'PROFESIONAL_SST', 'INSPECTOR'),
+    enabled: tieneRol('ADMIN', 'AUDITOR'),
   });
-  const supervisa = tieneRol('ADMIN', 'PROFESIONAL_SST');
+  const supervisa = tieneRol('ADMIN', 'AUDITOR');
   const panel = useQuery({
     queryKey: ['panel'],
     queryFn: () => api<PanelDto>('/panel'),

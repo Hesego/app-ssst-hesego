@@ -18,6 +18,8 @@ export const EMAIL_TAKEN =
   'Ya existe un usuario con ese correo. Usa otro correo o edita el usuario existente.';
 export const CANNOT_CHANGE_SELF =
   'No puedes desactivar, eliminar ni quitarte el rol de administrador a ti mismo. Pide a otro administrador que lo haga.';
+export const SOLO_AUDITOR_VALIDA =
+  'Solo a un auditor se le puede dar el permiso de validar normas. Cambia su rol a Auditor o quita el permiso.';
 export const LAST_ADMIN =
   'Debe quedar al menos un administrador activo. Asigna el rol a otra persona antes de hacer este cambio.';
 
@@ -27,6 +29,7 @@ const userSelect = {
   nombre: true,
   cargo: true,
   role: true,
+  puedeValidarNormas: true,
   sedeId: true,
   areaId: true,
   activo: true,
@@ -44,6 +47,7 @@ const toDto = (u: UserRow): UserDto => ({
   nombre: u.nombre,
   cargo: u.cargo,
   role: u.role,
+  puedeValidarNormas: u.puedeValidarNormas,
   sedeId: u.sedeId,
   areaId: u.areaId,
   activo: u.activo,
@@ -92,6 +96,9 @@ export class UsersService {
   }
 
   async create(input: CreateUserInput, actorId: string): Promise<UserDto> {
+    if (input.puedeValidarNormas && input.role !== 'AUDITOR') {
+      throw new BadRequestException(SOLO_AUDITOR_VALIDA);
+    }
     await this.assertEmailFree(input.email);
     await assertUbicacion(this.prisma, input.sedeId, input.areaId);
     const user = await this.prisma.user.create({
@@ -100,6 +107,7 @@ export class UsersService {
         nombre: input.nombre,
         cargo: input.cargo,
         role: input.role,
+        puedeValidarNormas: input.puedeValidarNormas,
         sedeId: input.sedeId,
         areaId: input.areaId,
         passwordHash: await this.passwords.hash(input.password),
@@ -111,7 +119,13 @@ export class UsersService {
       entidadId: user.id,
       tipo: 'CREADO',
       userId: actorId,
-      datos: { email: user.email, role: user.role, sedeId: user.sedeId, areaId: user.areaId },
+      datos: {
+        email: user.email,
+        role: user.role,
+        puedeValidarNormas: user.puedeValidarNormas,
+        sedeId: user.sedeId,
+        areaId: user.areaId,
+      },
     });
     return toDto(user);
   }
@@ -129,9 +143,18 @@ export class UsersService {
     // The schema sends site and area together; the area must belong to the site.
     if (input.sedeId) await assertUbicacion(this.prisma, input.sedeId, input.areaId);
 
+    // The norm-validation privilege only exists for auditors: it is rejected for other roles and
+    // dropped when an auditor changes to another role.
+    const data: UpdateUserInput = { ...input };
+    const role = input.role ?? current.role;
+    if (role !== 'AUDITOR') {
+      if (input.puedeValidarNormas) throw new BadRequestException(SOLO_AUDITOR_VALIDA);
+      if (current.puedeValidarNormas) data.puedeValidarNormas = false;
+    }
+
     const user = await this.prisma.user.update({
       where: { id },
-      data: input,
+      data,
       select: userSelect,
     });
     if (input.activo === false || (input.role !== undefined && input.role !== current.role)) {
@@ -139,9 +162,7 @@ export class UsersService {
     }
 
     const changes = Object.fromEntries(
-      Object.entries(input).filter(
-        ([key, value]) => current[key as keyof typeof current] !== value,
-      ),
+      Object.entries(data).filter(([key, value]) => current[key as keyof typeof current] !== value),
     ) as Prisma.InputJsonObject;
     await this.historial.record({
       entidad: 'USUARIO',

@@ -13,12 +13,12 @@ import { ReglaNegocioError } from './workflow';
 
 /** Who can start each kind of execution. */
 export const ROLES_CREAN_EJECUCION: Record<TipoFormato, readonly Role[]> = {
-  AUDITORIA_LEGAL: ['ADMIN', 'PROFESIONAL_SST'],
-  INSPECCION: ['ADMIN', 'PROFESIONAL_SST', 'INSPECTOR'],
+  AUDITORIA_LEGAL: ['ADMIN', 'AUDITOR'],
+  INSPECCION: ['ADMIN', 'AUDITOR'],
 };
 
 /** Roles that see and manage every execution (others only their own). */
-export const ROLES_SUPERVISAN_EJECUCIONES: readonly Role[] = ['ADMIN', 'PROFESIONAL_SST'];
+export const ROLES_SUPERVISAN_EJECUCIONES: readonly Role[] = ['ADMIN', 'AUDITOR'];
 
 export function puedeCrearEjecucion(role: Role, tipo: TipoFormato): boolean {
   return ROLES_CREAN_EJECUCION[tipo].includes(role);

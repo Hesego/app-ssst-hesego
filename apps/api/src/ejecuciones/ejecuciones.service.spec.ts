@@ -12,9 +12,10 @@ import {
 } from './ejecuciones.service';
 import { AREA_FUERA_DE_SEDE, SEDE_INVALIDA } from '../sedes/ubicacion';
 
-const SST: Actor = { id: 'sst-1', role: 'PROFESIONAL_SST' };
-const INSP: Actor = { id: 'insp-1', role: 'INSPECTOR' };
-const OTRO_INSP: Actor = { id: 'insp-2', role: 'INSPECTOR' };
+const SST: Actor = { id: 'sst-1', role: 'AUDITOR' };
+const INSP: Actor = { id: 'insp-1', role: 'AUDITOR' };
+/** Neither the owner of the execution nor an auditor. */
+const AUDITADO: Actor = { id: 'audt-1', role: 'AUDITADO' };
 
 class TestEjecucionesService extends EjecucionesService {
   override async get(): Promise<EjecucionDetalleDto> {
@@ -103,10 +104,10 @@ describe('EjecucionesService', () => {
       expect(historialTipos()).toEqual(['CREADA']);
     });
 
-    it('inspectors cannot create legal audits', async () => {
+    it('audited users cannot create legal audits', async () => {
       prisma.formato.findUnique.mockResolvedValue(formato('AUDITORIA_LEGAL'));
       await expect(
-        service.crear({ formatoId: 'f-1', sedeId: 'sede-1', observaciones: null }, INSP),
+        service.crear({ formatoId: 'f-1', sedeId: 'sede-1', observaciones: null }, AUDITADO),
       ).rejects.toBeInstanceOf(ReglaNegocioError);
     });
 
@@ -230,13 +231,13 @@ describe('EjecucionesService', () => {
       ).rejects.toBeInstanceOf(ReglaNegocioError);
     });
 
-    it('rejects answers from another inspector', async () => {
+    it('rejects answers from someone who is neither the owner nor an auditor', async () => {
       await expect(
         service.responder(
           'e-1',
           'i-1',
           { valor: 'SI', observaciones: null, textoAbierto: null, responsableTexto: null },
-          OTRO_INSP,
+          AUDITADO,
         ),
       ).rejects.toBeInstanceOf(ForbiddenException);
     });
@@ -331,9 +332,9 @@ describe('EjecucionesService', () => {
       expect(historialTipos()).toEqual(['CRITERIO_AGREGADO']);
     });
 
-    it('inspectors cannot adjust criteria', async () => {
+    it('audited users cannot adjust criteria', async () => {
       await expect(
-        service.excluirCriterio('e-1', { itemId: 'i-1', motivo: 'No aplica aquí' }, INSP),
+        service.excluirCriterio('e-1', { itemId: 'i-1', motivo: 'No aplica aquí' }, AUDITADO),
       ).rejects.toBeInstanceOf(ReglaNegocioError);
     });
   });

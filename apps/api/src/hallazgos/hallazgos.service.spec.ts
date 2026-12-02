@@ -86,13 +86,13 @@ describe('HallazgosService', () => {
   describe('visibility', () => {
     it('SST professionals see every finding (no ownership filter)', async () => {
       prisma.hallazgo.findMany.mockResolvedValue([]);
-      await service.list({ id: 'sst', role: 'PROFESIONAL_SST' });
+      await service.list({ id: 'sst', role: 'AUDITOR' });
       expect(prisma.hallazgo.findMany.mock.calls[0][0].where).not.toHaveProperty('OR');
     });
 
     it('a responsible person only sees findings with actions assigned to them', async () => {
       prisma.hallazgo.findMany.mockResolvedValue([]);
-      await service.list({ id: 'resp-1', role: 'RESPONSABLE' });
+      await service.list({ id: 'resp-1', role: 'AUDITADO' });
       expect(prisma.hallazgo.findMany.mock.calls[0][0].where.OR).toEqual([
         { acciones: { some: { responsableId: 'resp-1', deletedAt: null } } },
         { ejecucion: { responsableId: 'resp-1' } },
@@ -102,7 +102,7 @@ describe('HallazgosService', () => {
     it('rejects opening a finding that does not involve the user', async () => {
       prisma.hallazgo.count.mockResolvedValue(0);
       await expect(
-        service.assertPuedeVer('h-1', { id: 'resp-9', role: 'RESPONSABLE' }),
+        service.assertPuedeVer('h-1', { id: 'resp-9', role: 'AUDITADO' }),
       ).rejects.toThrow(new ForbiddenException(HALLAZGO_FORBIDDEN));
     });
   });

@@ -28,11 +28,17 @@ Especificación completa: `PROMPT_CLAUDE_CODE_APP_SST_HESEGO.md`. Plan de la Fas
 9. Cada auditoría o inspección guarda la versión del catálogo con la que se diligenció.
 10. El verificador tampoco puede ser el responsable asignado de la acción.
 
-Roles: ADMIN, PROFESIONAL_SST, INSPECTOR, RESPONSABLE (solo ve y gestiona lo suyo).
+Roles (2026-12-02): ADMIN (Administrador), AUDITOR (auditorías, inspecciones, criterios, asignar acciones y verificar eficacia) y AUDITADO (solo ve y gestiona sus acciones).
+
+## Validación de normas
+
+- Una norma con `requiereValidacionJuridica = true` se muestra "Por validar" en el marco legal. Es un aviso: no bloquea responder ni finalizar auditorías.
+- La validan (o le quitan la validación) el ADMIN y los AUDITOR a los que el administrador les activó `puedeValidarNormas`. Solo un AUDITOR puede tener ese permiso (lo garantizan el API y una restricción en la base de datos).
+- La norma guarda quién la validó y cuándo (`validadaPorId`, `validadaAt`), y el historial registra `NORMA_VALIDADA` / `NORMA_VALIDACION_RETIRADA`.
 
 ## Criterios administrables (requisito de SST, 2026-11-27)
 
-La normatividad colombiana cambia, así que los criterios de las listas de chequeo se crean, modifican y eliminan desde la app. Lo hacen ADMIN y PROFESIONAL_SST.
+La normatividad colombiana cambia, así que los criterios de las listas de chequeo se crean, modifican y eliminan desde la app. Lo hacen ADMIN y AUDITOR.
 
 - **Lista oficial versionada:** se crea un borrador copiando la versión vigente, se editan bloques, criterios y normas (agregar, editar, reordenar, eliminar) y se publica. Al publicar, la anterior pasa a ARCHIVADA. Una versión VIGENTE o ARCHIVADA nunca se modifica; lo garantizan el API y triggers en la base de datos.
 - **Ajustes por auditoría:** en una ejecución se puede excluir un criterio oficial que no aplica (con motivo obligatorio) o agregar un criterio solo para esa ejecución (`item.ejecucionId`). Nunca tocan la lista oficial.

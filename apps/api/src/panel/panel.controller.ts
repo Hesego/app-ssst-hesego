@@ -11,7 +11,7 @@ export class PanelController {
   constructor(private readonly panel: PanelService) {}
 
   @Get()
-  @Roles('ADMIN', 'PROFESIONAL_SST')
+  @Roles('ADMIN', 'AUDITOR')
   @ApiOperation({
     summary: 'Indicadores: cumplimiento por bloque y área, hallazgos y acciones vencidas',
   })

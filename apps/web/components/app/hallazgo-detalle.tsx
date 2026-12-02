@@ -74,7 +74,7 @@ export function HallazgoDetalle({ hallazgo }: { hallazgo: HallazgoDetalleDto }) 
         <p className="mt-4 text-texto-secundario">
           {textoUbicacion(hallazgo.sede, hallazgo.area)} · Detectado el{' '}
           {formatoFecha(hallazgo.createdAt)} en{' '}
-          {tieneRol('RESPONSABLE') ? (
+          {tieneRol('AUDITADO') ? (
             hallazgo.ejecucion.codigo
           ) : (
             <Link href={rutaOrigen} className="font-bold text-teal-profundo underline">
@@ -135,7 +135,7 @@ export function HallazgoDetalle({ hallazgo }: { hallazgo: HallazgoDetalleDto }) 
               />
             )}
             {!activa && hallazgo.estado !== 'CERRADO' && !puedeAsignar && (
-              <Aviso>Este hallazgo espera que un profesional SST le asigne una acción.</Aviso>
+              <Aviso>Este hallazgo espera que un auditor le asigne una acción.</Aviso>
             )}
 
             {anteriores.length > 0 && (
@@ -175,7 +175,7 @@ function AccionActiva({ hallazgoId, accion }: { hallazgoId: string; accion: Acci
       ejecutadaPorId: accion.ejecutadaPor?.id ?? null,
     });
   const esSstSinPermiso =
-    user?.role === 'PROFESIONAL_SST' &&
+    user?.role === 'AUDITOR' &&
     !verifica &&
     (accion.estado === 'EJECUTADA' || accion.estado === 'EN_VERIFICACION');
 
@@ -243,13 +243,13 @@ function AccionActiva({ hallazgoId, accion }: { hallazgoId: string; accion: Acci
       {esSstSinPermiso && (
         <Aviso>
           No puedes verificar una acción que tú ejecutaste o que tienes asignada. Pide a otro
-          profesional SST que verifique su eficacia.
+          auditor que verifique su eficacia.
         </Aviso>
       )}
       {(accion.estado === 'EJECUTADA' || accion.estado === 'EN_VERIFICACION') &&
-        user?.role !== 'PROFESIONAL_SST' && (
+        user?.role !== 'AUDITOR' && (
           <p className="text-sm text-metadatos">
-            Un profesional SST verificará la eficacia de esta acción.
+            Un auditor verificará la eficacia de esta acción.
           </p>
         )}
     </Tarjeta>

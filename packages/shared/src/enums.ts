@@ -5,9 +5,10 @@
 
 export const Role = {
   ADMIN: 'ADMIN',
-  PROFESIONAL_SST: 'PROFESIONAL_SST',
-  INSPECTOR: 'INSPECTOR',
-  RESPONSABLE: 'RESPONSABLE',
+  /** Runs audits and inspections, manages criteria, assigns actions and verifies effectiveness. */
+  AUDITOR: 'AUDITOR',
+  /** Only sees and manages the actions assigned to them. */
+  AUDITADO: 'AUDITADO',
 } as const;
 export type Role = (typeof Role)[keyof typeof Role];
 

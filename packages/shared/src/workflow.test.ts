@@ -131,11 +131,11 @@ describe('rule: whoever executes cannot verify (per user, not per role)', () => 
     ).toBe('NO_EFICAZ_SIN_COMENTARIO');
   });
 
-  it('applies even to two SST professionals: role alone is not enough', () => {
-    const accion = { responsableId: 'sst-1', ejecutadaPorId: 'sst-1' };
-    expect(puedeVerificarAccion({ id: 'sst-1', role: 'PROFESIONAL_SST' }, accion)).toBe(false);
-    expect(puedeVerificarAccion({ id: 'sst-2', role: 'PROFESIONAL_SST' }, accion)).toBe(true);
-    expect(puedeVerificarAccion({ id: 'insp', role: 'INSPECTOR' }, accion)).toBe(false);
+  it('applies even to two auditors: role alone is not enough', () => {
+    const accion = { responsableId: 'aud-1', ejecutadaPorId: 'aud-1' };
+    expect(puedeVerificarAccion({ id: 'aud-1', role: 'AUDITOR' }, accion)).toBe(false);
+    expect(puedeVerificarAccion({ id: 'aud-2', role: 'AUDITOR' }, accion)).toBe(true);
+    expect(puedeVerificarAccion({ id: 'x', role: 'AUDITADO' }, accion)).toBe(false);
   });
 });
 
@@ -205,9 +205,9 @@ describe('rule: real execution date vs deadline (Colombia calendar)', () => {
 describe('permissions', () => {
   it('the responsible person manages only their own action', () => {
     const accion = { responsableId: 'u-1' };
-    expect(puedeGestionarAccion({ id: 'u-1', role: 'RESPONSABLE' }, accion)).toBe(true);
-    expect(puedeGestionarAccion({ id: 'u-2', role: 'RESPONSABLE' }, accion)).toBe(false);
-    expect(puedeGestionarAccion({ id: 'u-3', role: 'PROFESIONAL_SST' }, accion)).toBe(true);
+    expect(puedeGestionarAccion({ id: 'u-1', role: 'AUDITADO' }, accion)).toBe(true);
+    expect(puedeGestionarAccion({ id: 'u-2', role: 'AUDITADO' }, accion)).toBe(false);
+    expect(puedeGestionarAccion({ id: 'u-3', role: 'AUDITOR' }, accion)).toBe(true);
   });
 });
 

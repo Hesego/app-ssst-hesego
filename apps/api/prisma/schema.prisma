@@ -20,9 +20,10 @@ datasource db {
 
 enum Role {
   ADMIN
-  PROFESIONAL_SST
-  INSPECTOR
-  RESPONSABLE
+  /// Runs audits and inspections, manages criteria, assigns actions and verifies effectiveness.
+  AUDITOR
+  /// Only sees and manages the actions assigned to them.
+  AUDITADO
 }
 
 enum TipoFormato {
@@ -86,23 +87,26 @@ enum AlertaTipo {
 // ============================================================================
 
 model User {
-  id           String    @id @default(uuid(7)) @db.Uuid
-  email        String    @unique
-  nombre       String
-  cargo        String?
-  passwordHash String    @map("password_hash")
-  role         Role
-  activo       Boolean   @default(true)
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  email              String    @unique
+  nombre             String
+  cargo              String?
+  passwordHash       String    @map("password_hash")
+  role               Role
+  /// Granted by an administrator to some auditors: may validate norms. Always false for other
+  /// roles (DB check constraint); administrators validate without it.
+  puedeValidarNormas Boolean   @default(false) @map("puede_validar_normas")
+  activo             Boolean   @default(true)
   /// Site the user belongs to. Null only for the bootstrap administrator.
-  sedeId       String?   @map("sede_id") @db.Uuid
-  sede         Sede?     @relation(fields: [sedeId], references: [id], onDelete: Restrict)
+  sedeId             String?   @map("sede_id") @db.Uuid
+  sede               Sede?     @relation(fields: [sedeId], references: [id], onDelete: Restrict)
   /// Optional area; it must belong to `sedeId` (composite foreign key).
-  areaId       String?   @map("area_id") @db.Uuid
-  area         Area?     @relation(fields: [areaId, sedeId], references: [id, sedeId], onDelete: Restrict, onUpdate: Restrict)
-  lastLoginAt  DateTime? @map("last_login_at")
-  createdAt    DateTime  @default(now()) @map("created_at")
-  updatedAt    DateTime  @updatedAt @map("updated_at")
-  deletedAt    DateTime? @map("deleted_at")
+  areaId             String?   @map("area_id") @db.Uuid
+  area               Area?     @relation(fields: [areaId, sedeId], references: [id, sedeId], onDelete: Restrict, onUpdate: Restrict)
+  lastLoginAt        DateTime? @map("last_login_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+  deletedAt          DateTime? @map("deleted_at")
 
   refreshTokens       RefreshToken[]
   ejecuciones         Ejecucion[]          @relation("EjecucionResponsable")
@@ -118,6 +122,7 @@ model User {
   alertas             Alerta[]
   versionesPublicadas FormatoVersion[]     @relation("VersionPublicador")
   exclusiones         EjecucionExclusion[] @relation("ExclusionAutor")
+  normasValidadas     Norma[]              @relation("NormaValidador")
 
   @@map("usuario")
 }
@@ -273,6 +278,10 @@ model Norma {
   requiereValidacionJuridica Boolean     @default(false) @map("requiere_validacion_juridica")
   /// Why it must be validated, e.g. which older norm it replaces.
   notaValidacion             String?     @map("nota_validacion")
+  /// Set when someone with the privilege validates the norm from the app; cleared if withdrawn.
+  validadaAt                 DateTime?   @map("validada_at")
+  validadaPorId              String?     @map("validada_por_id") @db.Uuid
+  validadaPor                User?       @relation("NormaValidador", fields: [validadaPorId], references: [id], onDelete: Restrict)
   createdAt                  DateTime    @default(now()) @map("created_at")
   items                      ItemNorma[]
 

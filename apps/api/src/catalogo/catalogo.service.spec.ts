@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
 import { ReglaNegocioError, type VersionDetalleDto } from '@hesego/shared';
 import { HistorialService } from '../historial/historial.service';
 import { asPrismaService, createPrismaMock, type PrismaMock } from '../testing/prisma-mock';
@@ -6,7 +6,9 @@ import {
   BORRADOR_EXISTENTE,
   CatalogoService,
   NOTA_NORMA_NUEVA,
+  NORMA_SIN_VALIDACION,
   ORDEN_INCOMPLETO,
+  SIN_PERMISO_VALIDAR_NORMAS,
 } from './catalogo.service';
 
 const ACTOR = 'sst-1';
@@ -251,6 +253,91 @@ describe('CatalogoService', () => {
       );
       await service.ordenarCriterios('b-1', ['c', 'a', 'b'], ACTOR);
       expect(prisma.item.update).toHaveBeenCalledWith({ where: { id: 'c' }, data: { orden: 1 } });
+    });
+  });
+
+  describe('norm validation', () => {
+    const ADMIN = { id: 'adm-1', role: 'ADMIN' as const, puedeValidarNormas: false };
+    const VALIDADOR = { id: 'aud-1', role: 'AUDITOR' as const, puedeValidarNormas: true };
+    const AUDITOR = { id: 'aud-2', role: 'AUDITOR' as const, puedeValidarNormas: false };
+    const norma = (overrides: Record<string, unknown> = {}) => ({
+      id: 'n-1',
+      nombre: 'Resolución 4272 de 2021',
+      requiereValidacionJuridica: true,
+      notaValidacion: 'Reemplaza a Resolución 1409 de 2012.',
+      validadaAt: null,
+      validadaPor: null,
+      ...overrides,
+    });
+
+    it('an auditor without the privilege cannot validate', async () => {
+      await expect(service.validarNorma('n-1', { validada: true }, AUDITOR)).rejects.toThrow(
+        new ForbiddenException(SIN_PERMISO_VALIDAR_NORMAS),
+      );
+      expect(prisma.norma.update).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['an auditor with the privilege', VALIDADOR],
+      ['an administrator', ADMIN],
+    ])('%s validates a norm, recording who and when', async (_label, actor) => {
+      prisma.norma.findUnique.mockResolvedValue(norma());
+      prisma.norma.update.mockResolvedValue(
+        norma({
+          requiereValidacionJuridica: false,
+          validadaAt: new Date('2026-12-02T15:00:00Z'),
+          validadaPor: { id: actor.id, nombre: 'Quien valida' },
+        }),
+      );
+
+      const dto = await service.validarNorma('n-1', { validada: true }, actor);
+
+      expect(prisma.norma.update.mock.calls[0][0].data).toEqual({
+        requiereValidacionJuridica: false,
+        validadaAt: expect.any(Date),
+        validadaPorId: actor.id,
+      });
+      expect(dto).toMatchObject({
+        requiereValidacionJuridica: false,
+        validadaAt: '2026-12-02T15:00:00.000Z',
+        validadaPor: { id: actor.id },
+      });
+      expect(historialTipos()).toEqual(['NORMA_VALIDADA']);
+    });
+
+    it('withdrawing a validation flags the norm again', async () => {
+      prisma.norma.findUnique.mockResolvedValue(
+        norma({
+          requiereValidacionJuridica: false,
+          validadaAt: new Date('2026-12-01T00:00:00Z'),
+          validadaPor: { id: 'aud-1', nombre: 'Validador' },
+        }),
+      );
+      prisma.norma.update.mockResolvedValue(norma());
+
+      await service.validarNorma('n-1', { validada: false }, VALIDADOR);
+
+      expect(prisma.norma.update.mock.calls[0][0].data).toEqual({
+        requiereValidacionJuridica: true,
+        validadaAt: null,
+        validadaPorId: null,
+      });
+      expect(historialTipos()).toEqual(['NORMA_VALIDACION_RETIRADA']);
+    });
+
+    it('asking for the current state changes nothing', async () => {
+      prisma.norma.findUnique.mockResolvedValue(norma());
+      await service.validarNorma('n-1', { validada: false }, VALIDADOR);
+      expect(prisma.norma.update).not.toHaveBeenCalled();
+      expect(historialTipos()).toEqual([]);
+    });
+
+    it('a norm that never needed validation has nothing to withdraw', async () => {
+      prisma.norma.findUnique.mockResolvedValue(norma({ requiereValidacionJuridica: false }));
+      await expect(service.validarNorma('n-1', { validada: false }, VALIDADOR)).rejects.toThrow(
+        new ConflictException(NORMA_SIN_VALIDACION),
+      );
+      expect(prisma.norma.update).not.toHaveBeenCalled();
     });
   });
 });

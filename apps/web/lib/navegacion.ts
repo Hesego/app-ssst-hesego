@@ -1,6 +1,6 @@
 import type { CriterioEjecucionDto, EjecucionDetalleDto } from '@hesego/shared';
 
-/** Where the inspector is: a group (bloque) and the item index inside it. */
+/** Where the auditor is: a group (bloque) and the item index inside it. */
 export interface Posicion {
   bloqueId: string;
   indice: number;

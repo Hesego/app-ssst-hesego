@@ -9,12 +9,20 @@
  */
 import { z } from 'zod';
 import type { CatalogoVersionEstado, Role, TipoFormato } from './enums';
+import type { UserRef } from './api-types';
 import { ReglaNegocioError } from './workflow';
 
 /** Who manages checklist criteria (official versions and per-execution adjustments). */
-export const ROLES_CATALOGO: readonly Role[] = ['ADMIN', 'PROFESIONAL_SST'];
+export const ROLES_CATALOGO: readonly Role[] = ['ADMIN', 'AUDITOR'];
 
 export const puedeGestionarCatalogo = (role: Role) => ROLES_CATALOGO.includes(role);
+
+/**
+ * Who can confirm (or withdraw) the legal validation of a norm: every administrator, and only the
+ * auditors an administrator granted the privilege to.
+ */
+export const puedeValidarNormas = (user: { role: Role; puedeValidarNormas: boolean }) =>
+  user.role === 'ADMIN' || (user.role === 'AUDITOR' && user.puedeValidarNormas);
 
 export function assertVersionEditable(estado: CatalogoVersionEstado): void {
   if (estado !== 'BORRADOR') {
@@ -126,13 +134,11 @@ export const ordenSchema = z.object({
 });
 export type OrdenInput = z.infer<typeof ordenSchema>;
 
-export const actualizarNormaSchema = z
-  .object({
-    requiereValidacionJuridica: z.boolean(),
-    notaValidacion: textoOpcional(1000),
-  })
-  .partial();
-export type ActualizarNormaInput = z.infer<typeof actualizarNormaSchema>;
+/** Marks a norm as legally validated (`true`) or withdraws that validation (`false`). */
+export const validarNormaSchema = z.object({
+  validada: z.boolean({ error: 'Indica si la norma queda validada o no.' }),
+});
+export type ValidarNormaInput = z.infer<typeof validarNormaSchema>;
 
 /** Per-execution: exclude an official criterion that does not apply. */
 export const excluirCriterioSchema = z.object({
@@ -159,6 +165,9 @@ export interface NormaDto {
   nombre: string;
   requiereValidacionJuridica: boolean;
   notaValidacion: string | null;
+  /** When and by whom the norm was validated from the app; null if never (or withdrawn). */
+  validadaAt: string | null;
+  validadaPor: UserRef | null;
 }
 
 export interface CriterioDto {

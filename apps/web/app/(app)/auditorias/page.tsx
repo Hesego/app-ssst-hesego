@@ -12,7 +12,7 @@ export default function AuditoriasPage() {
         Revisa el cumplimiento de cada requisito legal, adjunta las evidencias documentales y deja
         que cada “NO” se convierta en un hallazgo con su plan de acción.
       </TituloPagina>
-      <EjecucionesLista tipo="AUDITORIA_LEGAL" puedeCrear={tieneRol('ADMIN', 'PROFESIONAL_SST')} />
+      <EjecucionesLista tipo="AUDITORIA_LEGAL" puedeCrear={tieneRol('ADMIN', 'AUDITOR')} />
     </>
   );
 }

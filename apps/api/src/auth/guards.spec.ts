@@ -21,17 +21,17 @@ function reflectorWith(metadata: Record<string, unknown>): Reflector {
 describe('RolesGuard', () => {
   it('allows any authenticated user when no roles are required', () => {
     const guard = new RolesGuard(reflectorWith({}));
-    expect(guard.canActivate(contextWith({ user: { role: 'RESPONSABLE' } }))).toBe(true);
+    expect(guard.canActivate(contextWith({ user: { role: 'AUDITADO' } }))).toBe(true);
   });
 
   it('allows users with a listed role', () => {
-    const guard = new RolesGuard(reflectorWith({ [ROLES_KEY]: ['ADMIN', 'PROFESIONAL_SST'] }));
-    expect(guard.canActivate(contextWith({ user: { role: 'PROFESIONAL_SST' } }))).toBe(true);
+    const guard = new RolesGuard(reflectorWith({ [ROLES_KEY]: ['ADMIN', 'AUDITOR'] }));
+    expect(guard.canActivate(contextWith({ user: { role: 'AUDITOR' } }))).toBe(true);
   });
 
   it('rejects other roles with an actionable message', () => {
     const guard = new RolesGuard(reflectorWith({ [ROLES_KEY]: ['ADMIN'] }));
-    expect(() => guard.canActivate(contextWith({ user: { role: 'INSPECTOR' } }))).toThrow(
+    expect(() => guard.canActivate(contextWith({ user: { role: 'AUDITOR' } }))).toThrow(
       new ForbiddenException(FORBIDDEN_ROLE),
     );
   });
@@ -72,14 +72,20 @@ describe('JwtAuthGuard', () => {
     prisma.user.findFirst.mockResolvedValue({
       id: 'u1',
       email: 'a@b.co',
-      role: 'RESPONSABLE',
+      role: 'AUDITADO',
+      puedeValidarNormas: false,
       activo: true,
     });
     const guard = new JwtAuthGuard(reflectorWith({}), jwt, asPrismaService(prisma));
     const request: Record<string, unknown> = { headers: { authorization: await bearer('u1') } };
 
     await expect(guard.canActivate(contextWith(request))).resolves.toBe(true);
-    expect(request.user).toEqual({ id: 'u1', email: 'a@b.co', role: 'RESPONSABLE' });
+    expect(request.user).toEqual({
+      id: 'u1',
+      email: 'a@b.co',
+      role: 'AUDITADO',
+      puedeValidarNormas: false,
+    });
   });
 
   it('rejects deactivated users immediately', async () => {

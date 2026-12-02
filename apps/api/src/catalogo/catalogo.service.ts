@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -8,8 +9,8 @@ import {
   assertVersionEditable,
   assertVersionPublicable,
   normalizarNombreNorma,
+  puedeValidarNormas,
   type ActualizarCriterioInput,
-  type ActualizarNormaInput,
   type ActualizarVersionInput,
   type BloqueInput,
   type CrearBorradorInput,
@@ -17,12 +18,20 @@ import {
   type CriterioInput,
   type FormatoDto,
   type NormaDto,
+  type Role,
+  type ValidarNormaInput,
   type VersionDetalleDto,
 } from '@hesego/shared';
 import { Prisma } from '../generated/prisma/client';
 import { HistorialService } from '../historial/historial.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { toVersionDetalle, toVersionResumen, versionDetalleInclude } from './mappers';
+import {
+  normaSelect,
+  toNormaDto,
+  toVersionDetalle,
+  toVersionResumen,
+  versionDetalleInclude,
+} from './mappers';
 
 export const FORMATO_NOT_FOUND = 'No encontramos ese formato. Actualiza la página.';
 export const VERSION_NOT_FOUND =
@@ -32,6 +41,10 @@ export const BLOQUE_NOT_FOUND =
 export const CRITERIO_NOT_FOUND =
   'No encontramos ese criterio. Puede que se haya eliminado; actualiza la página.';
 export const NORMA_NOT_FOUND = 'No encontramos esa norma. Actualiza la página.';
+export const SIN_PERMISO_VALIDAR_NORMAS =
+  'No tienes permiso para validar normas. Pídele al administrador que te lo active.';
+export const NORMA_SIN_VALIDACION =
+  'Esta norma no se validó desde la aplicación, así que no hay validación que quitar.';
 export const BORRADOR_EXISTENTE =
   'Este formato ya tiene un borrador en edición. Continúa con ese borrador o descártalo antes de crear otro.';
 export const CODIGO_FORMATO_EXISTENTE = 'Ya existe un formato con ese código. Usa otro código.';
@@ -102,10 +115,11 @@ export class CatalogoService {
   }
 
   async listNormas(): Promise<NormaDto[]> {
-    return this.prisma.norma.findMany({
+    const normas = await this.prisma.norma.findMany({
       orderBy: { nombre: 'asc' },
-      select: { id: true, nombre: true, requiereValidacionJuridica: true, notaValidacion: true },
+      select: normaSelect,
     });
+    return normas.map(toNormaDto);
   }
 
   // ---------------------------------------------------------------- formats
@@ -429,27 +443,47 @@ export class CatalogoService {
 
   // ------------------------------------------------------------------- norms
 
-  /** Legal validation of a norm (e.g. confirming a replacement). Norm names never change once used. */
-  async actualizarNorma(
+  /**
+   * Confirms (`validada: true`) or withdraws (`false`) the legal validation of a norm. Only for
+   * administrators and the auditors they granted the privilege to. Who and when are kept on the
+   * norm and in the history. Asking for the state the norm already has changes nothing.
+   */
+  async validarNorma(
     id: string,
-    input: ActualizarNormaInput,
-    actorId: string,
+    input: ValidarNormaInput,
+    actor: { id: string; role: Role; puedeValidarNormas: boolean },
   ): Promise<NormaDto> {
-    const norma = await this.prisma.norma.findUnique({ where: { id } });
-    if (!norma) throw new NotFoundException(NORMA_NOT_FOUND);
-    const updated = await this.prisma.norma.update({
-      where: { id },
-      data: input,
-      select: { id: true, nombre: true, requiereValidacionJuridica: true, notaValidacion: true },
+    if (!puedeValidarNormas(actor)) throw new ForbiddenException(SIN_PERMISO_VALIDAR_NORMAS);
+    return this.prisma.$transaction(async (tx) => {
+      const norma = await tx.norma.findUnique({ where: { id }, select: normaSelect });
+      if (!norma) throw new NotFoundException(NORMA_NOT_FOUND);
+
+      // Already in the requested state (e.g. someone else just did it): nothing to change.
+      if (input.validada !== norma.requiereValidacionJuridica) return toNormaDto(norma);
+      // Only a validation made from the app can be withdrawn; norms that never needed one stay.
+      if (!input.validada && !norma.validadaAt) throw new ConflictException(NORMA_SIN_VALIDACION);
+
+      const updated = await tx.norma.update({
+        where: { id },
+        data: input.validada
+          ? { requiereValidacionJuridica: false, validadaAt: new Date(), validadaPorId: actor.id }
+          : { requiereValidacionJuridica: true, validadaAt: null, validadaPorId: null },
+        select: normaSelect,
+      });
+      await this.historial.record(
+        {
+          entidad: 'CATALOGO',
+          entidadId: id,
+          tipo: input.validada ? 'NORMA_VALIDADA' : 'NORMA_VALIDACION_RETIRADA',
+          estadoAnterior: input.validada ? 'POR_VALIDAR' : 'VALIDADA',
+          estadoNuevo: input.validada ? 'VALIDADA' : 'POR_VALIDAR',
+          userId: actor.id,
+          datos: { nombre: norma.nombre },
+        },
+        tx,
+      );
+      return toNormaDto(updated);
     });
-    await this.historial.record({
-      entidad: 'CATALOGO',
-      entidadId: id,
-      tipo: 'NORMA_ACTUALIZADA',
-      userId: actorId,
-      datos: { nombre: norma.nombre, ...input } as Prisma.InputJsonObject,
-    });
-    return updated;
   }
 
   // ----------------------------------------------------------------- helpers

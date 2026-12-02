@@ -13,8 +13,8 @@ import {
   TIPO_NO_PERMITIDO,
 } from './evidencias.service';
 
-const RESP: Actor = { id: 'resp-1', role: 'RESPONSABLE' };
-const OTRO: Actor = { id: 'resp-2', role: 'RESPONSABLE' };
+const RESP: Actor = { id: 'resp-1', role: 'AUDITADO' };
+const OTRO: Actor = { id: 'resp-2', role: 'AUDITADO' };
 const NOW = new Date('2026-11-27T15:00:00Z');
 const ACCION_ID = '0190a000-0000-7000-8000-0000000000a1';
 
@@ -183,7 +183,7 @@ describe('EvidenciasService', () => {
       await service.registrar(
         upload(Buffer.from('%PDF-1.7 acta'), 'acta.pdf'),
         { respuestaId: '0190a000-0000-7000-8000-0000000000b1' },
-        { id: 'insp-1', role: 'INSPECTOR' },
+        { id: 'insp-1', role: 'AUDITOR' },
       );
       expect(prisma.evidencia.create.mock.calls[0][0].data).toEqual(
         expect.objectContaining({ mimeType: 'application/pdf', areaId: 'area-sede' }),
@@ -196,7 +196,7 @@ describe('EvidenciasService', () => {
         service.registrar(
           upload(photo),
           { respuestaId: '0190a000-0000-7000-8000-0000000000b1' },
-          { id: 'insp-1', role: 'INSPECTOR' },
+          { id: 'insp-1', role: 'AUDITOR' },
         ),
       ).rejects.toBeInstanceOf(ReglaNegocioError);
     });

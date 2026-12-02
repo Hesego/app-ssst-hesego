@@ -4,9 +4,8 @@ import { AccionEstado, HallazgoEstado, RespuestaValor, Role } from './enums';
 
 export const roleLabel: Record<Role, string> = {
   ADMIN: 'Administrador',
-  PROFESIONAL_SST: 'Profesional SST',
-  INSPECTOR: 'Inspector',
-  RESPONSABLE: 'Responsable de acción',
+  AUDITOR: 'Auditor',
+  AUDITADO: 'Auditado',
 };
 
 export const respuestaLabel: Record<RespuestaValor, string> = {

@@ -1,12 +1,25 @@
 import type { NormaDto, VersionDetalleDto, VersionResumenDto } from '@hesego/shared';
 import { Prisma } from '../generated/prisma/client';
 
-const normaSelect = {
+export const normaSelect = {
   id: true,
   nombre: true,
   requiereValidacionJuridica: true,
   notaValidacion: true,
+  validadaAt: true,
+  validadaPor: { select: { id: true, nombre: true } },
 } satisfies Prisma.NormaSelect;
+
+export type NormaRow = Prisma.NormaGetPayload<{ select: typeof normaSelect }>;
+
+export const toNormaDto = (n: NormaRow): NormaDto => ({
+  id: n.id,
+  nombre: n.nombre,
+  requiereValidacionJuridica: n.requiereValidacionJuridica,
+  notaValidacion: n.notaValidacion,
+  validadaAt: n.validadaAt?.toISOString() ?? null,
+  validadaPor: n.validadaPor,
+});
 
 export const versionDetalleInclude = {
   formato: { select: { id: true, codigo: true, nombre: true, tipo: true } },
@@ -72,7 +85,7 @@ export function toVersionDetalle(v: VersionDetalleRow): VersionDetalleDto {
         esAbierto: i.esAbierto,
         requiereValidacionJuridica: i.requiereValidacionJuridica,
         notaValidacion: i.notaValidacion,
-        normas: i.normas.map((n): NormaDto => n.norma),
+        normas: i.normas.map((n) => toNormaDto(n.norma)),
       })),
     })),
   };

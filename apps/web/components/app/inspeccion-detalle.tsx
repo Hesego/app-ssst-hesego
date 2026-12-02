@@ -51,7 +51,7 @@ export function InspeccionDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDt
   const bloqueIdx = bloque ? ejecucion.bloques.indexOf(bloque) : -1;
 
   const enCurso = ejecucion.estado === 'EN_CURSO';
-  const puedeAjustar = enCurso && tieneRol('ADMIN', 'PROFESIONAL_SST');
+  const puedeAjustar = enCurso && tieneRol('ADMIN', 'AUDITOR');
   const pendientes = ejecucion.progreso.total - ejecucion.progreso.respondidos;
 
   const ir = (destino: Posicion) => {
@@ -216,7 +216,7 @@ export function InspeccionDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDt
                 enCurso={enCurso}
                 puedeAjustar={puedeAjustar}
                 onRespondido={(valor, detalle) => {
-                  // A NO stays on screen so the inspector can take the photo of the condition.
+                  // A NO stays on screen so the auditor can take the photo of the condition.
                   if (valor === 'NO') return;
                   const destino = siguientePendiente(detalle, { bloqueId: bloque.id, indice });
                   if (destino) ir(destino);

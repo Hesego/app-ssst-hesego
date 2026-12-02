@@ -128,7 +128,7 @@ export function assertPuedeVerificar(input: {
   if (!esVerificadorPermitido(input)) {
     throw new ReglaNegocioError(
       'VERIFICADOR_ES_EJECUTOR',
-      'No puedes verificar una acción que tú ejecutaste o que tienes asignada. Pide a otro profesional SST que verifique su eficacia.',
+      'No puedes verificar una acción que tú ejecutaste o que tienes asignada. Pide a otro auditor que verifique su eficacia.',
     );
   }
   if (!input.eficaz && (!input.comentario || input.comentario.trim().length === 0)) {
@@ -226,13 +226,13 @@ export interface Actor {
 }
 
 /** Assigns actions and verifies effectiveness. */
-export const ROLES_GESTION_SST: readonly Role[] = ['PROFESIONAL_SST'];
+export const ROLES_GESTION_SST: readonly Role[] = ['AUDITOR'];
 
 export function puedeAsignarAcciones(actor: Actor): boolean {
   return ROLES_GESTION_SST.includes(actor.role);
 }
 
-/** The responsible person manages their own action; SST professionals can act on any. */
+/** The responsible person manages their own action; auditors can act on any. */
 export function puedeGestionarAccion(actor: Actor, accion: { responsableId: string }): boolean {
   return actor.id === accion.responsableId || ROLES_GESTION_SST.includes(actor.role);
 }

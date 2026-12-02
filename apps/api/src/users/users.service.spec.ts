@@ -4,7 +4,13 @@ import type { PasswordService } from '../auth/password.service';
 import type { HistorialService } from '../historial/historial.service';
 import { asPrismaService, createPrismaMock, type PrismaMock } from '../testing/prisma-mock';
 import { AREA_FUERA_DE_SEDE } from '../sedes/ubicacion';
-import { CANNOT_CHANGE_SELF, EMAIL_TAKEN, LAST_ADMIN, UsersService } from './users.service';
+import {
+  CANNOT_CHANGE_SELF,
+  EMAIL_TAKEN,
+  LAST_ADMIN,
+  SOLO_AUDITOR_VALIDA,
+  UsersService,
+} from './users.service';
 
 const ADMIN_ID = '0190a000-0000-7000-8000-00000000000a';
 const OTHER_ID = '0190a000-0000-7000-8000-00000000000b';
@@ -14,7 +20,8 @@ const row = (overrides: Record<string, unknown> = {}) => ({
   email: 'otro@hesego.co',
   nombre: 'Otro',
   cargo: null,
-  role: 'RESPONSABLE',
+  role: 'AUDITADO',
+  puedeValidarNormas: false,
   sedeId: null,
   areaId: null,
   activo: true,
@@ -50,7 +57,8 @@ describe('UsersService', () => {
       email: 'nuevo@hesego.co',
       nombre: 'Nuevo',
       cargo: null,
-      role: 'INSPECTOR' as const,
+      role: 'AUDITOR' as const,
+      puedeValidarNormas: false,
       sedeId: 'sede-1',
       areaId: 'area-1',
       password: 'una-clave-larga',
@@ -60,7 +68,7 @@ describe('UsersService', () => {
       prisma.user.findUnique.mockResolvedValue(null);
       prisma.sede.findFirst.mockResolvedValue({ id: 'sede-1' });
       prisma.area.findFirst.mockResolvedValue({ id: 'area-1' });
-      prisma.user.create.mockResolvedValue(row({ email: input.email, role: 'INSPECTOR' }));
+      prisma.user.create.mockResolvedValue(row({ email: input.email, role: 'AUDITOR' }));
 
       await service.create(input, ADMIN_ID);
 
@@ -86,6 +94,20 @@ describe('UsersService', () => {
       expect(prisma.user.create).not.toHaveBeenCalled();
     });
 
+    it('grants the norm-validation privilege only to auditors', async () => {
+      await expect(
+        service.create({ ...input, role: 'AUDITADO', puedeValidarNormas: true }, ADMIN_ID),
+      ).rejects.toThrow(new BadRequestException(SOLO_AUDITOR_VALIDA));
+      expect(prisma.user.create).not.toHaveBeenCalled();
+
+      prisma.user.findUnique.mockResolvedValue(null);
+      prisma.sede.findFirst.mockResolvedValue({ id: 'sede-1' });
+      prisma.area.findFirst.mockResolvedValue({ id: 'area-1' });
+      prisma.user.create.mockResolvedValue(row({ role: 'AUDITOR', puedeValidarNormas: true }));
+      await service.create({ ...input, puedeValidarNormas: true }, ADMIN_ID);
+      expect(prisma.user.create.mock.calls[0][0].data.puedeValidarNormas).toBe(true);
+    });
+
     it('rejects a repeated email', async () => {
       prisma.user.findUnique.mockResolvedValue(row());
       await expect(service.create(input, ADMIN_ID)).rejects.toThrow(
@@ -104,7 +126,7 @@ describe('UsersService', () => {
 
     it('does not let an admin remove their own admin role', async () => {
       prisma.user.findFirst.mockResolvedValue(row({ id: ADMIN_ID, role: 'ADMIN' }));
-      await expect(service.update(ADMIN_ID, { role: 'PROFESIONAL_SST' }, ADMIN_ID)).rejects.toThrow(
+      await expect(service.update(ADMIN_ID, { role: 'AUDITOR' }, ADMIN_ID)).rejects.toThrow(
         CANNOT_CHANGE_SELF,
       );
     });
@@ -131,11 +153,48 @@ describe('UsersService', () => {
 
     it('ends the sessions when the role changes', async () => {
       prisma.user.findFirst.mockResolvedValue(row());
-      prisma.user.update.mockResolvedValue(row({ role: 'INSPECTOR' }));
+      prisma.user.update.mockResolvedValue(row({ role: 'AUDITOR' }));
 
-      await service.update(OTHER_ID, { role: 'INSPECTOR' }, ADMIN_ID);
+      await service.update(OTHER_ID, { role: 'AUDITOR' }, ADMIN_ID);
 
       expect(auth.revokeAll).toHaveBeenCalledWith(OTHER_ID);
+    });
+
+    it('drops the norm-validation privilege when an auditor changes role', async () => {
+      prisma.user.findFirst.mockResolvedValue(row({ role: 'AUDITOR', puedeValidarNormas: true }));
+      prisma.user.update.mockResolvedValue(row({ role: 'AUDITADO' }));
+
+      await service.update(OTHER_ID, { role: 'AUDITADO' }, ADMIN_ID);
+
+      expect(prisma.user.update.mock.calls[0][0].data).toEqual({
+        role: 'AUDITADO',
+        puedeValidarNormas: false,
+      });
+      expect(historial.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          datos: { role: 'AUDITADO', puedeValidarNormas: false },
+        }),
+      );
+    });
+
+    it('rejects the privilege for someone who is not an auditor', async () => {
+      prisma.user.findFirst.mockResolvedValue(row({ role: 'AUDITADO' }));
+      await expect(
+        service.update(OTHER_ID, { puedeValidarNormas: true }, ADMIN_ID),
+      ).rejects.toThrow(new BadRequestException(SOLO_AUDITOR_VALIDA));
+      expect(prisma.user.update).not.toHaveBeenCalled();
+    });
+
+    it('an admin grants the privilege to an auditor', async () => {
+      prisma.user.findFirst.mockResolvedValue(row({ role: 'AUDITOR' }));
+      prisma.user.update.mockResolvedValue(row({ role: 'AUDITOR', puedeValidarNormas: true }));
+
+      const dto = await service.update(OTHER_ID, { puedeValidarNormas: true }, ADMIN_ID);
+
+      expect(dto.puedeValidarNormas).toBe(true);
+      expect(historial.record).toHaveBeenCalledWith(
+        expect.objectContaining({ tipo: 'ACTUALIZADO', datos: { puedeValidarNormas: true } }),
+      );
     });
   });
 

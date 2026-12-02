@@ -52,7 +52,7 @@ export default function HallazgosPage() {
   return (
     <>
       <TituloPagina kicker="Tabla unificada" titulo="Hallazgos">
-        {tieneRol('RESPONSABLE')
+        {tieneRol('AUDITADO')
           ? 'Aquí ves los hallazgos que tienen acciones a tu cargo.'
           : 'Cada “NO” de una auditoría legal o de una inspección aparece aquí con su plan de acción.'}
       </TituloPagina>

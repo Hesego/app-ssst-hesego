@@ -23,6 +23,7 @@ import {
   useExclusion,
 } from './ejecucion-comun';
 import { Evidencias } from './evidencias';
+import { NormaMarcoLegal } from './marco-legal';
 import { RespuestaBotones } from './respuesta-botones';
 
 /** Legal audit, desktop layout: blocks with progress on the left, requirements with their expected evidence on the right. */
@@ -31,7 +32,7 @@ export function AuditoriaDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDto
   const [bloqueId, setBloqueId] = useState(ejecucion.bloques[0]?.id);
   const bloque = ejecucion.bloques.find((b) => b.id === bloqueId) ?? ejecucion.bloques[0];
   const enCurso = ejecucion.estado === 'EN_CURSO';
-  const puedeAjustar = enCurso && tieneRol('ADMIN', 'PROFESIONAL_SST');
+  const puedeAjustar = enCurso && tieneRol('ADMIN', 'AUDITOR');
   const pendientes = ejecucion.progreso.total - ejecucion.progreso.respondidos;
 
   return (
@@ -345,19 +346,9 @@ function CriterioAuditoria({
                 <Scale aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
                 Marco legal
               </p>
-              <ul className="mt-2 flex flex-col gap-1 text-sm">
+              <ul className="mt-2 flex flex-col gap-3 text-sm">
                 {criterio.normas.map((n) => (
-                  <li key={n.id} className="flex flex-wrap items-center gap-2">
-                    <span>{n.nombre}</span>
-                    {n.requiereValidacionJuridica && (
-                      <span
-                        className="text-xs font-bold text-naranja-profundo"
-                        title={n.notaValidacion ?? undefined}
-                      >
-                        Por validar
-                      </span>
-                    )}
-                  </li>
+                  <NormaMarcoLegal key={n.id} norma={n} />
                 ))}
               </ul>
             </div>

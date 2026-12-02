@@ -22,7 +22,7 @@ import {
 export const HALLAZGO_NOT_FOUND =
   'No encontramos ese hallazgo. Puede que se haya eliminado; actualiza la lista.';
 export const HALLAZGO_FORBIDDEN =
-  'Este hallazgo no tiene acciones asignadas a ti. Si debes gestionarlo, pídelo al profesional SST.';
+  'Este hallazgo no tiene acciones asignadas a ti. Si debes gestionarlo, pídeselo a un auditor.';
 
 export interface HallazgoFiltros {
   estado?: HallazgoEstado;

@@ -58,12 +58,17 @@ export class JwtAuthGuard implements CanActivate {
 
     const user = await this.prisma.user.findFirst({
       where: { id: payload.sub, deletedAt: null },
-      select: { id: true, email: true, role: true, activo: true },
+      select: { id: true, email: true, role: true, puedeValidarNormas: true, activo: true },
     });
     if (!user) throw new UnauthorizedException(SESSION_EXPIRED);
     if (!user.activo) throw new UnauthorizedException(INACTIVE_USER);
 
-    return { id: user.id, email: user.email, role: user.role };
+    return {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      puedeValidarNormas: user.puedeValidarNormas,
+    };
   }
 }
 

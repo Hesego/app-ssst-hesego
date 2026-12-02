@@ -68,10 +68,10 @@ describe('Finding cycle (e2e, real database)', () => {
 
     const passwordHash = await passwords.hash(PASSWORD);
     const roles = {
-      inspector: 'INSPECTOR',
-      sstA: 'PROFESIONAL_SST',
-      sstB: 'PROFESIONAL_SST',
-      responsable: 'RESPONSABLE',
+      inspector: 'AUDITOR',
+      sstA: 'AUDITOR',
+      sstB: 'AUDITOR',
+      responsable: 'AUDITADO',
     } as const;
     for (const [key, role] of Object.entries(roles) as [
       keyof typeof roles,

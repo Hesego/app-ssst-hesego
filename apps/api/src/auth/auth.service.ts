@@ -35,6 +35,7 @@ interface UserRow {
   nombre: string;
   cargo: string | null;
   role: Role;
+  puedeValidarNormas: boolean;
   sedeId: string | null;
   areaId: string | null;
 }
@@ -45,6 +46,7 @@ export const toAuthUser = (u: UserRow): AuthUser => ({
   nombre: u.nombre,
   cargo: u.cargo,
   role: u.role,
+  puedeValidarNormas: u.puedeValidarNormas,
   sedeId: u.sedeId,
   areaId: u.areaId,
 });

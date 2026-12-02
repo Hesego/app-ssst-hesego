@@ -8,7 +8,7 @@ describe('ZodValidationPipe', () => {
     const result = pipe.transform({
       email: ' Nuevo@Hesego.co ',
       nombre: 'Nuevo Colaborador',
-      role: 'INSPECTOR',
+      role: 'AUDITOR',
       sedeId: '0193f0a0-0000-7000-8000-000000000001',
       areaId: '0193f0a0-0000-7000-8000-000000000002',
       password: 'una-clave-larga',

@@ -5,6 +5,7 @@ import {
   criterioSchema,
   excluirCriterioSchema,
   puedeGestionarCatalogo,
+  puedeValidarNormas,
 } from './catalogo';
 import { ReglaNegocioError } from './workflow';
 
@@ -26,11 +27,18 @@ describe('catalog rules', () => {
     expect(() => assertVersionPublicable([{ titulo: 'A', items: 1 }])).not.toThrow();
   });
 
-  it('admin and SST professionals manage the catalog', () => {
+  it('admins and auditors manage the catalog', () => {
     expect(puedeGestionarCatalogo('ADMIN')).toBe(true);
-    expect(puedeGestionarCatalogo('PROFESIONAL_SST')).toBe(true);
-    expect(puedeGestionarCatalogo('INSPECTOR')).toBe(false);
-    expect(puedeGestionarCatalogo('RESPONSABLE')).toBe(false);
+    expect(puedeGestionarCatalogo('AUDITOR')).toBe(true);
+    expect(puedeGestionarCatalogo('AUDITADO')).toBe(false);
+  });
+
+  it('admins always validate norms; auditors only with the privilege', () => {
+    expect(puedeValidarNormas({ role: 'ADMIN', puedeValidarNormas: false })).toBe(true);
+    expect(puedeValidarNormas({ role: 'AUDITOR', puedeValidarNormas: true })).toBe(true);
+    expect(puedeValidarNormas({ role: 'AUDITOR', puedeValidarNormas: false })).toBe(false);
+    // The flag alone is not enough: an audited user never validates.
+    expect(puedeValidarNormas({ role: 'AUDITADO', puedeValidarNormas: true })).toBe(false);
   });
 });
 

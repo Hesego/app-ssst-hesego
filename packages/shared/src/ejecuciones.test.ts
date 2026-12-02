@@ -59,17 +59,19 @@ describe('answers', () => {
 });
 
 describe('permissions', () => {
-  it('inspectors start inspections but not legal audits', () => {
-    expect(puedeCrearEjecucion('INSPECTOR', 'INSPECCION')).toBe(true);
-    expect(puedeCrearEjecucion('INSPECTOR', 'AUDITORIA_LEGAL')).toBe(false);
-    expect(puedeCrearEjecucion('PROFESIONAL_SST', 'AUDITORIA_LEGAL')).toBe(true);
-    expect(puedeCrearEjecucion('RESPONSABLE', 'INSPECCION')).toBe(false);
+  it('auditors and admins start audits and inspections; audited users do not', () => {
+    expect(puedeCrearEjecucion('AUDITOR', 'INSPECCION')).toBe(true);
+    expect(puedeCrearEjecucion('AUDITOR', 'AUDITORIA_LEGAL')).toBe(true);
+    expect(puedeCrearEjecucion('ADMIN', 'AUDITORIA_LEGAL')).toBe(true);
+    expect(puedeCrearEjecucion('AUDITADO', 'INSPECCION')).toBe(false);
+    expect(puedeCrearEjecucion('AUDITADO', 'AUDITORIA_LEGAL')).toBe(false);
   });
 
-  it('only the owner or SST/admin fill an execution', () => {
-    const ejecucion = { responsableId: 'insp-1' };
-    expect(puedeDiligenciarEjecucion({ id: 'insp-1', role: 'INSPECTOR' }, ejecucion)).toBe(true);
-    expect(puedeDiligenciarEjecucion({ id: 'insp-2', role: 'INSPECTOR' }, ejecucion)).toBe(false);
-    expect(puedeDiligenciarEjecucion({ id: 'sst', role: 'PROFESIONAL_SST' }, ejecucion)).toBe(true);
+  it('only the owner or an auditor/admin fills an execution', () => {
+    const ejecucion = { responsableId: 'aud-1' };
+    expect(puedeDiligenciarEjecucion({ id: 'aud-1', role: 'AUDITOR' }, ejecucion)).toBe(true);
+    expect(puedeDiligenciarEjecucion({ id: 'aud-2', role: 'AUDITOR' }, ejecucion)).toBe(true);
+    expect(puedeDiligenciarEjecucion({ id: 'adm', role: 'ADMIN' }, ejecucion)).toBe(true);
+    expect(puedeDiligenciarEjecucion({ id: 'x', role: 'AUDITADO' }, ejecucion)).toBe(false);
   });
 });

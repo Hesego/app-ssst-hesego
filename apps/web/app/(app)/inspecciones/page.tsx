@@ -12,10 +12,7 @@ export default function InspeccionesPage() {
         Verifica las condiciones locativas, mecánicas y eléctricas de cada sede y sus áreas. Cada
         “NO” se convierte en un hallazgo con su plan de acción.
       </TituloPagina>
-      <EjecucionesLista
-        tipo="INSPECCION"
-        puedeCrear={tieneRol('ADMIN', 'PROFESIONAL_SST', 'INSPECTOR')}
-      />
+      <EjecucionesLista tipo="INSPECCION" puedeCrear={tieneRol('ADMIN', 'AUDITOR')} />
     </>
   );
 }

@@ -12,7 +12,6 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   actualizarCriterioSchema,
-  actualizarNormaSchema,
   actualizarVersionSchema,
   bloqueSchema,
   crearBorradorSchema,
@@ -20,8 +19,8 @@ import {
   criterioSchema,
   ordenSchema,
   uuidSchema,
+  validarNormaSchema,
   type ActualizarCriterioInput,
-  type ActualizarNormaInput,
   type ActualizarVersionInput,
   type BloqueInput,
   type CrearBorradorInput,
@@ -30,6 +29,7 @@ import {
   type FormatoDto,
   type NormaDto,
   type OrdenInput,
+  type ValidarNormaInput,
   type VersionDetalleDto,
 } from '@hesego/shared';
 import { CurrentUser, Roles, type RequestUser } from '../auth/decorators';
@@ -39,8 +39,9 @@ import { CatalogoService } from './catalogo.service';
 const idPipe = new ZodValidationPipe(uuidSchema);
 
 /**
- * Checklist criteria management. Reading is open to every authenticated user (inspectors need the
- * current version); changes are for ADMIN and PROFESIONAL_SST and only apply to drafts.
+ * Checklist criteria management. Reading is open to every authenticated user (auditors need the
+ * current version); changes are for ADMIN and AUDITOR and only apply to drafts. Validating a norm
+ * is for administrators and the auditors they granted that privilege to.
  */
 @ApiTags('catalogo')
 @ApiBearerAuth()
@@ -55,7 +56,7 @@ export class CatalogoController {
   }
 
   @Post('formatos')
-  @Roles('ADMIN', 'PROFESIONAL_SST')
+  @Roles('ADMIN', 'AUDITOR')
   @ApiOperation({ summary: 'Crea un formato nuevo con un borrador vacío (versión 1)' })
   @ApiZodBody(crearFormatoSchema)
   crearFormato(
@@ -66,7 +67,7 @@ export class CatalogoController {
   }
 
   @Post('formatos/:id/borradores')
-  @Roles('ADMIN', 'PROFESIONAL_SST')
+  @Roles('ADMIN', 'AUDITOR')
   @ApiOperation({ summary: 'Crea un borrador copiando la versión vigente (o la indicada)' })
   @ApiZodBody(crearBorradorSchema)
   crearBorrador(
@@ -84,7 +85,7 @@ export class CatalogoController {
   }
 
   @Patch('versiones/:id')
-  @Roles('ADMIN', 'PROFESIONAL_SST')
+  @Roles('ADMIN', 'AUDITOR')
   @ApiZodBody(actualizarVersionSchema)
   actualizarVersion(
     @Param('id', idPipe) id: string,
@@ -95,7 +96,7 @@ export class CatalogoController {
   }
 
   @Delete('versiones/:id')
-  @Roles('ADMIN', 'PROFESIONAL_SST')
+  @Roles('ADMIN', 'AUDITOR')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Descarta un borrador (borrado lógico)' })
   descartar(@Param('id', idPipe) id: string, @CurrentUser() actor: RequestUser): Promise<void> {
@@ -103,7 +104,7 @@ export class CatalogoController {
   }
 
   @Post('versiones/:id/publicar')
-  @Roles('ADMIN', 'PROFESIONAL_SST')
+  @Roles('ADMIN', 'AUDITOR')
   @ApiOperation({ summary: 'Publica el borrador: pasa a vigente y archiva la versión anterior' })
   publicar(
     @Param('id', idPipe) id: string,
@@ -113,7 +114,7 @@ export class CatalogoController {
   }
 
   @Post('versiones/:id/bloques')
-  @Roles('ADMIN', 'PROFESIONAL_SST')
+  @Roles('ADMIN', 'AUDITOR')
   @ApiZodBody(bloqueSchema)
   crearBloque(
     @Param('id', idPipe) versionId: string,
@@ -124,7 +125,7 @@ export class CatalogoController {
   }
 
   @Post('versiones/:id/bloques/orden')
-  @Roles('ADMIN', 'PROFESIONAL_SST')
+  @Roles('ADMIN', 'AUDITOR')
   @ApiZodBody(ordenSchema)
   ordenarBloques(
     @Param('id', idPipe) versionId: string,
@@ -135,7 +136,7 @@ export class CatalogoController {
   }
 
   @Patch('bloques/:id')
-  @Roles('ADMIN', 'PROFESIONAL_SST')
+  @Roles('ADMIN', 'AUDITOR')
   @ApiZodBody(bloqueSchema)
   actualizarBloque(
     @Param('id', idPipe) id: string,
@@ -146,7 +147,7 @@ export class CatalogoController {
   }
 
   @Delete('bloques/:id')
-  @Roles('ADMIN', 'PROFESIONAL_SST')
+  @Roles('ADMIN', 'AUDITOR')
   @ApiOperation({ summary: 'Elimina un bloque del borrador con sus criterios (borrado lógico)' })
   eliminarBloque(
     @Param('id', idPipe) id: string,
@@ -156,7 +157,7 @@ export class CatalogoController {
   }
 
   @Post('bloques/:id/criterios')
-  @Roles('ADMIN', 'PROFESIONAL_SST')
+  @Roles('ADMIN', 'AUDITOR')
   @ApiZodBody(criterioSchema)
   crearCriterio(
     @Param('id', idPipe) bloqueId: string,
@@ -167,7 +168,7 @@ export class CatalogoController {
   }
 
   @Post('bloques/:id/criterios/orden')
-  @Roles('ADMIN', 'PROFESIONAL_SST')
+  @Roles('ADMIN', 'AUDITOR')
   @ApiZodBody(ordenSchema)
   ordenarCriterios(
     @Param('id', idPipe) bloqueId: string,
@@ -178,7 +179,7 @@ export class CatalogoController {
   }
 
   @Patch('criterios/:id')
-  @Roles('ADMIN', 'PROFESIONAL_SST')
+  @Roles('ADMIN', 'AUDITOR')
   @ApiZodBody(actualizarCriterioSchema)
   actualizarCriterio(
     @Param('id', idPipe) id: string,
@@ -189,7 +190,7 @@ export class CatalogoController {
   }
 
   @Delete('criterios/:id')
-  @Roles('ADMIN', 'PROFESIONAL_SST')
+  @Roles('ADMIN', 'AUDITOR')
   @ApiOperation({ summary: 'Elimina un criterio del borrador (borrado lógico)' })
   eliminarCriterio(
     @Param('id', idPipe) id: string,
@@ -203,15 +204,17 @@ export class CatalogoController {
     return this.catalogo.listNormas();
   }
 
-  @Patch('normas/:id')
-  @Roles('ADMIN', 'PROFESIONAL_SST')
-  @ApiOperation({ summary: 'Marca o desmarca la validación jurídica de una norma' })
-  @ApiZodBody(actualizarNormaSchema)
-  actualizarNorma(
+  @Patch('normas/:id/validacion')
+  @Roles('ADMIN', 'AUDITOR')
+  @ApiOperation({
+    summary: 'Valida una norma o quita su validación (administradores y auditores con permiso)',
+  })
+  @ApiZodBody(validarNormaSchema)
+  validarNorma(
     @Param('id', idPipe) id: string,
-    @Body(new ZodValidationPipe(actualizarNormaSchema)) body: ActualizarNormaInput,
+    @Body(new ZodValidationPipe(validarNormaSchema)) body: ValidarNormaInput,
     @CurrentUser() actor: RequestUser,
   ): Promise<NormaDto> {
-    return this.catalogo.actualizarNorma(id, body, actor.id);
+    return this.catalogo.validarNorma(id, body, actor);
   }
 }

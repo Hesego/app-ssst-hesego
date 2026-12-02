@@ -30,6 +30,7 @@ import {
   type TipoFormato,
 } from '@hesego/shared';
 import { CatalogoService } from '../catalogo/catalogo.service';
+import { normaSelect, toNormaDto } from '../catalogo/mappers';
 import { Prisma } from '../generated/prisma/client';
 import { HallazgosService } from '../hallazgos/hallazgos.service';
 import { HistorialService } from '../historial/historial.service';
@@ -47,18 +48,11 @@ export const CRITERIO_EXCLUIDO =
 export const CRITERIO_YA_RESPONDIDO =
   'Este criterio ya tiene respuesta. Si no aplica, márcalo como N/A en lugar de excluirlo.';
 export const SIN_PERMISO_AJUSTES =
-  'Solo un administrador o un profesional SST puede ajustar los criterios de una auditoría.';
+  'Solo un administrador o un auditor puede ajustar los criterios de una auditoría.';
 
 const sinPermiso = (message: string) => new ReglaNegocioError('SIN_PERMISO', message);
 
 type Tx = Prisma.TransactionClient;
-
-const normaSelect = {
-  id: true,
-  nombre: true,
-  requiereValidacionJuridica: true,
-  notaValidacion: true,
-} as const;
 
 const resumenInclude = {
   version: {
@@ -100,8 +94,8 @@ export class EjecucionesService {
     if (!puedeCrearEjecucion(actor.role, formato.tipo)) {
       throw sinPermiso(
         formato.tipo === 'AUDITORIA_LEGAL'
-          ? 'Solo un administrador o un profesional SST puede crear auditorías legales.'
-          : 'Tu rol no puede crear inspecciones. Pídelo a un inspector o al profesional SST.',
+          ? 'Solo un administrador o un auditor puede crear auditorías legales.'
+          : 'Tu rol no puede crear inspecciones. Pídeselo a un auditor.',
       );
     }
     const vigente = formato.versiones[0];
@@ -223,7 +217,7 @@ export class EjecucionesService {
           texto: i.texto,
           evidenciasEsperadas: i.evidenciasEsperadas,
           esAbierto: i.esAbierto,
-          normas: i.normas.map((n) => n.norma),
+          normas: i.normas.map((n) => toNormaDto(n.norma)),
           adicional: i.ejecucionId !== null,
           exclusion: exclusion
             ? {
