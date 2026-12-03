@@ -37,11 +37,48 @@ export interface InvitacionResultadoDto {
   /** True when the email with the link was handed to the mail server. */
   correoEnviado: boolean;
   /**
+   * Why it did not go out yet (null when sent). The email stays queued and is retried
+   * automatically until it is delivered.
+   */
+  errorCorreo: string | null;
+  /**
    * Activation link, returned only when the email could not be sent, so whoever registered the
    * person can share it another way (for example WhatsApp).
    */
   enlace: string | null;
   expiraAt: string;
+}
+
+/** One email of the outgoing queue (administrators only). */
+export interface CorreoSalienteDto {
+  id: string;
+  tipo: string;
+  para: string;
+  asunto: string;
+  intentos: number;
+  ultimoError: string | null;
+  proximoIntentoAt: string;
+  enviadoAt: string | null;
+  abandonadoAt: string | null;
+  createdAt: string;
+}
+
+/** Mail health for the administrator: connection, queue and latest messages. */
+export interface CorreoEstadoDto {
+  habilitado: boolean;
+  servidor: string;
+  usuario: string | null;
+  remitente: string;
+  conexion: { ok: boolean; error: string | null };
+  /** Queued and not yet accepted by the mail server. */
+  pendientes: number;
+  recientes: CorreoSalienteDto[];
+}
+
+export interface CorreoPruebaDto {
+  para: string;
+  enviado: boolean;
+  error: string | null;
 }
 
 /** What the public activation page shows before the person sets their password. */

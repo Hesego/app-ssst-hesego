@@ -55,6 +55,16 @@ Genere cada secreto con `openssl rand -hex 32`. Las contraseñas de base de dato
 | `SST_BACKUP_REPLICAS`                                                                     | No                        | `1` para activar el respaldo diario, `0` (por defecto) para no usarlo                                                                                                                                                       |
 | `SST_BACKUP_RETENTION_DAYS` / `SST_BACKUP_INTERVAL_SECONDS`                               | No                        | Retención (14 días) e intervalo (24 h) del respaldo                                                                                                                                                                         |
 
+## Correo
+
+En producción el API no arranca si el correo está apagado (`SST_MAIL_ENABLED=false`) o si faltan `SMTP_USER` o `SMTP_PASSWORD`: las invitaciones dependen de él.
+
+Cada correo se guarda primero en la tabla `correo_saliente` y se intenta enviar de inmediato. Si el servidor de correo falla, se reintenta solo cada minuto con esperas crecientes (1, 2, 5, 10, 30 y 60 minutos, luego cada hora) hasta que lo acepte. Se descarta solo si pasan 72 horas o si la invitación ya se usó o se anuló. El cuerpo del mensaje (puede llevar un enlace de un solo uso) se borra al enviarlo o descartarlo.
+
+Al arrancar, el API verifica la conexión y deja en el log el motivo exacto si falla. En la app, **Administración → Correo** muestra el estado de la conexión, el error y cómo resolverlo, la cola y los últimos envíos, y permite enviar un correo de prueba o reintentar ya.
+
+Si Gmail rechaza el usuario o la contraseña: la cuenta debe tener la verificación en dos pasos activa y `SMTP_PASSWORD` debe ser una contraseña de aplicación de 16 letras, sin espacios.
+
 ## Publicar las imágenes
 
 El workflow `.github/workflows/docker-publish.yml` construye y publica `sst-web`, `sst-api` y `sst-init` en Docker Hub en cada push a `main` (etiquetas `latest` y el SHA del commit). Necesita en GitHub:

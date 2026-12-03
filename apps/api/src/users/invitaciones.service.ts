@@ -52,6 +52,7 @@ export class InvitacionesService {
 
     const token = nuevoToken();
     const expiraAt = this.vencimiento();
+    let invitacionId = '';
     const user = await this.prisma.$transaction(async (tx) => {
       const creado = await tx.user.create({
         data: {
@@ -69,14 +70,16 @@ export class InvitacionesService {
         },
         select: userSelect,
       });
-      await tx.invitacionUsuario.create({
+      const invitacion = await tx.invitacionUsuario.create({
         data: {
           userId: creado.id,
           tokenHash: sha256(token),
           expiresAt: expiraAt,
           invitadoPorId: actor.id,
         },
+        select: { id: true },
       });
+      invitacionId = invitacion.id;
       await this.historial.record(
         {
           entidad: 'USUARIO',
@@ -95,7 +98,7 @@ export class InvitacionesService {
       );
       return creado;
     });
-    return this.enviar(toDto(user), token, expiraAt, actor.id);
+    return this.enviar(toDto(user), token, expiraAt, actor.id, invitacionId);
   }
 
   /** Sends a new link and voids the previous ones (lost email or expired link). */
@@ -112,20 +115,22 @@ export class InvitacionesService {
 
     const token = nuevoToken();
     const expiraAt = this.vencimiento();
-    await this.prisma.$transaction(async (tx) => {
+    const invitacionId = await this.prisma.$transaction(async (tx) => {
       await tx.invitacionUsuario.updateMany({
         where: { userId, usadaAt: null, revocadaAt: null },
         data: { revocadaAt: new Date() },
       });
-      await tx.invitacionUsuario.create({
+      const invitacion = await tx.invitacionUsuario.create({
         data: { userId, tokenHash: sha256(token), expiresAt: expiraAt, invitadoPorId: actor.id },
+        select: { id: true },
       });
       await this.historial.record(
         { entidad: 'USUARIO', entidadId: userId, tipo: 'INVITACION_REENVIADA', userId: actor.id },
         tx,
       );
+      return invitacion.id;
     });
-    return this.enviar(toDto(user), token, expiraAt, actor.id);
+    return this.enviar(toDto(user), token, expiraAt, actor.id, invitacionId);
   }
 
   private async enviar(
@@ -133,13 +138,15 @@ export class InvitacionesService {
     token: string,
     expiraAt: Date,
     actorId: string,
+    invitacionId: string,
   ): Promise<InvitacionResultadoDto> {
     const enlace = enlaceActivacion(this.config.get<string>('PUBLIC_URL') ?? '', token);
     const autor = await this.prisma.user.findUnique({
       where: { id: actorId },
       select: { nombre: true },
     });
-    const correoEnviado = await this.mail.enviar(
+    // Queued: if the mail server fails now, it is retried automatically until delivered.
+    const envio = await this.mail.enviar(
       correoInvitacion({
         to: user.email,
         nombre: user.nombre,
@@ -147,12 +154,14 @@ export class InvitacionesService {
         enlace,
         expiraAt,
       }),
+      { tipo: 'INVITACION', invitacionId },
     );
     return {
       user,
-      correoEnviado,
-      // Only when the email did not go out, so the link can be shared another way.
-      enlace: correoEnviado ? null : enlace,
+      correoEnviado: envio.enviado,
+      errorCorreo: envio.error,
+      // Only when the email did not go out yet, so the link can also be shared another way.
+      enlace: envio.enviado ? null : enlace,
       expiraAt: expiraAt.toISOString(),
     };
   }

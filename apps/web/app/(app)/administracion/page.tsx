@@ -1,7 +1,8 @@
 'use client';
 
-import { Building2, Users } from 'lucide-react';
+import { Building2, Mail, Users } from 'lucide-react';
 import { useState } from 'react';
+import { AdminCorreo } from '@/components/app/admin-correo';
 import { AdminSedes } from '@/components/app/admin-sedes';
 import { AdminUsuarios } from '@/components/app/admin-usuarios';
 import { TituloPagina } from '@/components/ui/brand';
@@ -12,6 +13,7 @@ import { cn } from '@/lib/cn';
 const PESTANAS = [
   { id: 'usuarios', label: 'Usuarios', icon: Users },
   { id: 'sedes', label: 'Sedes y áreas', icon: Building2 },
+  { id: 'correo', label: 'Correo', icon: Mail },
 ] as const;
 
 export default function AdministracionPage() {
@@ -28,10 +30,14 @@ export default function AdministracionPage() {
 
   return (
     <>
-      <TituloPagina kicker="Administración" titulo="Usuarios y sedes">
+      <TituloPagina kicker="Administración" titulo="Usuarios, sedes y correo">
         Gestiona quién ingresa a la app y las sedes y áreas donde se audita e inspecciona.
       </TituloPagina>
-      <div role="tablist" aria-label="Secciones de administración" className="mb-6 flex gap-2">
+      <div
+        role="tablist"
+        aria-label="Secciones de administración"
+        className="mb-6 flex flex-wrap gap-2"
+      >
         {PESTANAS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -54,7 +60,9 @@ export default function AdministracionPage() {
         ))}
       </div>
       <div role="tabpanel" id={`panel-${pestana}`} aria-labelledby={`tab-${pestana}`}>
-        {pestana === 'usuarios' ? <AdminUsuarios /> : <AdminSedes />}
+        {pestana === 'usuarios' && <AdminUsuarios />}
+        {pestana === 'sedes' && <AdminSedes />}
+        {pestana === 'correo' && <AdminCorreo />}
       </div>
     </>
   );

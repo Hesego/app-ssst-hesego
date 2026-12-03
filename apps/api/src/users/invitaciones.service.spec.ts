@@ -55,7 +55,8 @@ describe('InvitacionesService', () => {
   beforeEach(() => {
     prisma = createPrismaMock();
     historial = { record: jest.fn() };
-    mail = { enviar: jest.fn().mockResolvedValue(true) };
+    mail = { enviar: jest.fn().mockResolvedValue({ enviado: true, error: null }) };
+    prisma.invitacionUsuario.create.mockResolvedValue({ id: 'inv-1' });
     service = new InvitacionesService(
       asPrismaService(prisma),
       historial as unknown as HistorialService,
@@ -110,11 +111,16 @@ describe('InvitacionesService', () => {
     });
 
     it('returns the link to share another way when the email does not go out', async () => {
-      mail.enviar.mockResolvedValue(false);
+      mail.enviar.mockResolvedValue({ enviado: false, error: 'sin red' });
 
       const resultado = await service.invitar(input(), AUDITOR);
 
       expect(resultado.correoEnviado).toBe(false);
+      expect(resultado.errorCorreo).toBe('sin red');
+      expect(mail.enviar).toHaveBeenCalledWith(expect.anything(), {
+        tipo: 'INVITACION',
+        invitacionId: 'inv-1',
+      });
       expect(resultado.enlace).toMatch(/^https:\/\/sst\.test\/activar#token=[\w-]{43}$/);
     });
 

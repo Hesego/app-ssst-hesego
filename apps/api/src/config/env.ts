@@ -71,6 +71,24 @@ export const envSchema = z
         });
       }
     }
+    // Email is not optional in production: invitations depend on it.
+    if (!env.MAIL_ENABLED) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['MAIL_ENABLED'],
+        message:
+          'Email must be on in production (SST_MAIL_ENABLED=true): invitations and alerts depend on it.',
+      });
+    }
+    for (const key of ['SMTP_USER', 'SMTP_PASSWORD'] as const) {
+      if (!env[key]?.trim()) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [key],
+          message: `${key} is required in production to send email.`,
+        });
+      }
+    }
     if (env.JWT_ACCESS_SECRET === env.JWT_REFRESH_SECRET) {
       ctx.addIssue({
         code: 'custom',

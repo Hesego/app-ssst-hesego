@@ -153,6 +153,8 @@ model InvitacionUsuario {
   invitadoPor   User      @relation("InvitacionAutor", fields: [invitadoPorId], references: [id])
   createdAt     DateTime  @default(now()) @map("created_at")
 
+  correos CorreoSaliente[]
+
   @@index([userId])
   @@map("invitacion_usuario")
 }
@@ -559,6 +561,30 @@ model HistorialEvento {
   @@index([entidad, entidadId])
   @@index([hallazgoId])
   @@map("historial_evento")
+}
+
+/// Outgoing mail queue: every email is stored first and retried until the mail server takes it.
+/// The body is cleared once sent (an invitation carries a one-time link).
+model CorreoSaliente {
+  id               String             @id @default(uuid(7)) @db.Uuid
+  tipo             String
+  para             String
+  asunto           String
+  texto            String?
+  html             String?
+  /// Invitation emails stop retrying once the invitation is used, revoked or expired.
+  invitacionId     String?            @map("invitacion_id") @db.Uuid
+  invitacion       InvitacionUsuario? @relation(fields: [invitacionId], references: [id])
+  intentos         Int                @default(0)
+  ultimoError      String?            @map("ultimo_error")
+  proximoIntentoAt DateTime           @default(now()) @map("proximo_intento_at")
+  enviadoAt        DateTime?          @map("enviado_at")
+  /// Set when it is no longer worth retrying (invitation closed, or 72 h of failures).
+  abandonadoAt     DateTime?          @map("abandonado_at")
+  createdAt        DateTime           @default(now()) @map("created_at")
+
+  @@index([enviadoAt, abandonadoAt, proximoIntentoAt])
+  @@map("correo_saliente")
 }
 
 model Alerta {

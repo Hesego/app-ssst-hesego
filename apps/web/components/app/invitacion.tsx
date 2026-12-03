@@ -24,11 +24,19 @@ export function ResultadoInvitacion({ resultado }: { resultado: InvitacionResult
     );
   }
   return (
-    <Aviso titulo="No pudimos enviar el correo">
+    <Aviso titulo="El correo aún no sale: lo seguimos intentando">
       <p>
-        {resultado.user.nombre} quedó registrado, pero el correo no salió. Copia este enlace y
-        envíaselo por otro medio, por ejemplo por WhatsApp. Sirve una sola vez y vence el {vence}.
+        {resultado.user.nombre} quedó registrado. El correo a{' '}
+        <strong>{resultado.user.email}</strong> quedó en cola y el sistema lo reintenta solo cada
+        pocos minutos hasta que el servidor de correo lo acepte. Si lo necesitas ya, copia este
+        enlace y envíaselo por otro medio, por ejemplo por WhatsApp. Sirve una sola vez y vence el{' '}
+        {vence}.
       </p>
+      {resultado.errorCorreo && (
+        <p className="mt-2 text-base">
+          <strong>Motivo:</strong> {resultado.errorCorreo}
+        </p>
+      )}
       <CopiarEnlace enlace={resultado.enlace} />
     </Aviso>
   );

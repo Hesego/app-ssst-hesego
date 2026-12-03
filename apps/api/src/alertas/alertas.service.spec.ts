@@ -35,7 +35,7 @@ describe('AlertasService', () => {
 
   beforeEach(() => {
     prisma = createPrismaMock();
-    mail = { enviar: jest.fn().mockResolvedValue(false) };
+    mail = { enviar: jest.fn().mockResolvedValue({ enviado: false, error: 'off' }) };
     const p = asPrismaService(prisma);
     service = new TestAlertasService(
       p,
@@ -66,7 +66,9 @@ describe('AlertasService', () => {
       expect(prisma.historialEvento.create).toHaveBeenCalledWith({
         data: expect.objectContaining({ tipo: 'ACCION_VENCIDA', accionId: 'a1', userId: null }),
       });
-      expect(mail.enviar).toHaveBeenCalledWith(expect.objectContaining({ to: RESP.email }));
+      expect(mail.enviar).toHaveBeenCalledWith(expect.objectContaining({ to: RESP.email }), {
+        tipo: 'ACCION_VENCIDA',
+      });
     });
 
     it('does not alert twice: skips actions already notified or taken by a concurrent run', async () => {

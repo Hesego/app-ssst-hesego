@@ -144,11 +144,16 @@ export class AlertasService {
         resultado.vencidas += 1;
         if (
           accion.responsable.activo &&
-          (await this.mail.enviar({
-            to: accion.responsable.email,
-            subject: `Acción vencida del hallazgo ${codigo}`,
-            text: `Hola, ${accion.responsable.nombre}.\n\nLa acción "${accion.descripcion}" venció el ${fechaLimite}. Ingresa a la app SST Hesego, registra la evidencia y márcala como ejecutada.\n`,
-          }))
+          (
+            await this.mail.enviar(
+              {
+                to: accion.responsable.email,
+                subject: `Acción vencida del hallazgo ${codigo}`,
+                text: `Hola, ${accion.responsable.nombre}.\n\nLa acción "${accion.descripcion}" venció el ${fechaLimite}. Ingresa a la app SST Hesego, registra la evidencia y márcala como ejecutada.\n`,
+              },
+              { tipo: 'ACCION_VENCIDA' },
+            )
+          ).enviado
         ) {
           resultado.correos += 1;
         }
