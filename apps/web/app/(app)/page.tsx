@@ -124,7 +124,7 @@ export default function PanelPage() {
                   href={`/hallazgos/${a.hallazgoId}`}
                   className="flex flex-wrap items-center gap-4"
                 >
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 basis-64">
                     <p className="font-bold">{a.descripcion}</p>
                     <p className="mt-1 flex items-center gap-2 text-sm text-metadatos">
                       <CalendarClock aria-hidden="true" className="h-4 w-4" strokeWidth={2} />

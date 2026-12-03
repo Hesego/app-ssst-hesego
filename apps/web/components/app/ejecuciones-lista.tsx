@@ -118,7 +118,7 @@ export function EjecucionesLista({ tipo, puedeCrear }: { tipo: TipoFormato; pued
                     </Chip>
                   </div>
                   <div className="mt-auto">
-                    <div className="mb-2 flex justify-between text-sm text-texto-secundario">
+                    <div className="mb-2 flex flex-wrap justify-between gap-x-4 text-sm text-texto-secundario">
                       <span>
                         {e.progreso.respondidos} de {e.progreso.total} criterios
                       </span>

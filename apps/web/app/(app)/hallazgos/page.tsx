@@ -264,7 +264,7 @@ export default function HallazgosPage() {
                           <span className="cifra text-2xl text-teal-profundo">{h.codigo}</span>
                           <EstadoHallazgo estado={h.estado} />
                         </div>
-                        <p className="mt-2 font-bold">{h.descripcion}</p>
+                        <p className="mt-2 line-clamp-3 font-bold">{h.descripcion}</p>
                         <p className="mt-1 text-sm text-metadatos">
                           {h.item.clave} · {textoUbicacion(h.sede, h.area)} · {h.ejecucion.codigo}
                         </p>

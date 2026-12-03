@@ -184,11 +184,11 @@ function BloqueEditor({
             </Boton>
           </form>
         ) : (
-          <h2 className="titular flex-1 text-xl">{bloque.titulo}</h2>
+          <h2 className="titular min-w-0 flex-1 basis-48 text-xl">{bloque.titulo}</h2>
         )}
         <Chip>{bloque.clave}</Chip>
         {editable && !editandoTitulo && (
-          <div className="flex gap-1">
+          <div className="ml-auto flex gap-1">
             <IconoBoton
               etiqueta="Editar título"
               onClick={() => setEditandoTitulo(true)}
@@ -297,7 +297,7 @@ function CriterioFila({
   return (
     <li className="flex flex-wrap items-start gap-3 py-4">
       <span className="cifra w-8 pt-0.5 text-lg text-metadatos">{criterio.orden}</span>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-56">
         <p className="font-bold leading-snug">{criterio.texto}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <Chip>{criterio.clave}</Chip>
@@ -316,7 +316,7 @@ function CriterioFila({
         )}
       </div>
       {editable && (
-        <div className="flex gap-1">
+        <div className="ml-auto flex gap-1">
           <IconoBoton etiqueta="Editar criterio" onClick={() => setEditando(true)} icono={Pencil} />
           <IconoBoton
             etiqueta="Subir criterio"

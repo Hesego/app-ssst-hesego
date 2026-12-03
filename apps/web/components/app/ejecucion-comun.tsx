@@ -210,7 +210,7 @@ export function Finalizar({ ejecucion }: { ejecucion: EjecucionDetalleDto }) {
   );
   return (
     <Tarjeta acento="verde" className="flex flex-wrap items-center justify-between gap-4 p-5 pt-6">
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-64">
         <p className="titular text-xl">Finalizar {singular}</p>
         <p className="mt-1 text-texto-secundario">
           {pendientes > 0

@@ -8,7 +8,7 @@ import {
 } from '@hesego/shared';
 import { CheckCircle2, FilePlus2, History, Scale, TriangleAlert, Undo2 } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ReglaColor } from '@/components/ui/brand';
 import { Boton } from '@/components/ui/button';
 import { Tarjeta } from '@/components/ui/card';
@@ -36,6 +36,14 @@ import { SelectorResponsable } from './selector-responsable';
 export function AuditoriaDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDto }) {
   const { tieneRol, user } = useAuth();
   const [bloqueId, setBloqueId] = useState(ejecucion.bloques[0]?.id);
+  const seccionRef = useRef<HTMLElement>(null);
+  const elegirBloque = (id: string) => {
+    setBloqueId(id);
+    // Phones and tablets: the blocks sit above the content, so take the person to it.
+    if (window.matchMedia('(max-width: 1023px)').matches) {
+      seccionRef.current?.scrollIntoView({ block: 'start' });
+    }
+  };
   const bloque = ejecucion.bloques.find((b) => b.id === bloqueId) ?? ejecucion.bloques[0];
   const finalizada = ejecucion.estado !== 'EN_CURSO';
   // The audited person sees the audit but does not fill it in.
@@ -112,22 +120,25 @@ export function AuditoriaDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDto
       )}
 
       <div className="grid gap-8 lg:grid-cols-[300px_1fr]">
-        <nav aria-label="Bloques de la auditoría" className="lg:sticky lg:top-6 lg:self-start">
-          <ol className="flex flex-col gap-2">
+        <nav
+          aria-label="Bloques de la auditoría"
+          className="-mx-4 min-w-0 overflow-x-auto px-4 pb-1 lg:sticky lg:top-6 lg:mx-0 lg:self-start lg:overflow-visible lg:px-0 lg:pb-0"
+        >
+          <ol className="flex gap-2 lg:flex-col">
             {ejecucion.bloques.map((b) => {
               const activo = b.id === bloque?.id;
               const completo = b.progreso.total > 0 && b.progreso.respondidos === b.progreso.total;
               return (
-                <li key={b.id}>
+                <li key={b.id} className="w-64 shrink-0 lg:w-auto">
                   <button
                     type="button"
-                    onClick={() => setBloqueId(b.id)}
+                    onClick={() => elegirBloque(b.id)}
                     aria-current={activo ? 'step' : undefined}
                     className={cn(
-                      'flex w-full items-start gap-3 rounded-xl border-[1.5px] p-3 text-left',
+                      'flex h-full w-full items-start gap-3 rounded-xl border-[1.5px] p-3 text-left',
                       activo
                         ? 'border-teal-profundo bg-blanco'
-                        : 'border-transparent hover:bg-blanco',
+                        : 'border-linea bg-blanco/60 hover:bg-blanco lg:border-transparent lg:bg-transparent',
                     )}
                   >
                     <NumeroSeccion numero={b.orden} activo={activo} />
@@ -159,7 +170,11 @@ export function AuditoriaDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDto
         </nav>
 
         {bloque && (
-          <section aria-labelledby="bloque-actual" className="flex min-w-0 flex-col gap-5">
+          <section
+            ref={seccionRef}
+            aria-labelledby="bloque-actual"
+            className="flex min-w-0 scroll-mt-4 flex-col gap-5"
+          >
             <div className="flex items-center gap-3">
               <NumeroSeccion numero={bloque.orden} activo />
               <h2 id="bloque-actual" className="titular text-2xl">
@@ -224,7 +239,7 @@ function CriterioAuditoria({
     return (
       <Tarjeta acento="ninguno" className="border-dashed p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 basis-64">
             <Chip>No aplica en esta auditoría</Chip>
             <p className="mt-3 text-texto-secundario line-through decoration-linea">
               {criterio.texto}

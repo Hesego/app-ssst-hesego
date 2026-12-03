@@ -60,7 +60,6 @@ function CopiarEnlace({ enlace }: { enlace: string }) {
         value={enlace}
         aria-label="Enlace para crear la contraseña"
         onFocus={(e) => e.currentTarget.select()}
-        className="text-sm"
       />
       <Boton
         type="button"

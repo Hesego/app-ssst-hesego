@@ -83,7 +83,7 @@ export function AlertasMenu() {
       {abierto && (
         <div
           id={panelId}
-          className="absolute right-0 z-30 mt-2 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-[var(--radius-tarjeta)] border-[1.5px] border-linea bg-blanco shadow-[0_12px_32px_-12px_rgb(14_74_87/0.35)]"
+          className="fixed inset-x-4 top-28 z-30 overflow-hidden sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 rounded-[var(--radius-tarjeta)] border-[1.5px] border-linea bg-blanco shadow-[0_12px_32px_-12px_rgb(14_74_87/0.35)]"
         >
           <div className="flex items-center justify-between gap-3 border-b-[1.5px] border-linea px-4 py-3">
             <p className="etiqueta text-sm text-ink">Alertas</p>
