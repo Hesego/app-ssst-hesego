@@ -139,6 +139,7 @@ function RegistrarAuditado({
           nombre,
           cargo: cargo || null,
           role: 'AUDITADO',
+          puedeValidarNormas: false,
           sedeId: ubicacion.sedeId,
           areaId: ubicacion.areaId || null,
         } satisfies InvitarUsuarioInput,

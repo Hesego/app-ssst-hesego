@@ -59,6 +59,9 @@ export class InvitacionesService {
           nombre: input.nombre,
           cargo: input.cargo,
           role: input.role,
+          // Only administrators grant it, and only auditors can hold it (also a DB check).
+          puedeValidarNormas:
+            actor.role === 'ADMIN' && input.role === 'AUDITOR' && input.puedeValidarNormas,
           sedeId: input.sedeId,
           areaId: input.areaId,
           estadoCuenta: 'INVITADO',

@@ -32,6 +32,7 @@ import {
 import { Evidencias } from './evidencias';
 import { NormaMarcoLegal } from './marco-legal';
 import { RespuestaBotones } from './respuesta-botones';
+import { QUERY_AUDITADOS } from './selector-auditado';
 
 /** Legal audit, desktop layout: blocks with progress on the left, requirements with their expected evidence on the right. */
 export function AuditoriaDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDto }) {
@@ -202,10 +203,10 @@ function CriterioAuditoria({
   const r = criterio.respuesta;
   const [observaciones, setObservaciones] = useState(r?.observaciones ?? '');
   const [responsableId, setResponsableId] = useState(r?.responsable?.id ?? '');
-  // Same query (and cache) as the action assignment picker.
+  // Only people with role AUDITADO answer for a requirement (same list as the audited picker).
   const usuarios = useQuery({
-    queryKey: ['users'],
-    queryFn: () => api<UserDto[]>('/users'),
+    queryKey: QUERY_AUDITADOS,
+    queryFn: () => api<UserDto[]>('/users?role=AUDITADO'),
     enabled: enCurso,
   });
 
@@ -299,7 +300,9 @@ function CriterioAuditoria({
               ayuda={
                 r?.responsableTexto && !r.responsable
                   ? `Antes se escribió a mano: “${r.responsableTexto}”. Elige a la persona registrada.`
-                  : undefined
+                  : enCurso && usuarios.data?.length === 0
+                    ? 'Aún no hay personas con rol Auditado. Regístralas desde “Crear auditoría” o pídeselo al administrador.'
+                    : undefined
               }
               error={usuarios.error?.message}
             >

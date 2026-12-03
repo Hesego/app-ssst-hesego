@@ -109,6 +109,8 @@ export const invitarUsuarioSchema = z.object({
   nombre: nombreSchema,
   cargo: optionalText(120, 'El cargo'),
   role: roleSchema.default('AUDITADO'),
+  /** Only an administrator inviting an auditor can grant it; otherwise it is stored as false. */
+  puedeValidarNormas: z.boolean().default(false),
   sedeId: z.uuid({ error: 'Elige la sede de la persona.' }),
   /** Optional; when present it must belong to the chosen site. */
   areaId: z

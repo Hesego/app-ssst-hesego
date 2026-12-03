@@ -22,6 +22,7 @@ const input = (overrides: Partial<InvitarUsuarioInput> = {}): InvitarUsuarioInpu
   nombre: 'Ana Gómez',
   cargo: null,
   role: 'AUDITADO',
+  puedeValidarNormas: false,
   sedeId: 'sede-1',
   areaId: null,
   ...overrides,
@@ -127,10 +128,19 @@ describe('InvitacionesService', () => {
       expect(prisma.user.create).not.toHaveBeenCalled();
     });
 
-    it('an administrator may register an auditor', async () => {
-      await service.invitar(input({ role: 'AUDITOR' }), ADMIN);
+    it('an administrator may register an auditor who validates norms', async () => {
+      await service.invitar(input({ role: 'AUDITOR', puedeValidarNormas: true }), ADMIN);
       expect(prisma.user.create).toHaveBeenCalledWith(
-        expect.objectContaining({ data: expect.objectContaining({ role: 'AUDITOR' }) }),
+        expect.objectContaining({
+          data: expect.objectContaining({ role: 'AUDITOR', puedeValidarNormas: true }),
+        }),
+      );
+    });
+
+    it('never grants the norm-validation privilege to an audited person', async () => {
+      await service.invitar(input({ puedeValidarNormas: true }), ADMIN);
+      expect(prisma.user.create).toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ puedeValidarNormas: false }) }),
       );
     });
 

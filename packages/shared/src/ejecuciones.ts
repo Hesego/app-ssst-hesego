@@ -144,7 +144,7 @@ export const responderSchema = z.object({
   valor: z.enum(['SI', 'NO', 'NA'], { error: 'Elige SI, NO o N/A.' }),
   observaciones: textoOpcional(2000),
   textoAbierto: textoOpcional(1000),
-  /** "Responsable" of a legal requirement: a registered user (never free text). */
+  /** "Responsable" of a legal requirement: a registered user with role AUDITADO (never free text). */
   responsableId: z
     .uuid({ error: 'Elige un responsable de la lista.' })
     .optional()

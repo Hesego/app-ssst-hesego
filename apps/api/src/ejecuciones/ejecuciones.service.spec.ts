@@ -258,7 +258,7 @@ describe('EjecucionesService', () => {
       expect(data).not.toHaveProperty('responsableTexto');
     });
 
-    it('rejects a responsible who is not a registered, active user', async () => {
+    it('rejects a responsible who is not a registered, active user with role AUDITADO', async () => {
       prisma.respuesta.findUnique.mockResolvedValue(null);
       prisma.user.findFirst.mockResolvedValue(null);
 
@@ -270,6 +270,11 @@ describe('EjecucionesService', () => {
           INSP,
         ),
       ).rejects.toThrow(new BadRequestException(RESPONSABLE_INVALIDO));
+      expect(prisma.user.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 'nadie', role: 'AUDITADO', activo: true, deletedAt: null },
+        }),
+      );
       expect(prisma.respuesta.create).not.toHaveBeenCalled();
     });
 

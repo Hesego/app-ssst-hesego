@@ -51,7 +51,7 @@ export const CRITERIO_YA_RESPONDIDO =
 export const AUDITADO_INVALIDO =
   'La persona auditada debe estar registrada con rol Auditado y activa. Elígela de la lista o regístrala.';
 export const RESPONSABLE_INVALIDO =
-  'El responsable debe ser un usuario registrado y activo. Elígelo de la lista.';
+  'El responsable debe ser una persona registrada con rol Auditado y activa. Elígela de la lista.';
 export const SIN_PERMISO_AJUSTES =
   'Solo un administrador o un auditor puede ajustar los criterios de una auditoría.';
 
@@ -313,7 +313,7 @@ export class EjecucionesService {
 
       if (input.responsableId) {
         const responsable = await tx.user.findFirst({
-          where: { id: input.responsableId, activo: true, deletedAt: null },
+          where: { id: input.responsableId, role: 'AUDITADO', activo: true, deletedAt: null },
           select: { id: true },
         });
         if (!responsable) throw new BadRequestException(RESPONSABLE_INVALIDO);

@@ -5,6 +5,7 @@ import {
   PASSWORD_MIN_LENGTH,
   Role,
   roleLabel,
+  type InvitacionResultadoDto,
   type UserDto,
 } from '@hesego/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -20,7 +21,7 @@ import { useAuth } from '@/lib/auth';
 import { formatoFechaHora } from '@/lib/format';
 import { textoUbicacion } from '@/lib/ubicacion';
 import { CamposUbicacion } from './campos-ubicacion';
-import { ReenviarInvitacion } from './invitacion';
+import { ReenviarInvitacion, ResultadoInvitacion } from './invitacion';
 
 const ROLES = Object.values(Role);
 
@@ -83,24 +84,49 @@ function CrearUsuario({ onCerrar }: { onCerrar: () => void }) {
     areaId: '',
     password: '',
   });
+  // By invitation the person sets their own password: nobody else ever knows it.
+  const [metodo, setMetodo] = useState<'invitacion' | 'contrasena'>('invitacion');
+  const [invitado, setInvitado] = useState<InvitacionResultadoDto | null>(null);
   const crear = useMutation({
-    mutationFn: () =>
-      api<UserDto>('/users', {
-        method: 'POST',
-        body: {
-          ...v,
-          cargo: v.cargo || null,
-          puedeValidarNormas: v.role === 'AUDITOR' && v.puedeValidarNormas,
-        },
-      }),
-    onSuccess: () => {
+    mutationFn: async () => {
+      const datos = {
+        email: v.email,
+        nombre: v.nombre,
+        cargo: v.cargo || null,
+        role: v.role,
+        puedeValidarNormas: v.role === 'AUDITOR' && v.puedeValidarNormas,
+        sedeId: v.sedeId,
+        areaId: v.areaId,
+      };
+      if (metodo === 'invitacion') {
+        return api<InvitacionResultadoDto>('/users/invitaciones', { method: 'POST', body: datos });
+      }
+      await api<UserDto>('/users', { method: 'POST', body: { ...datos, password: v.password } });
+      return null;
+    },
+    onSuccess: (resultado) => {
       invalidar();
-      onCerrar();
+      if (resultado) setInvitado(resultado);
+      else onCerrar();
     },
   });
   const set = (k: Exclude<keyof typeof v, 'puedeValidarNormas'>, value: string) =>
     setV((s) => ({ ...s, [k]: value }));
   const err = (campo: string) => errorDeCampo(crear.error, campo);
+
+  if (invitado) {
+    return (
+      <Tarjeta acento="verde" className="flex flex-col gap-4 p-5 pt-6">
+        <p className="titular text-xl">Usuario registrado</p>
+        <ResultadoInvitacion resultado={invitado} />
+        <div>
+          <Boton type="button" variante="secundario" onClick={onCerrar}>
+            Listo
+          </Boton>
+        </div>
+      </Tarjeta>
+    );
+  }
 
   return (
     <Tarjeta acento="naranja" className="p-5 pt-6">
@@ -155,23 +181,53 @@ function CrearUsuario({ onCerrar }: { onCerrar: () => void }) {
           errorSede={err('sedeId')}
           errorArea={err('areaId')}
         />
-        <Campo
-          etiqueta="Contraseña temporal"
-          ayuda={`Mínimo ${PASSWORD_MIN_LENGTH} caracteres. Compártela por un canal privado; el colaborador puede cambiarla en “Mi cuenta”.`}
-          error={err('password')}
-        >
-          {(p) => (
-            <Entrada
-              {...p}
-              type="password"
-              autoComplete="new-password"
-              value={v.password}
-              onChange={(e) => set('password', e.target.value)}
-              minLength={PASSWORD_MIN_LENGTH}
-              required
+        <fieldset className="flex flex-col gap-2 md:col-span-2">
+          <legend className="etiqueta mb-1 text-xs text-texto-secundario">Contraseña</legend>
+          <label className="flex items-start gap-2">
+            <input
+              type="radio"
+              name="metodo"
+              className="mt-1.5 h-4 w-4 accent-teal-profundo"
+              checked={metodo === 'invitacion'}
+              onChange={() => setMetodo('invitacion')}
             />
-          )}
-        </Campo>
+            <span>
+              Enviar invitación por correo{' '}
+              <span className="text-metadatos">
+                (recomendado: la persona crea su propia contraseña)
+              </span>
+            </span>
+          </label>
+          <label className="flex items-start gap-2">
+            <input
+              type="radio"
+              name="metodo"
+              className="mt-1.5 h-4 w-4 accent-teal-profundo"
+              checked={metodo === 'contrasena'}
+              onChange={() => setMetodo('contrasena')}
+            />
+            <span>Definir una contraseña temporal</span>
+          </label>
+        </fieldset>
+        {metodo === 'contrasena' && (
+          <Campo
+            etiqueta="Contraseña temporal"
+            ayuda={`Mínimo ${PASSWORD_MIN_LENGTH} caracteres. Compártela por un canal privado; el colaborador puede cambiarla en “Mi cuenta”.`}
+            error={err('password')}
+          >
+            {(p) => (
+              <Entrada
+                {...p}
+                type="password"
+                autoComplete="new-password"
+                value={v.password}
+                onChange={(e) => set('password', e.target.value)}
+                minLength={PASSWORD_MIN_LENGTH}
+                required
+              />
+            )}
+          </Campo>
+        )}
         {crear.error && !Object.keys(v).some((k) => err(k)) && (
           <div className="md:col-span-2">
             <Aviso tono="error">{crear.error.message}</Aviso>
@@ -179,7 +235,7 @@ function CrearUsuario({ onCerrar }: { onCerrar: () => void }) {
         )}
         <div className="flex flex-wrap gap-3 md:col-span-2">
           <Boton type="submit" cargando={crear.isPending}>
-            Crear usuario
+            {metodo === 'invitacion' ? 'Crear y enviar invitación' : 'Crear usuario'}
           </Boton>
           <Boton type="button" variante="fantasma" onClick={onCerrar}>
             Cancelar
