@@ -44,6 +44,8 @@ export const envSchema = z
     ALERTAS_CRON: z.string().default('0 6 * * *'),
     /** Days before the deadline that trigger the "por vencer" alert. */
     ALERTAS_DIAS_AVISO: z.coerce.number().int().min(0).max(30).default(2),
+    /** Hours an invitation link stays valid. */
+    INVITACION_TTL_HORAS: z.coerce.number().int().min(1).max(720).default(72),
     MAIL_ENABLED: z
       .enum(['true', 'false'])
       .default('false')

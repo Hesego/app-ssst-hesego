@@ -3,14 +3,19 @@ import { ConfigService } from '@nestjs/config';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
+  activarCuentaSchema,
   changePasswordSchema,
   loginSchema,
+  tokenInvitacionSchema,
+  type ActivarCuentaInput,
   type AuthUser,
   type ChangePasswordInput,
+  type InvitacionInfoDto,
   type LoginInput,
   type LoginResponse,
 } from '@hesego/shared';
 import type { CookieOptions, Request, Response } from 'express';
+import { z } from 'zod';
 import { API_PREFIX } from '../app.constants';
 import { ApiZodBody, ZodValidationPipe } from '../common/validation';
 import { AuthService, type SessionTokens } from './auth.service';
@@ -56,6 +61,40 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<LoginResponse> {
     const session = await this.auth.login(body.email, body.password, req.headers['user-agent']);
+    return this.respond(res, session);
+  }
+
+  // The token goes in the body, never in the URL, so it does not end up in access logs.
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('invitacion')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Datos de la invitación (nombre y correo) antes de crear la contraseña',
+  })
+  invitacion(
+    @Body(new ZodValidationPipe(z.object({ token: tokenInvitacionSchema })))
+    body: {
+      token: string;
+    },
+  ): Promise<InvitacionInfoDto> {
+    return this.auth.infoInvitacion(body.token);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Post('activar')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'La persona invitada crea su contraseña con el enlace del correo e inicia sesión',
+  })
+  @ApiZodBody(activarCuentaSchema)
+  async activar(
+    @Body(new ZodValidationPipe(activarCuentaSchema)) body: ActivarCuentaInput,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<LoginResponse> {
+    const session = await this.auth.activar(body.token, body.password, req.headers['user-agent']);
     return this.respond(res, session);
   }
 

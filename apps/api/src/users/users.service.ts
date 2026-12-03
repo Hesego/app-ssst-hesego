@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import type { CreateUserInput, ListQuery, UpdateUserInput, UserDto } from '@hesego/shared';
+import type { CreateUserInput, ListUsersQuery, UpdateUserInput, UserDto } from '@hesego/shared';
 import { AuthService } from '../auth/auth.service';
 import { PasswordService } from '../auth/password.service';
 import { Prisma } from '../generated/prisma/client';
@@ -23,7 +23,7 @@ export const SOLO_AUDITOR_VALIDA =
 export const LAST_ADMIN =
   'Debe quedar al menos un administrador activo. Asigna el rol a otra persona antes de hacer este cambio.';
 
-const userSelect = {
+export const userSelect = {
   id: true,
   email: true,
   nombre: true,
@@ -42,7 +42,7 @@ const userSelect = {
 
 type UserRow = Prisma.UserGetPayload<{ select: typeof userSelect }>;
 
-const toDto = (u: UserRow): UserDto => ({
+export const toDto = (u: UserRow): UserDto => ({
   id: u.id,
   email: u.email,
   nombre: u.nombre,
@@ -68,11 +68,12 @@ export class UsersService {
     private readonly historial: HistorialService,
   ) {}
 
-  async list(query: ListQuery): Promise<UserDto[]> {
+  async list(query: ListUsersQuery): Promise<UserDto[]> {
     const users = await this.prisma.user.findMany({
       where: {
         deletedAt: null,
         ...(query.incluirInactivos ? {} : { activo: true }),
+        ...(query.role ? { role: query.role } : {}),
         ...(query.q
           ? {
               OR: [

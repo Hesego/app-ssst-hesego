@@ -31,6 +31,14 @@ export function puedeDiligenciarEjecucion(
   return actor.id === ejecucion.responsableId || ROLES_SUPERVISAN_EJECUCIONES.includes(actor.role);
 }
 
+/** Whoever can fill it in can see it; the audited person can also see it (read only). */
+export function puedeVerEjecucion(
+  actor: { id: string; role: Role },
+  ejecucion: { responsableId: string; auditadoId: string | null },
+): boolean {
+  return puedeDiligenciarEjecucion(actor, ejecucion) || actor.id === ejecucion.auditadoId;
+}
+
 // ---------------------------------------------------------------------------
 // Rules
 // ---------------------------------------------------------------------------
@@ -126,6 +134,8 @@ export const crearEjecucionSchema = z.object({
   sedeId: z.uuid({ error: 'Elige la sede.' }),
   /** Optional; when present it must belong to the chosen site. */
   areaId: z.uuid({ error: 'Elige un área válida de la sede.' }).optional().nullable(),
+  /** Registered user with role AUDITADO. If they are not in the platform, register them first. */
+  auditadoId: z.uuid({ error: 'Elige a la persona auditada o regístrala si no aparece.' }),
   observaciones: textoOpcional(2000),
 });
 export type CrearEjecucionInput = z.infer<typeof crearEjecucionSchema>;
@@ -134,7 +144,12 @@ export const responderSchema = z.object({
   valor: z.enum(['SI', 'NO', 'NA'], { error: 'Elige SI, NO o N/A.' }),
   observaciones: textoOpcional(2000),
   textoAbierto: textoOpcional(1000),
-  responsableTexto: textoOpcional(200),
+  /** "Responsable" of a legal requirement: a registered user (never free text). */
+  responsableId: z
+    .uuid({ error: 'Elige un responsable de la lista.' })
+    .optional()
+    .nullable()
+    .transform((v) => v ?? null),
 });
 export type ResponderInput = z.infer<typeof responderSchema>;
 
@@ -155,6 +170,8 @@ export interface EjecucionResumenDto {
   sede: { id: string; nombre: string };
   area: { id: string; nombre: string } | null;
   responsable: { id: string; nombre: string };
+  /** Person audited or inspected. Null only in executions created before it was required. */
+  auditado: { id: string; nombre: string; email: string } | null;
   fecha: string;
   finalizadaAt: string | null;
   progreso: Progreso;
@@ -166,6 +183,8 @@ export interface RespuestaDto {
   valor: RespuestaValor;
   observaciones: string | null;
   textoAbierto: string | null;
+  responsable: { id: string; nombre: string } | null;
+  /** Legacy free-text responsible, read only (from before registered users were required). */
   responsableTexto: string | null;
   evidencias: number;
   hallazgo: { id: string; codigo: string; estado: string } | null;

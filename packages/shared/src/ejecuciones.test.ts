@@ -5,7 +5,10 @@ import {
   calcularProgreso,
   puedeCrearEjecucion,
   puedeDiligenciarEjecucion,
+  puedeVerEjecucion,
 } from './ejecuciones';
+import { activarCuentaSchema, invitarUsuarioSchema } from './schemas';
+import { crearEjecucionSchema, responderSchema } from './ejecuciones';
 
 describe('calcularProgreso', () => {
   it('counts answers and computes compliance over SI + NO (N/A excluded)', () => {
@@ -73,5 +76,59 @@ describe('permissions', () => {
     expect(puedeDiligenciarEjecucion({ id: 'aud-2', role: 'AUDITOR' }, ejecucion)).toBe(true);
     expect(puedeDiligenciarEjecucion({ id: 'adm', role: 'ADMIN' }, ejecucion)).toBe(true);
     expect(puedeDiligenciarEjecucion({ id: 'x', role: 'AUDITADO' }, ejecucion)).toBe(false);
+  });
+});
+
+describe('puedeVerEjecucion', () => {
+  const ejecucion = { responsableId: 'aud-1', auditadoId: 'audt-1' };
+
+  it('the audited person sees their own execution; other audited users do not', () => {
+    expect(puedeVerEjecucion({ id: 'audt-1', role: 'AUDITADO' }, ejecucion)).toBe(true);
+    expect(puedeVerEjecucion({ id: 'audt-2', role: 'AUDITADO' }, ejecucion)).toBe(false);
+    expect(puedeVerEjecucion({ id: 'aud-1', role: 'AUDITOR' }, ejecucion)).toBe(true);
+  });
+});
+
+describe('registered people only', () => {
+  const base = {
+    formatoId: '0190a000-0000-7000-8000-000000000001',
+    sedeId: '0190a000-0000-7000-8000-000000000002',
+  };
+
+  it('an execution needs the audited person', () => {
+    expect(crearEjecucionSchema.safeParse(base).success).toBe(false);
+    expect(
+      crearEjecucionSchema.safeParse({
+        ...base,
+        auditadoId: '0190a000-0000-7000-8000-000000000003',
+      }).success,
+    ).toBe(true);
+  });
+
+  it('the responsible of an answer is a user id, never a free-text name', () => {
+    expect(responderSchema.safeParse({ valor: 'SI', responsableId: 'Juan Pérez' }).success).toBe(
+      false,
+    );
+    const parsed = responderSchema.parse({ valor: 'SI', responsableTexto: 'Juan Pérez' });
+    expect(parsed).not.toHaveProperty('responsableTexto');
+    expect(parsed.responsableId).toBeNull();
+  });
+
+  it('an invitation defaults to role AUDITADO and needs a site', () => {
+    const parsed = invitarUsuarioSchema.parse({
+      email: ' Ana@Hesego.co ',
+      nombre: 'Ana Gómez',
+      sedeId: base.sedeId,
+    });
+    expect(parsed).toMatchObject({ email: 'ana@hesego.co', role: 'AUDITADO', areaId: null });
+    expect(invitarUsuarioSchema.safeParse({ email: 'a@b.co', nombre: 'Ana' }).success).toBe(false);
+  });
+
+  it('activation needs a link token and a password of at least 10 characters', () => {
+    const token = 'a'.repeat(43);
+    expect(activarCuentaSchema.safeParse({ token, password: 'corta' }).success).toBe(false);
+    expect(activarCuentaSchema.safeParse({ token, password: 'una-clave-larga' }).success).toBe(
+      true,
+    );
   });
 });

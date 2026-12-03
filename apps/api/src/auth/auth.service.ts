@@ -1,8 +1,8 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import type { AuthUser, LoginResponse, Role } from '@hesego/shared';
+import type { AuthUser, InvitacionInfoDto, LoginResponse, Role } from '@hesego/shared';
 import { parseDurationSeconds } from '../config/env';
 import { HistorialService } from '../historial/historial.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -12,6 +12,9 @@ export const INVALID_CREDENTIALS =
   'Correo o contraseña incorrectos. Revisa los datos e inténtalo de nuevo.';
 export const INACTIVE_USER = 'Tu usuario está inactivo. Pide al administrador que lo active.';
 export const SESSION_EXPIRED = 'Tu sesión terminó. Ingresa de nuevo.';
+/** Same answer whether the link is unknown, expired, used or revoked. */
+export const ENLACE_INVALIDO =
+  'Este enlace ya no sirve: venció, ya se usó o se envió uno más reciente. Pide a quien te registró que te envíe una nueva invitación.';
 
 export interface AccessTokenPayload {
   sub: string;
@@ -93,6 +96,74 @@ export class AuthService {
       entidadId: user.id,
       tipo: 'SESION_INICIADA',
       userId: user.id,
+    });
+    const { session } = await this.issueSession(user, userAgent);
+    return session;
+  }
+
+  // ------------------------------------------------------------- invitations
+
+  /** Open invitation for this token, or ENLACE_INVALIDO. */
+  private async invitacionAbierta(token: string) {
+    const invitacion = await this.prisma.invitacionUsuario.findUnique({
+      where: { tokenHash: sha256(token) },
+      include: { user: true },
+    });
+    if (
+      !invitacion ||
+      invitacion.usadaAt ||
+      invitacion.revocadaAt ||
+      invitacion.expiresAt <= new Date() ||
+      invitacion.user.deletedAt ||
+      !invitacion.user.activo ||
+      invitacion.user.estadoCuenta !== 'INVITADO'
+    ) {
+      throw new BadRequestException(ENLACE_INVALIDO);
+    }
+    return invitacion;
+  }
+
+  /** Who the link is for, so the activation page can greet the person. */
+  async infoInvitacion(token: string): Promise<InvitacionInfoDto> {
+    const { user, expiresAt } = await this.invitacionAbierta(token);
+    return { nombre: user.nombre, email: user.email, expiraAt: expiresAt.toISOString() };
+  }
+
+  /**
+   * The invited person sets their password: the link is spent (only once, even with two
+   * requests at the same time), the account becomes ACTIVO and a session starts.
+   */
+  async activar(token: string, password: string, userAgent?: string): Promise<SessionTokens> {
+    const invitacion = await this.invitacionAbierta(token);
+    const passwordHash = await this.passwords.hash(password);
+    const user = await this.prisma.$transaction(async (tx) => {
+      const ahora = new Date();
+      const usada = await tx.invitacionUsuario.updateMany({
+        where: { id: invitacion.id, usadaAt: null, revocadaAt: null },
+        data: { usadaAt: ahora },
+      });
+      if (usada.count === 0) throw new BadRequestException(ENLACE_INVALIDO);
+      // Any other open link of this person stops working.
+      await tx.invitacionUsuario.updateMany({
+        where: { userId: invitacion.userId, usadaAt: null, revocadaAt: null },
+        data: { revocadaAt: ahora },
+      });
+      const activado = await tx.user.update({
+        where: { id: invitacion.userId },
+        data: { passwordHash, estadoCuenta: 'ACTIVO', lastLoginAt: ahora },
+      });
+      await this.historial.record(
+        {
+          entidad: 'USUARIO',
+          entidadId: activado.id,
+          tipo: 'CUENTA_ACTIVADA',
+          estadoAnterior: 'INVITADO',
+          estadoNuevo: 'ACTIVO',
+          userId: activado.id,
+        },
+        tx,
+      );
+      return activado;
     });
     const { session } = await this.issueSession(user, userAgent);
     return session;

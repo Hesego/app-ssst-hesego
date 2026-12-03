@@ -13,18 +13,22 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   createUserSchema,
-  listQuerySchema,
+  invitarUsuarioSchema,
+  listUsersQuerySchema,
   resetPasswordSchema,
   updateUserSchema,
   uuidSchema,
   type CreateUserInput,
-  type ListQuery,
+  type InvitacionResultadoDto,
+  type InvitarUsuarioInput,
+  type ListUsersQuery,
   type ResetPasswordInput,
   type UpdateUserInput,
   type UserDto,
 } from '@hesego/shared';
 import { CurrentUser, Roles, type RequestUser } from '../auth/decorators';
 import { ApiZodBody, ZodValidationPipe } from '../common/validation';
+import { InvitacionesService } from './invitaciones.service';
 import { UsersService } from './users.service';
 
 const idPipe = new ZodValidationPipe(uuidSchema);
@@ -33,12 +37,19 @@ const idPipe = new ZodValidationPipe(uuidSchema);
 @ApiBearerAuth()
 @Controller('users')
 export class UsersController {
-  constructor(private readonly users: UsersService) {}
+  constructor(
+    private readonly users: UsersService,
+    private readonly invitaciones: InvitacionesService,
+  ) {}
 
   @Get()
   @Roles('ADMIN', 'AUDITOR')
-  @ApiOperation({ summary: 'Lista usuarios (para gestión y para asignar acciones)' })
-  list(@Query(new ZodValidationPipe(listQuerySchema)) query: ListQuery): Promise<UserDto[]> {
+  @ApiOperation({
+    summary: 'Lista usuarios (gestión, asignar acciones y elegir auditados con role=AUDITADO)',
+  })
+  list(
+    @Query(new ZodValidationPipe(listUsersQuerySchema)) query: ListUsersQuery,
+  ): Promise<UserDto[]> {
     return this.users.list(query);
   }
 
@@ -57,6 +68,30 @@ export class UsersController {
     @CurrentUser() actor: RequestUser,
   ): Promise<UserDto> {
     return this.users.create(body, actor.id);
+  }
+
+  @Post('invitaciones')
+  @Roles('ADMIN', 'AUDITOR')
+  @ApiOperation({
+    summary:
+      'Registra a una persona y le envía por correo el enlace para crear su contraseña (un auditor solo registra auditados)',
+  })
+  @ApiZodBody(invitarUsuarioSchema)
+  invitar(
+    @Body(new ZodValidationPipe(invitarUsuarioSchema)) body: InvitarUsuarioInput,
+    @CurrentUser() actor: RequestUser,
+  ): Promise<InvitacionResultadoDto> {
+    return this.invitaciones.invitar(body, actor);
+  }
+
+  @Post(':id/invitacion')
+  @Roles('ADMIN', 'AUDITOR')
+  @ApiOperation({ summary: 'Envía una nueva invitación y anula las anteriores' })
+  reenviarInvitacion(
+    @Param('id', idPipe) id: string,
+    @CurrentUser() actor: RequestUser,
+  ): Promise<InvitacionResultadoDto> {
+    return this.invitaciones.reenviar(id, actor);
   }
 
   @Patch(':id')

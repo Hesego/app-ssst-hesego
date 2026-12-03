@@ -15,6 +15,7 @@ import {
   puedeCrearEjecucion,
   puedeDiligenciarEjecucion,
   puedeGestionarCatalogo,
+  puedeVerEjecucion,
   ReglaNegocioError,
   ROLES_SUPERVISAN_EJECUCIONES,
   type Actor,
@@ -47,6 +48,10 @@ export const CRITERIO_EXCLUIDO =
   'Este criterio está marcado como "no aplica" en esta auditoría. Vuelve a incluirlo si quieres responderlo.';
 export const CRITERIO_YA_RESPONDIDO =
   'Este criterio ya tiene respuesta. Si no aplica, márcalo como N/A en lugar de excluirlo.';
+export const AUDITADO_INVALIDO =
+  'La persona auditada debe estar registrada con rol Auditado y activa. Elígela de la lista o regístrala.';
+export const RESPONSABLE_INVALIDO =
+  'El responsable debe ser un usuario registrado y activo. Elígelo de la lista.';
 export const SIN_PERMISO_AJUSTES =
   'Solo un administrador o un auditor puede ajustar los criterios de una auditoría.';
 
@@ -65,6 +70,7 @@ const resumenInclude = {
   sede: { select: { id: true, nombre: true } },
   area: { select: { id: true, nombre: true } },
   responsable: { select: { id: true, nombre: true } },
+  auditado: { select: { id: true, nombre: true, email: true } },
   _count: { select: { hallazgos: { where: { deletedAt: null } } } },
 } satisfies Prisma.EjecucionInclude;
 
@@ -102,6 +108,12 @@ export class EjecucionesService {
     if (!vigente) throw new ReglaNegocioError('TRANSICION_INVALIDA', SIN_VERSION_VIGENTE);
     // Site required, area optional; the area must belong to the site.
     await assertUbicacion(this.prisma, input.sedeId, input.areaId);
+    // The audited person is a registered AUDITADO (an invited one, without password yet, is fine).
+    const auditado = await this.prisma.user.findFirst({
+      where: { id: input.auditadoId, role: 'AUDITADO', activo: true, deletedAt: null },
+      select: { id: true },
+    });
+    if (!auditado) throw new BadRequestException(AUDITADO_INVALIDO);
 
     const id = await this.prisma.$transaction(async (tx) => {
       const ejecucion = await tx.ejecucion.create({
@@ -111,6 +123,7 @@ export class EjecucionesService {
           sedeId: input.sedeId,
           areaId: input.areaId ?? null,
           responsableId: actor.id,
+          auditadoId: auditado.id,
           observaciones: input.observaciones,
         },
       });
@@ -126,6 +139,7 @@ export class EjecucionesService {
             versionId: vigente.id,
             sedeId: input.sedeId,
             areaId: input.areaId ?? null,
+            auditadoId: auditado.id,
           },
         },
         tx,
@@ -143,7 +157,10 @@ export class EjecucionesService {
         deletedAt: null,
         ...(filtros.tipo ? { tipo: filtros.tipo } : {}),
         ...(filtros.estado ? { estado: filtros.estado } : {}),
-        ...(ROLES_SUPERVISAN_EJECUCIONES.includes(actor.role) ? {} : { responsableId: actor.id }),
+        // Others see the ones they run and the ones where they are the audited person.
+        ...(ROLES_SUPERVISAN_EJECUCIONES.includes(actor.role)
+          ? {}
+          : { OR: [{ responsableId: actor.id }, { auditadoId: actor.id }] }),
       },
       include: resumenInclude,
       orderBy: { consecutivo: 'desc' },
@@ -160,7 +177,7 @@ export class EjecucionesService {
       include: resumenInclude,
     });
     if (!ejecucion) throw new NotFoundException(EJECUCION_NOT_FOUND);
-    if (!puedeDiligenciarEjecucion(actor, ejecucion)) {
+    if (!puedeVerEjecucion(actor, ejecucion)) {
       throw new ForbiddenException('Esta auditoría o inspección es de otra persona.');
     }
 
@@ -184,6 +201,7 @@ export class EjecucionesService {
         where: { ejecucionId: id },
         include: {
           autor: { select: { id: true, nombre: true } },
+          responsable: { select: { id: true, nombre: true } },
           hallazgo: { select: { id: true, consecutivo: true, estado: true, deletedAt: true } },
           _count: { select: { evidencias: { where: { deletedAt: null } } } },
         },
@@ -233,6 +251,7 @@ export class EjecucionesService {
                 valor: r.valor,
                 observaciones: r.observaciones,
                 textoAbierto: r.textoAbierto,
+                responsable: r.responsable,
                 responsableTexto: r.responsableTexto,
                 evidencias: r._count.evidencias,
                 hallazgo:
@@ -292,6 +311,14 @@ export class EjecucionesService {
         textoAbierto: input.textoAbierto,
       });
 
+      if (input.responsableId) {
+        const responsable = await tx.user.findFirst({
+          where: { id: input.responsableId, activo: true, deletedAt: null },
+          select: { id: true },
+        });
+        if (!responsable) throw new BadRequestException(RESPONSABLE_INVALIDO);
+      }
+
       const anterior = await tx.respuesta.findUnique({
         where: { ejecucionId_itemId: { ejecucionId, itemId } },
       });
@@ -302,7 +329,8 @@ export class EjecucionesService {
         valor: input.valor,
         observaciones: input.observaciones,
         textoAbierto: item.esAbierto ? input.textoAbierto : null,
-        responsableTexto: input.responsableTexto,
+        // The legacy free-text responsible is never written again; it stays as history.
+        responsableId: input.responsableId,
         autorId: actor.id,
       };
       const respuesta = anterior
@@ -604,6 +632,7 @@ export class EjecucionesService {
       sede: e.sede,
       area: e.area,
       responsable: e.responsable,
+      auditado: e.auditado,
       fecha: e.fecha.toISOString(),
       finalizadaAt: e.finalizadaAt?.toISOString() ?? null,
       progreso,

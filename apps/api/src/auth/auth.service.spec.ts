@@ -5,6 +5,7 @@ import { HistorialService } from '../historial/historial.service';
 import { asPrismaService, createPrismaMock, type PrismaMock } from '../testing/prisma-mock';
 import {
   AuthService,
+  ENLACE_INVALIDO,
   INACTIVE_USER,
   INVALID_CREDENTIALS,
   REUSE_GRACE_MS,
@@ -209,6 +210,98 @@ describe('AuthService', () => {
         'La contraseña actual no es correcta',
       );
       expect(prisma.user.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('invitations', () => {
+    const invitado = {
+      ...user,
+      role: 'AUDITADO' as const,
+      passwordHash: null,
+      estadoCuenta: 'INVITADO',
+    };
+    const invitacion = (overrides: Record<string, unknown> = {}) => ({
+      id: 'inv-1',
+      userId: user.id,
+      tokenHash: sha256('token-del-correo'),
+      expiresAt: new Date(Date.now() + 3600_000),
+      usadaAt: null,
+      revocadaAt: null,
+      user: invitado,
+      ...overrides,
+    });
+
+    it('looks the link up by the hash of its token and shows who it is for', async () => {
+      prisma.invitacionUsuario.findUnique.mockResolvedValue(invitacion());
+
+      const info = await service.infoInvitacion('token-del-correo');
+
+      expect(prisma.invitacionUsuario.findUnique).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { tokenHash: sha256('token-del-correo') } }),
+      );
+      expect(info).toMatchObject({ nombre: 'Ana', email: 'ana@hesego.co' });
+    });
+
+    it.each([
+      ['unknown', null],
+      ['expired', invitacion({ expiresAt: new Date(Date.now() - 1000) })],
+      ['already used', invitacion({ usadaAt: new Date() })],
+      ['revoked by a newer one', invitacion({ revocadaAt: new Date() })],
+      [
+        'for an account already active',
+        invitacion({ user: { ...invitado, estadoCuenta: 'ACTIVO' } }),
+      ],
+      ['for a deactivated user', invitacion({ user: { ...invitado, activo: false } })],
+    ])('rejects a link that is %s with the same message', async (_caso, row) => {
+      prisma.invitacionUsuario.findUnique.mockResolvedValue(row);
+
+      await expect(service.activar('token-del-correo', 'una-clave-larga')).rejects.toThrow(
+        ENLACE_INVALIDO,
+      );
+      expect(prisma.user.update).not.toHaveBeenCalled();
+    });
+
+    it('activates the account, spends the link, voids the others and starts a session', async () => {
+      prisma.invitacionUsuario.findUnique.mockResolvedValue(invitacion());
+      prisma.invitacionUsuario.updateMany.mockResolvedValue({ count: 1 });
+      prisma.user.update.mockResolvedValue({
+        ...invitado,
+        passwordHash: 'new-hash',
+        estadoCuenta: 'ACTIVO',
+      });
+
+      const session = await service.activar('token-del-correo', 'una-clave-larga');
+
+      expect(passwords.hash).toHaveBeenCalledWith('una-clave-larga');
+      expect(prisma.invitacionUsuario.updateMany).toHaveBeenNthCalledWith(1, {
+        where: { id: 'inv-1', usadaAt: null, revocadaAt: null },
+        data: { usadaAt: expect.any(Date) },
+      });
+      expect(prisma.invitacionUsuario.updateMany).toHaveBeenNthCalledWith(2, {
+        where: { userId: user.id, usadaAt: null, revocadaAt: null },
+        data: { revocadaAt: expect.any(Date) },
+      });
+      expect(prisma.user.update).toHaveBeenCalledWith({
+        where: { id: user.id },
+        data: { passwordHash: 'new-hash', estadoCuenta: 'ACTIVO', lastLoginAt: expect.any(Date) },
+      });
+      expect(historial.record).toHaveBeenCalledWith(
+        expect.objectContaining({ tipo: 'CUENTA_ACTIVADA', estadoNuevo: 'ACTIVO' }),
+        expect.anything(),
+      );
+      expect(session.accessToken).toEqual(expect.any(String));
+      expect(prisma.refreshToken.create).toHaveBeenCalled();
+    });
+
+    it('a link used twice at the same time only works once', async () => {
+      prisma.invitacionUsuario.findUnique.mockResolvedValue(invitacion());
+      prisma.invitacionUsuario.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(service.activar('token-del-correo', 'una-clave-larga')).rejects.toThrow(
+        ENLACE_INVALIDO,
+      );
+      expect(prisma.user.update).not.toHaveBeenCalled();
+      expect(prisma.refreshToken.create).not.toHaveBeenCalled();
     });
   });
 });

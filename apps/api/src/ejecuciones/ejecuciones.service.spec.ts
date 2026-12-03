@@ -5,9 +5,11 @@ import type { HallazgosService } from '../hallazgos/hallazgos.service';
 import { HistorialService } from '../historial/historial.service';
 import { asPrismaService, createPrismaMock, type PrismaMock } from '../testing/prisma-mock';
 import {
+  AUDITADO_INVALIDO,
   CRITERIO_EXCLUIDO,
   CRITERIO_YA_RESPONDIDO,
   EjecucionesService,
+  RESPONSABLE_INVALIDO,
   SIN_VERSION_VIGENTE,
 } from './ejecuciones.service';
 import { AREA_FUERA_DE_SEDE, SEDE_INVALIDA } from '../sedes/ubicacion';
@@ -69,6 +71,11 @@ describe('EjecucionesService', () => {
     );
 
   describe('crear', () => {
+    beforeEach(() => {
+      // The audited person exists, is active and has role AUDITADO.
+      prisma.user.findFirst.mockResolvedValue({ id: AUDITADO.id });
+    });
+
     const formato = (tipo: string, versiones = [{ id: 'v-vig' }]) => ({
       id: 'f-1',
       codigo: 'X',
@@ -83,7 +90,13 @@ describe('EjecucionesService', () => {
       prisma.ejecucion.create.mockResolvedValue({ id: 'e-new' });
 
       await service.crear(
-        { formatoId: 'f-1', sedeId: 'sede-1', areaId: 'area-1', observaciones: null },
+        {
+          formatoId: 'f-1',
+          sedeId: 'sede-1',
+          areaId: 'area-1',
+          observaciones: null,
+          auditadoId: AUDITADO.id,
+        },
         INSP,
       );
 
@@ -99,6 +112,7 @@ describe('EjecucionesService', () => {
           sedeId: 'sede-1',
           areaId: 'area-1',
           responsableId: INSP.id,
+          auditadoId: AUDITADO.id,
         }),
       });
       expect(historialTipos()).toEqual(['CREADA']);
@@ -107,7 +121,10 @@ describe('EjecucionesService', () => {
     it('audited users cannot create legal audits', async () => {
       prisma.formato.findUnique.mockResolvedValue(formato('AUDITORIA_LEGAL'));
       await expect(
-        service.crear({ formatoId: 'f-1', sedeId: 'sede-1', observaciones: null }, AUDITADO),
+        service.crear(
+          { formatoId: 'f-1', sedeId: 'sede-1', observaciones: null, auditadoId: AUDITADO.id },
+          AUDITADO,
+        ),
       ).rejects.toBeInstanceOf(ReglaNegocioError);
     });
 
@@ -116,7 +133,10 @@ describe('EjecucionesService', () => {
       prisma.sede.findFirst.mockResolvedValue({ id: 'sede-1' });
       prisma.ejecucion.create.mockResolvedValue({ id: 'e-new' });
 
-      await service.crear({ formatoId: 'f-1', sedeId: 'sede-1', observaciones: null }, SST);
+      await service.crear(
+        { formatoId: 'f-1', sedeId: 'sede-1', observaciones: null, auditadoId: AUDITADO.id },
+        SST,
+      );
 
       expect(prisma.area.findFirst).not.toHaveBeenCalled();
       expect(prisma.ejecucion.create).toHaveBeenCalledWith({
@@ -128,7 +148,10 @@ describe('EjecucionesService', () => {
       prisma.formato.findUnique.mockResolvedValue(formato('INSPECCION'));
       prisma.sede.findFirst.mockResolvedValue(null);
       await expect(
-        service.crear({ formatoId: 'f-1', sedeId: 'sede-x', observaciones: null }, INSP),
+        service.crear(
+          { formatoId: 'f-1', sedeId: 'sede-x', observaciones: null, auditadoId: AUDITADO.id },
+          INSP,
+        ),
       ).rejects.toThrow(new BadRequestException(SEDE_INVALIDA));
       expect(prisma.ejecucion.create).not.toHaveBeenCalled();
     });
@@ -139,17 +162,45 @@ describe('EjecucionesService', () => {
       prisma.area.findFirst.mockResolvedValue(null);
       await expect(
         service.crear(
-          { formatoId: 'f-1', sedeId: 'sede-1', areaId: 'area-otra-sede', observaciones: null },
+          {
+            formatoId: 'f-1',
+            sedeId: 'sede-1',
+            areaId: 'area-otra-sede',
+            observaciones: null,
+            auditadoId: AUDITADO.id,
+          },
           INSP,
         ),
       ).rejects.toThrow(new BadRequestException(AREA_FUERA_DE_SEDE));
       expect(prisma.ejecucion.create).not.toHaveBeenCalled();
     });
 
+    it('only accepts a registered, active user with role AUDITADO as the audited person', async () => {
+      prisma.formato.findUnique.mockResolvedValue(formato('INSPECCION'));
+      prisma.sede.findFirst.mockResolvedValue({ id: 'sede-1' });
+      prisma.user.findFirst.mockResolvedValue(null);
+
+      await expect(
+        service.crear(
+          { formatoId: 'f-1', sedeId: 'sede-1', observaciones: null, auditadoId: SST.id },
+          INSP,
+        ),
+      ).rejects.toThrow(new BadRequestException(AUDITADO_INVALIDO));
+      expect(prisma.user.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: SST.id, role: 'AUDITADO', activo: true, deletedAt: null },
+        }),
+      );
+      expect(prisma.ejecucion.create).not.toHaveBeenCalled();
+    });
+
     it('needs a published version', async () => {
       prisma.formato.findUnique.mockResolvedValue(formato('AUDITORIA_LEGAL', []));
       await expect(
-        service.crear({ formatoId: 'f-1', sedeId: 'sede-1', observaciones: null }, SST),
+        service.crear(
+          { formatoId: 'f-1', sedeId: 'sede-1', observaciones: null, auditadoId: AUDITADO.id },
+          SST,
+        ),
       ).rejects.toThrow(SIN_VERSION_VIGENTE);
     });
   });
@@ -173,7 +224,7 @@ describe('EjecucionesService', () => {
           valor: 'NO',
           observaciones: 'Baranda suelta',
           textoAbierto: null,
-          responsableTexto: null,
+          responsableId: null,
         },
         INSP,
       );
@@ -190,12 +241,56 @@ describe('EjecucionesService', () => {
       expect(historialTipos()).toEqual(['RESPUESTA_REGISTRADA']);
     });
 
+    it('stores a registered user as the responsible, never free text', async () => {
+      prisma.respuesta.findUnique.mockResolvedValue(null);
+      prisma.user.findFirst.mockResolvedValue({ id: 'resp-1' });
+
+      await service.responder(
+        'e-1',
+        'i-1',
+        { valor: 'SI', observaciones: null, textoAbierto: null, responsableId: 'resp-1' },
+        INSP,
+      );
+
+      const data = (prisma.respuesta.create.mock.calls[0]![0] as { data: Record<string, unknown> })
+        .data;
+      expect(data.responsableId).toBe('resp-1');
+      expect(data).not.toHaveProperty('responsableTexto');
+    });
+
+    it('rejects a responsible who is not a registered, active user', async () => {
+      prisma.respuesta.findUnique.mockResolvedValue(null);
+      prisma.user.findFirst.mockResolvedValue(null);
+
+      await expect(
+        service.responder(
+          'e-1',
+          'i-1',
+          { valor: 'SI', observaciones: null, textoAbierto: null, responsableId: 'nadie' },
+          INSP,
+        ),
+      ).rejects.toThrow(new BadRequestException(RESPONSABLE_INVALIDO));
+      expect(prisma.respuesta.create).not.toHaveBeenCalled();
+    });
+
+    it('the audited person can see the execution but not answer it', async () => {
+      prisma.ejecucion.findFirst.mockResolvedValue(ejecucion({ auditadoId: AUDITADO.id }));
+      await expect(
+        service.responder(
+          'e-1',
+          'i-1',
+          { valor: 'SI', observaciones: null, textoAbierto: null, responsableId: null },
+          AUDITADO,
+        ),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+    });
+
     it('a SI does not create a finding', async () => {
       prisma.respuesta.findUnique.mockResolvedValue(null);
       await service.responder(
         'e-1',
         'i-1',
-        { valor: 'SI', observaciones: null, textoAbierto: null, responsableTexto: null },
+        { valor: 'SI', observaciones: null, textoAbierto: null, responsableId: null },
         INSP,
       );
       expect(hallazgos.crearDesdeRespuesta).not.toHaveBeenCalled();
@@ -207,7 +302,7 @@ describe('EjecucionesService', () => {
       await service.responder(
         'e-1',
         'i-1',
-        { valor: 'SI', observaciones: null, textoAbierto: null, responsableTexto: null },
+        { valor: 'SI', observaciones: null, textoAbierto: null, responsableId: null },
         INSP,
       );
 
@@ -225,7 +320,7 @@ describe('EjecucionesService', () => {
         service.responder(
           'e-1',
           'i-1',
-          { valor: 'SI', observaciones: null, textoAbierto: null, responsableTexto: null },
+          { valor: 'SI', observaciones: null, textoAbierto: null, responsableId: null },
           INSP,
         ),
       ).rejects.toBeInstanceOf(ReglaNegocioError);
@@ -236,7 +331,7 @@ describe('EjecucionesService', () => {
         service.responder(
           'e-1',
           'i-1',
-          { valor: 'SI', observaciones: null, textoAbierto: null, responsableTexto: null },
+          { valor: 'SI', observaciones: null, textoAbierto: null, responsableId: null },
           AUDITADO,
         ),
       ).rejects.toBeInstanceOf(ForbiddenException);
@@ -248,7 +343,7 @@ describe('EjecucionesService', () => {
         service.responder(
           'e-1',
           'i-1',
-          { valor: 'SI', observaciones: null, textoAbierto: null, responsableTexto: null },
+          { valor: 'SI', observaciones: null, textoAbierto: null, responsableId: null },
           INSP,
         ),
       ).rejects.toThrow(CRITERIO_EXCLUIDO);
@@ -260,7 +355,7 @@ describe('EjecucionesService', () => {
         service.responder(
           'e-1',
           'i-1',
-          { valor: 'NO', observaciones: null, textoAbierto: null, responsableTexto: null },
+          { valor: 'NO', observaciones: null, textoAbierto: null, responsableId: null },
           INSP,
         ),
       ).rejects.toThrow(/Otros/);

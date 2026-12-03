@@ -9,7 +9,9 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import type {
   AccionDto,
   EjecucionDetalleDto,
+  EjecucionResumenDto,
   HallazgoDetalle,
+  InvitacionResultadoDto,
   LoginResponse,
 } from '@hesego/shared';
 import sharp from 'sharp';
@@ -140,7 +142,7 @@ describe('Finding cycle (e2e, real database)', () => {
     const creada = await http()
       .post('/api/ejecuciones')
       .set(as('inspector'))
-      .send({ formatoId, sedeId, areaId })
+      .send({ formatoId, sedeId, areaId, auditadoId: users.responsable.id })
       .expect(201);
     const ejecucionId = (creada.body as EjecucionDetalleDto).id;
     const respondida = await http()
@@ -301,6 +303,57 @@ describe('Finding cycle (e2e, real database)', () => {
     await expect(
       prisma.item.update({ where: { id: itemId }, data: { texto: 'Texto cambiado' } }),
     ).rejects.toThrow();
+  });
+
+  it('an auditor registers an audited person, who sets a password from the link and sees the audit', async () => {
+    const email = `invitada-${RUN}@e2e.test`;
+    // Mail is off in tests, so the API hands the link back to the auditor.
+    const invitada = (
+      await http()
+        .post('/api/users/invitaciones')
+        .set(as('sstA'))
+        .send({ email, nombre: `Invitada ${RUN}`, sedeId })
+        .expect(201)
+    ).body as InvitacionResultadoDto;
+    expect(invitada.user).toMatchObject({ role: 'AUDITADO', estadoCuenta: 'INVITADO' });
+    const token = /#token=([\w-]+)$/.exec(invitada.enlace ?? '')![1]!;
+
+    // An auditor cannot register another auditor.
+    await http()
+      .post('/api/users/invitaciones')
+      .set(as('sstA'))
+      .send({ email: `otro-${RUN}@e2e.test`, nombre: 'Otro', sedeId, role: 'AUDITOR' })
+      .expect(403);
+
+    // No login before activating, with the same answer as a wrong password.
+    await http().post('/api/auth/login').send({ email, password: PASSWORD }).expect(401);
+
+    const creada = (
+      await http()
+        .post('/api/ejecuciones')
+        .set(as('inspector'))
+        .send({ formatoId, sedeId, auditadoId: invitada.user.id })
+        .expect(201)
+    ).body as EjecucionDetalleDto;
+    expect(creada.auditado?.id).toBe(invitada.user.id);
+
+    await http().post('/api/auth/invitacion').send({ token }).expect(200);
+    const sesion = (
+      await http().post('/api/auth/activar').send({ token, password: PASSWORD }).expect(200)
+    ).body as LoginResponse;
+    expect(sesion.user.email).toBe(email);
+
+    // The link works only once. (No extra login here: the endpoint allows 5 per minute and
+    // beforeAll already used 4; activation itself returned a working session.)
+    await http().post('/api/auth/activar').send({ token, password: PASSWORD }).expect(400);
+
+    const propias = (
+      await http()
+        .get('/api/ejecuciones')
+        .set({ Authorization: `Bearer ${sesion.accessToken}` })
+        .expect(200)
+    ).body as EjecucionResumenDto[];
+    expect(propias.map((e) => e.id)).toEqual([creada.id]);
   });
 
   it('the database only accepts a user with role AUDITADO as the audited person', async () => {

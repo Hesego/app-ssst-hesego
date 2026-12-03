@@ -100,6 +100,38 @@ export type UpdateUserInput = z.infer<typeof updateUserSchema>;
 export const resetPasswordSchema = z.object({ password: passwordSchema });
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
+/**
+ * Registers someone who is not in the platform yet. They get an email to set their own password.
+ * An auditor can only register people with role AUDITADO; an administrator may choose the role.
+ */
+export const invitarUsuarioSchema = z.object({
+  email: emailSchema,
+  nombre: nombreSchema,
+  cargo: optionalText(120, 'El cargo'),
+  role: roleSchema.default('AUDITADO'),
+  sedeId: z.uuid({ error: 'Elige la sede de la persona.' }),
+  /** Optional; when present it must belong to the chosen site. */
+  areaId: z
+    .uuid({ error: 'Elige un área válida de la sede.' })
+    .optional()
+    .nullable()
+    .transform((v) => v ?? null),
+});
+export type InvitarUsuarioInput = z.infer<typeof invitarUsuarioSchema>;
+
+/** Token of an invitation link (random, URL-safe). */
+export const tokenInvitacionSchema = z
+  .string({ error: 'El enlace no es válido. Ábrelo de nuevo desde el correo.' })
+  .trim()
+  .min(20, { error: 'El enlace no es válido. Ábrelo de nuevo desde el correo.' })
+  .max(200, { error: 'El enlace no es válido. Ábrelo de nuevo desde el correo.' });
+
+export const activarCuentaSchema = z.object({
+  token: tokenInvitacionSchema,
+  password: passwordSchema,
+});
+export type ActivarCuentaInput = z.infer<typeof activarCuentaSchema>;
+
 // ---------------------------------------------------------------------------
 // Sedes and areas: every area belongs to one site and never moves to another
 // ---------------------------------------------------------------------------
@@ -147,6 +179,9 @@ export const listQuerySchema = z.object({
     .transform((v) => v === 'true'),
 });
 export type ListQuery = z.infer<typeof listQuerySchema>;
+
+export const listUsersQuerySchema = listQuerySchema.extend({ role: roleSchema.optional() });
+export type ListUsersQuery = z.infer<typeof listUsersQuerySchema>;
 
 export const listAreasQuerySchema = listQuerySchema.extend({ sedeId: uuidSchema.optional() });
 export type ListAreasQuery = z.infer<typeof listAreasQuerySchema>;

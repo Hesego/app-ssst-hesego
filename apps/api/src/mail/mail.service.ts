@@ -6,11 +6,13 @@ export interface Correo {
   to: string;
   subject: string;
   text: string;
+  /** Optional HTML version; `text` is always sent too, for clients that do not show HTML. */
+  html?: string;
 }
 
 /**
- * SMTP mail, prepared but disabled by default (MAIL_ENABLED=false). While disabled, messages are
- * only logged, so alerts keep working in-app. Credentials come only from environment variables.
+ * SMTP mail (MAIL_ENABLED). While disabled, messages are only logged, so alerts keep working
+ * in-app and invitations return their link to whoever registered the person. Credentials come only from environment variables.
  */
 @Injectable()
 export class MailService {

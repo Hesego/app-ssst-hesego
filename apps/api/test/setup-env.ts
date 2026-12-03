@@ -18,6 +18,8 @@ if (existsSync(envFile)) {
 }
 
 process.env.NODE_ENV = 'test';
+// Never send real email from tests; invitations then return their link instead.
+process.env.MAIL_ENABLED = 'false';
 process.env.JWT_ACCESS_SECRET ??= 'e2e-access-secret';
 process.env.JWT_REFRESH_SECRET ??= 'e2e-refresh-secret';
 process.env.STORAGE_LOCAL_DIR = mkdtempSync(join(tmpdir(), 'sst-e2e-'));

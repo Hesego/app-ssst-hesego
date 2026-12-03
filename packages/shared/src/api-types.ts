@@ -31,6 +31,26 @@ export interface UserDto extends AuthUser {
   createdAt: string;
 }
 
+/** Result of registering someone by invitation. */
+export interface InvitacionResultadoDto {
+  user: UserDto;
+  /** True when the email with the link was handed to the mail server. */
+  correoEnviado: boolean;
+  /**
+   * Activation link, returned only when the email could not be sent, so whoever registered the
+   * person can share it another way (for example WhatsApp).
+   */
+  enlace: string | null;
+  expiraAt: string;
+}
+
+/** What the public activation page shows before the person sets their password. */
+export interface InvitacionInfoDto {
+  nombre: string;
+  email: string;
+  expiraAt: string;
+}
+
 export interface SedeRef {
   id: string;
   nombre: string;

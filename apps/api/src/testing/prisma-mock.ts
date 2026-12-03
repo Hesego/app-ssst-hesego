@@ -39,6 +39,7 @@ const MODELS = [
   'ejecucion',
   'ejecucionExclusion',
   'alerta',
+  'invitacionUsuario',
 ] as const;
 
 export type PrismaMock = Record<(typeof MODELS)[number], ModelMock> & {
