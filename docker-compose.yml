@@ -80,14 +80,16 @@ services:
       ## 🔔 Alertas diarias de acciones vencidas y por vencer (hora de Colombia)
       - ALERTAS_CRON=${SST_ALERTAS_CRON:-0 6 * * *}
       - ALERTAS_DIAS_AVISO=${SST_ALERTAS_DIAS_AVISO:-2}
-      ## ✉️ Correo (preparado y apagado; al activarlo, las alertas de vencimiento también llegan por correo)
-      - MAIL_ENABLED=${SST_MAIL_ENABLED:-false}
+      ## ✉️ Correo por Gmail: invitaciones a auditados y alertas de vencimiento.
+      ## SMTP_PASSWORD es la contraseña de aplicación de Gmail (16 letras, sin espacios); defínela en Portainer.
+      - MAIL_ENABLED=${SST_MAIL_ENABLED:-true}
       - SMTP_HOST=${SMTP_HOST:-smtp.gmail.com}
       - SMTP_PORT=${SMTP_PORT:-587}
       - SMTP_SECURE=${SMTP_SECURE:-false}
-      - SMTP_USER=${SMTP_USER:-}
-      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
-      - SMTP_FROM=${SST_MAIL_FROM:-}
+      - SMTP_USER=${SMTP_USER:-alejoquiceno89@gmail.com}
+      - SMTP_PASSWORD=${SMTP_PASSWORD:?Define SMTP_PASSWORD con la contraseña de aplicación de Gmail}
+      ## Gmail solo envía como la cuenta autenticada: el remitente debe ser ese mismo correo.
+      - SMTP_FROM=${SST_MAIL_FROM:-SST Hesego <alejoquiceno89@gmail.com>}
 
     deploy:
       mode: replicated
