@@ -26,6 +26,13 @@ const saira = Saira_Condensed({
 export const metadata: Metadata = {
   title: { default: 'SST Hesego', template: '%s · SST Hesego' },
   description: 'Auditoría legal, inspecciones de seguridad y hallazgos SST de Hesego Ingeniería',
+  applicationName: 'SST Hesego',
+  icons: {
+    icon: [{ url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
+  // iPhone: open full screen when launched from the home screen.
+  appleWebApp: { capable: true, title: 'SST Hesego', statusBarStyle: 'default' },
 };
 
 export const viewport: Viewport = {

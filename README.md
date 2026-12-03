@@ -23,6 +23,7 @@ Las normas marcadas “Por validar” en el marco legal son un aviso para el aud
 - **Listas de chequeo administrables**: borradores versionados de la lista oficial y ajustes por auditoría (excluir con motivo, agregar criterios).
 - **Panel e indicadores**: cumplimiento por bloque y por área, hallazgos abiertos y cerrados, acciones vencidas por responsable.
 - **Reportes** (`/reportes`, administrador y profesional SST): indicadores por día, mes o año con filtros por área, tipo de formato y responsable. Hallazgos creados y cerrados, cumplimiento en el tiempo, oportunidad de las acciones, actividad por área y cumplimiento legal por bloque. Descarga en Excel y en PDF (desde el navegador).
+- **App instalable en el celular** (PWA): el enlace `/instalar` es público y explica cómo agregarla a la pantalla de inicio en Android, iPhone (Safari) o el computador; en Chrome y Edge la instala con un botón. Requiere HTTPS y conexión a internet (todavía no funciona sin conexión).
 - **Alertas**: acción asignada, por vencer, vencida (revisión diaria a las 6:00 a. m.) y lista para verificar. El correo está preparado y apagado.
 
 ## Estructura

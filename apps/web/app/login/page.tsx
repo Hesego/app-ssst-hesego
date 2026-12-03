@@ -1,7 +1,8 @@
 'use client';
 
 import { loginSchema } from '@hesego/shared';
-import { LogIn } from 'lucide-react';
+import { LogIn, Smartphone } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Logo, MarcaDeAgua, ReglaColor } from '@/components/ui/brand';
@@ -119,6 +120,13 @@ export default function LoginPage() {
             <p className="text-sm text-metadatos">
               ¿Olvidaste tu contraseña? Pide al administrador que la restablezca.
             </p>
+            <Link
+              href="/instalar"
+              className="flex items-center gap-2 text-sm font-bold text-teal-profundo underline underline-offset-4"
+            >
+              <Smartphone aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+              Instala la app en tu celular
+            </Link>
           </form>
         </div>
       </section>
