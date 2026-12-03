@@ -18,6 +18,12 @@ datasource db {
 // Enums (keep in sync with packages/shared/src/enums.ts)
 // ============================================================================
 
+/// Account status. An invited user has no password until they open the invitation link.
+enum EstadoCuenta {
+  INVITADO
+  ACTIVO
+}
+
 enum Role {
   ADMIN
   /// Runs audits and inspections, manages criteria, assigns actions and verifies effectiveness.
@@ -87,44 +93,68 @@ enum AlertaTipo {
 // ============================================================================
 
 model User {
-  id                 String    @id @default(uuid(7)) @db.Uuid
-  email              String    @unique
+  id                 String       @id @default(uuid(7)) @db.Uuid
+  email              String       @unique
   nombre             String
   cargo              String?
-  passwordHash       String    @map("password_hash")
+  /// Null while the account is INVITADO (DB check: ACTIVO if and only if there is a password).
+  passwordHash       String?      @map("password_hash")
+  estadoCuenta       EstadoCuenta @default(ACTIVO) @map("estado_cuenta")
   role               Role
   /// Granted by an administrator to some auditors: may validate norms. Always false for other
   /// roles (DB check constraint); administrators validate without it.
-  puedeValidarNormas Boolean   @default(false) @map("puede_validar_normas")
-  activo             Boolean   @default(true)
+  puedeValidarNormas Boolean      @default(false) @map("puede_validar_normas")
+  activo             Boolean      @default(true)
   /// Site the user belongs to. Null only for the bootstrap administrator.
-  sedeId             String?   @map("sede_id") @db.Uuid
-  sede               Sede?     @relation(fields: [sedeId], references: [id], onDelete: Restrict)
+  sedeId             String?      @map("sede_id") @db.Uuid
+  sede               Sede?        @relation(fields: [sedeId], references: [id], onDelete: Restrict)
   /// Optional area; it must belong to `sedeId` (composite foreign key).
-  areaId             String?   @map("area_id") @db.Uuid
-  area               Area?     @relation(fields: [areaId, sedeId], references: [id, sedeId], onDelete: Restrict, onUpdate: Restrict)
-  lastLoginAt        DateTime? @map("last_login_at")
-  createdAt          DateTime  @default(now()) @map("created_at")
-  updatedAt          DateTime  @updatedAt @map("updated_at")
-  deletedAt          DateTime? @map("deleted_at")
+  areaId             String?      @map("area_id") @db.Uuid
+  area               Area?        @relation(fields: [areaId, sedeId], references: [id, sedeId], onDelete: Restrict, onUpdate: Restrict)
+  lastLoginAt        DateTime?    @map("last_login_at")
+  createdAt          DateTime     @default(now()) @map("created_at")
+  updatedAt          DateTime     @updatedAt @map("updated_at")
+  deletedAt          DateTime?    @map("deleted_at")
 
-  refreshTokens       RefreshToken[]
-  ejecuciones         Ejecucion[]          @relation("EjecucionResponsable")
-  respuestas          Respuesta[]          @relation("RespuestaAutor")
-  hallazgosCreados    Hallazgo[]           @relation("HallazgoCreador")
-  hallazgosCerrados   Hallazgo[]           @relation("HallazgoCerrador")
-  accionesAsignadas   Accion[]             @relation("AccionResponsable")
-  accionesCreadas     Accion[]             @relation("AccionCreador")
-  accionesEjecutadas  Accion[]             @relation("AccionEjecutor")
-  accionesVerificadas Accion[]             @relation("AccionVerificador")
-  evidencias          Evidencia[]
-  historial           HistorialEvento[]
-  alertas             Alerta[]
-  versionesPublicadas FormatoVersion[]     @relation("VersionPublicador")
-  exclusiones         EjecucionExclusion[] @relation("ExclusionAutor")
-  normasValidadas     Norma[]              @relation("NormaValidador")
+  refreshTokens         RefreshToken[]
+  invitaciones          InvitacionUsuario[]  @relation("InvitacionUsuario")
+  invitacionesHechas    InvitacionUsuario[]  @relation("InvitacionAutor")
+  ejecucionesAuditado   Ejecucion[]          @relation("EjecucionAuditado")
+  respuestasResponsable Respuesta[]          @relation("RespuestaResponsable")
+  ejecuciones           Ejecucion[]          @relation("EjecucionResponsable")
+  respuestas            Respuesta[]          @relation("RespuestaAutor")
+  hallazgosCreados      Hallazgo[]           @relation("HallazgoCreador")
+  hallazgosCerrados     Hallazgo[]           @relation("HallazgoCerrador")
+  accionesAsignadas     Accion[]             @relation("AccionResponsable")
+  accionesCreadas       Accion[]             @relation("AccionCreador")
+  accionesEjecutadas    Accion[]             @relation("AccionEjecutor")
+  accionesVerificadas   Accion[]             @relation("AccionVerificador")
+  evidencias            Evidencia[]
+  historial             HistorialEvento[]
+  alertas               Alerta[]
+  versionesPublicadas   FormatoVersion[]     @relation("VersionPublicador")
+  exclusiones           EjecucionExclusion[] @relation("ExclusionAutor")
+  normasValidadas       Norma[]              @relation("NormaValidador")
 
   @@map("usuario")
+}
+
+/// Single-use link to set the password of an invited user. Only the SHA-256 of the token is
+/// stored. Sending a new invitation revokes the previous open ones.
+model InvitacionUsuario {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  user          User      @relation("InvitacionUsuario", fields: [userId], references: [id])
+  tokenHash     String    @unique @map("token_hash")
+  expiresAt     DateTime  @map("expires_at")
+  usadaAt       DateTime? @map("usada_at")
+  revocadaAt    DateTime? @map("revocada_at")
+  invitadoPorId String    @map("invitado_por_id") @db.Uuid
+  invitadoPor   User      @relation("InvitacionAutor", fields: [invitadoPorId], references: [id])
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("invitacion_usuario")
 }
 
 model RefreshToken {
@@ -316,6 +346,10 @@ model Ejecucion {
   area          Area?           @relation(fields: [areaId, sedeId], references: [id, sedeId], onDelete: Restrict, onUpdate: Restrict)
   responsableId String          @map("responsable_id") @db.Uuid
   responsable   User            @relation("EjecucionResponsable", fields: [responsableId], references: [id])
+  /// Person being audited or inspected: a registered user with role AUDITADO (DB trigger).
+  /// Null only in executions created before it was required.
+  auditadoId    String?         @map("auditado_id") @db.Uuid
+  auditado      User?           @relation("EjecucionAuditado", fields: [auditadoId], references: [id], onDelete: Restrict)
   estado        EjecucionEstado @default(EN_CURSO)
   fecha         DateTime        @default(now())
   observaciones String?
@@ -334,6 +368,7 @@ model Ejecucion {
   @@unique([consecutivo])
   @@index([tipo, estado])
   @@index([sedeId])
+  @@index([auditadoId])
   @@map("ejecucion")
 }
 
@@ -364,7 +399,10 @@ model Respuesta {
   observaciones    String?
   /// Text for "(Otros)" items.
   textoAbierto     String?        @map("texto_abierto")
-  /// "Responsable" column of the legal checklist (who answers for the requirement).
+  /// "Responsable" column of the legal checklist (who answers for the requirement): a registered user.
+  responsableId    String?        @map("responsable_id") @db.Uuid
+  responsable      User?          @relation("RespuestaResponsable", fields: [responsableId], references: [id], onDelete: Restrict)
+  /// Legacy free-text responsible from before registered users were required. Read-only.
   responsableTexto String?        @map("responsable_texto")
   autorId          String         @map("autor_id") @db.Uuid
   autor            User           @relation("RespuestaAutor", fields: [autorId], references: [id])

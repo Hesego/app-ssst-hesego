@@ -1,4 +1,4 @@
-import type { AccionEstado, HallazgoEstado, Role, TipoFormato } from './enums';
+import type { AccionEstado, EstadoCuenta, HallazgoEstado, Role, TipoFormato } from './enums';
 
 /** Response shapes returned by the API and consumed by the web app. */
 
@@ -23,6 +23,8 @@ export interface LoginResponse {
 
 export interface UserDto extends AuthUser {
   activo: boolean;
+  /** INVITADO until the person sets their password from the invitation link. */
+  estadoCuenta: EstadoCuenta;
   sede: SedeRef | null;
   area: AreaRef | null;
   lastLoginAt: string | null;

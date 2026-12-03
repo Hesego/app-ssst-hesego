@@ -33,6 +33,7 @@ const userSelect = {
   sedeId: true,
   areaId: true,
   activo: true,
+  estadoCuenta: true,
   lastLoginAt: true,
   createdAt: true,
   sede: { select: { id: true, nombre: true } },
@@ -51,6 +52,7 @@ const toDto = (u: UserRow): UserDto => ({
   sedeId: u.sedeId,
   areaId: u.areaId,
   activo: u.activo,
+  estadoCuenta: u.estadoCuenta,
   sede: u.sede,
   area: u.area,
   lastLoginAt: u.lastLoginAt?.toISOString() ?? null,
@@ -179,7 +181,8 @@ export class UsersService {
     if (!current) throw new NotFoundException(USER_NOT_FOUND);
     await this.prisma.user.update({
       where: { id },
-      data: { passwordHash: await this.passwords.hash(password) },
+      // Setting a password also activates an invited account.
+      data: { passwordHash: await this.passwords.hash(password), estadoCuenta: 'ACTIVO' },
     });
     await this.auth.revokeAll(id);
     await this.historial.record({

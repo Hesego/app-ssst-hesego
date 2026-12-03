@@ -77,7 +77,8 @@ export class AuthService {
     const user = await this.prisma.user.findFirst({
       where: { email: email.toLowerCase(), deletedAt: null },
     });
-    if (!user) {
+    // An invited user has no password yet: answer exactly like an unknown email.
+    if (!user || !user.passwordHash) {
       await this.passwords.verifyDummy(password);
       throw new UnauthorizedException(INVALID_CREDENTIALS);
     }
@@ -172,7 +173,7 @@ export class AuthService {
     newPassword: string,
   ): Promise<void> {
     const user = await this.prisma.user.findFirst({ where: { id: userId, deletedAt: null } });
-    if (!user || !(await this.passwords.verify(user.passwordHash, currentPassword))) {
+    if (!user?.passwordHash || !(await this.passwords.verify(user.passwordHash, currentPassword))) {
       throw new UnauthorizedException('La contraseña actual no es correcta. Escríbela de nuevo.');
     }
     await this.prisma.user.update({

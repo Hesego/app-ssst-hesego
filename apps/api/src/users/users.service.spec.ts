@@ -25,6 +25,7 @@ const row = (overrides: Record<string, unknown> = {}) => ({
   sedeId: null,
   areaId: null,
   activo: true,
+  estadoCuenta: 'ACTIVO',
   lastLoginAt: null,
   createdAt: new Date('2026-11-27T00:00:00Z'),
   sede: null,
@@ -195,6 +196,20 @@ describe('UsersService', () => {
       expect(historial.record).toHaveBeenCalledWith(
         expect.objectContaining({ tipo: 'ACTUALIZADO', datos: { puedeValidarNormas: true } }),
       );
+    });
+  });
+
+  describe('resetPassword', () => {
+    it('activates an invited account when the administrator sets its password', async () => {
+      prisma.user.findFirst.mockResolvedValue({ ...row(), estadoCuenta: 'INVITADO' });
+
+      await service.resetPassword(OTHER_ID, 'una-clave-larga', ADMIN_ID);
+
+      expect(prisma.user.update).toHaveBeenCalledWith({
+        where: { id: OTHER_ID },
+        data: { passwordHash: 'hash', estadoCuenta: 'ACTIVO' },
+      });
+      expect(auth.revokeAll).toHaveBeenCalledWith(OTHER_ID);
     });
   });
 

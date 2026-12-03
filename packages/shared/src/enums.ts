@@ -12,6 +12,13 @@ export const Role = {
 } as const;
 export type Role = (typeof Role)[keyof typeof Role];
 
+/** Account status: an invited user has no password until they open the invitation link. */
+export const EstadoCuenta = {
+  INVITADO: 'INVITADO',
+  ACTIVO: 'ACTIVO',
+} as const;
+export type EstadoCuenta = (typeof EstadoCuenta)[keyof typeof EstadoCuenta];
+
 /** Answer to a checklist item (legal requirement or inspection condition). */
 export const RespuestaValor = {
   SI: 'SI',

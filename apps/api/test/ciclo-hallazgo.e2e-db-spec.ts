@@ -40,6 +40,7 @@ describe('Finding cycle (e2e, real database)', () => {
   let areaId: string;
   let formatoId: string;
   let itemId: string;
+  let versionId: string;
 
   const http = () => request(app.getHttpServer());
   const as = (who: keyof typeof users) => ({ Authorization: `Bearer ${users[who].token}` });
@@ -100,6 +101,7 @@ describe('Finding cycle (e2e, real database)', () => {
     const version = await prisma.formatoVersion.create({
       data: { formatoId, version: 1, estado: 'BORRADOR' },
     });
+    versionId = version.id;
     const bloque = await prisma.bloque.create({
       data: { versionId: version.id, clave: 'INSP-LOC', orden: 1, titulo: 'Locativa' },
     });
@@ -298,6 +300,76 @@ describe('Finding cycle (e2e, real database)', () => {
   it('the database rejects changes to a published catalog version', async () => {
     await expect(
       prisma.item.update({ where: { id: itemId }, data: { texto: 'Texto cambiado' } }),
+    ).rejects.toThrow();
+  });
+
+  it('the database only accepts a user with role AUDITADO as the audited person', async () => {
+    const base = {
+      tipo: 'INSPECCION' as const,
+      versionId,
+      sedeId,
+      responsableId: users.inspector.id,
+    };
+    await expect(
+      prisma.ejecucion.create({ data: { ...base, auditadoId: users.sstA.id } }),
+    ).rejects.toThrow();
+    const ok = await prisma.ejecucion.create({
+      data: { ...base, auditadoId: users.responsable.id },
+    });
+    expect(ok.auditadoId).toBe(users.responsable.id);
+  });
+
+  it('the database keeps the account status in step with the password', async () => {
+    const data = (key: string) => ({
+      email: `${key}-${RUN}@e2e.test`,
+      nombre: `${key} ${RUN}`,
+      role: 'AUDITADO' as const,
+    });
+    // ACTIVO needs a password and INVITADO must not have one.
+    await expect(prisma.user.create({ data: data('sin-clave') })).rejects.toThrow();
+    await expect(
+      prisma.user.create({
+        data: { ...data('invitado-con-clave'), estadoCuenta: 'INVITADO', passwordHash: 'x' },
+      }),
+    ).rejects.toThrow();
+    const invitado = await prisma.user.create({
+      data: { ...data('invitado'), estadoCuenta: 'INVITADO' },
+    });
+    expect(invitado.passwordHash).toBeNull();
+  });
+
+  it('the database does not let an invitation be reused or altered', async () => {
+    const invitado = await prisma.user.create({
+      data: {
+        email: `invitacion-${RUN}@e2e.test`,
+        nombre: `Invitación ${RUN}`,
+        role: 'AUDITADO',
+        estadoCuenta: 'INVITADO',
+      },
+    });
+    const invitacion = await prisma.invitacionUsuario.create({
+      data: {
+        userId: invitado.id,
+        tokenHash: `hash-${RUN}`,
+        expiresAt: new Date(Date.now() + 72 * 3600_000),
+        invitadoPorId: users.sstA.id,
+      },
+    });
+    await prisma.invitacionUsuario.update({
+      where: { id: invitacion.id },
+      data: { usadaAt: new Date() },
+    });
+    await expect(
+      prisma.invitacionUsuario.update({
+        where: { id: invitacion.id },
+        data: { usadaAt: new Date(Date.now() + 1000) },
+      }),
+    ).rejects.toThrow();
+    await expect(
+      prisma.invitacionUsuario.update({
+        where: { id: invitacion.id },
+        data: { expiresAt: new Date(Date.now() + 999 * 3600_000) },
+      }),
     ).rejects.toThrow();
   });
 });

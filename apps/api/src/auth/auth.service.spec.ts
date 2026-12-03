@@ -87,6 +87,19 @@ describe('AuthService', () => {
       expect(passwords.verifyDummy).toHaveBeenCalled();
     });
 
+    it('answers an invited user (no password yet) like an unknown email', async () => {
+      prisma.user.findFirst.mockResolvedValue({
+        ...user,
+        passwordHash: null,
+        estadoCuenta: 'INVITADO',
+      });
+
+      await expect(service.login(user.email, 'x')).rejects.toThrow(INVALID_CREDENTIALS);
+      expect(passwords.verify).not.toHaveBeenCalled();
+      expect(passwords.verifyDummy).toHaveBeenCalled();
+      expect(prisma.refreshToken.create).not.toHaveBeenCalled();
+    });
+
     it('rejects inactive users after a correct password', async () => {
       prisma.user.findFirst.mockResolvedValue({ ...user, activo: false });
 

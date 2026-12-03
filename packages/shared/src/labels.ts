@@ -1,4 +1,4 @@
-import { AccionEstado, HallazgoEstado, RespuestaValor, Role } from './enums';
+import { AccionEstado, EstadoCuenta, HallazgoEstado, RespuestaValor, Role } from './enums';
 
 /** Spanish (Colombia) UI labels for domain enums. */
 
@@ -6,6 +6,11 @@ export const roleLabel: Record<Role, string> = {
   ADMIN: 'Administrador',
   AUDITOR: 'Auditor',
   AUDITADO: 'Auditado',
+};
+
+export const estadoCuentaLabel: Record<EstadoCuenta, string> = {
+  INVITADO: 'Invitado',
+  ACTIVO: 'Activo',
 };
 
 export const respuestaLabel: Record<RespuestaValor, string> = {
