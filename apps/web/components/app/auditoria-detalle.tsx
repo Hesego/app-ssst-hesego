@@ -294,11 +294,6 @@ function CriterioAuditoria({
                 editable={enCurso}
                 guardado={r?.responsable ?? null}
                 ubicacion={{ sedeId: ejecucion.sede.id, areaId: ejecucion.area?.id ?? '' }}
-                ayuda={
-                  r?.responsableTexto && !r.responsable
-                    ? `Antes se escribió a mano: “${r.responsableTexto}”. Elige a la persona registrada o regístrala.`
-                    : undefined
-                }
               />
             </div>
             <Campo etiqueta="Observaciones" className="md:col-span-2">

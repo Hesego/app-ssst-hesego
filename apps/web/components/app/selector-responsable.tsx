@@ -33,7 +33,6 @@ export function SelectorResponsable({
   ubicacion,
   editable,
   guardado,
-  ayuda,
 }: {
   value: string;
   onChange: (userId: string) => void;
@@ -42,7 +41,6 @@ export function SelectorResponsable({
   editable: boolean;
   /** The saved responsible, still shown if they left the active list. */
   guardado: { id: string; nombre: string } | null;
-  ayuda?: string;
 }) {
   const [registrando, setRegistrando] = useState(false);
   const [resultado, setResultado] = useState<InvitacionResultadoDto | null>(null);
@@ -55,16 +53,7 @@ export function SelectorResponsable({
 
   return (
     <div className="flex flex-col gap-3">
-      <Campo
-        etiqueta="Responsable"
-        ayuda={
-          ayuda ??
-          (editable && auditados.data?.length === 0
-            ? 'Aún no hay personas con rol Auditado. Regístrala con “Registrar responsable”.'
-            : undefined)
-        }
-        error={auditados.error?.message}
-      >
+      <Campo etiqueta="Responsable" error={auditados.error?.message}>
         {(props) => (
           <Selector
             {...props}
