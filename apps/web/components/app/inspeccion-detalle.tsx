@@ -413,7 +413,7 @@ function CriterioInspeccion({
               <Camera aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
               Fotos del ítem
             </p>
-            <Evidencias destino={{ respuestaId: r.id }} editable={enCurso} camara />
+            <Evidencias destino={{ respuestaId: r.id }} editable={enCurso} />
             <p className="mt-2 text-sm text-metadatos">
               La fecha, la hora y el área se guardan solas con cada foto.
             </p>

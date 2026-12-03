@@ -527,8 +527,8 @@ function MarcarEjecutada({ hallazgoId, accion }: { hallazgoId: string; accion: A
       </Campo>
       {sinEvidencia && (
         <p className="text-sm text-naranja-profundo">
-          Usa “Registrar evidencia” para adjuntar una foto o un documento antes de marcarla como
-          ejecutada.
+          Usa “Tomar foto” o “Adjuntar archivo” para agregar una foto o un documento antes de
+          marcarla como ejecutada.
         </p>
       )}
       {ejecutar.error && !errorDeCampo(ejecutar.error, 'descripcionEjecucion') && (

@@ -3,14 +3,18 @@
 import type { EvidenciaDto } from '@hesego/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Camera, FileText, Paperclip, Trash2 } from 'lucide-react';
-import { useId, useRef } from 'react';
+import { useId, useState, type ChangeEvent } from 'react';
 import { Aviso } from '@/components/ui/form';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { formatoFechaHora } from '@/lib/format';
+import { CamaraFoto, tieneCamaraNativa } from './camara-foto';
 
 const ACCEPT =
   'image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf,.docx,.xlsx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+const BOTON =
+  'etiqueta inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border-[1.5px] border-linea bg-blanco px-4 text-sm text-teal-profundo hover:border-teal-profundo';
 
 type Destino = { respuestaId: string } | { accionId: string };
 
@@ -20,24 +24,24 @@ const ruta = (d: Destino) =>
     : `/acciones/${d.accionId}/evidencias`;
 
 /**
- * "Registrar evidencia": lists the evidence of an answer or an action and uploads new files.
- * On phones, `camara` opens the camera directly. Date, time and area are stored by the API.
+ * Evidence of an answer or an action: lists it and adds new files with "Tomar foto" (camera of
+ * the phone, tablet or computer) or "Adjuntar archivo" (photos and documents already on the
+ * device). Date, time and area are stored by the API.
  */
 export function Evidencias({
   destino,
   editable,
-  camara = false,
   onCambio,
   className,
 }: {
   destino: Destino;
   editable: boolean;
-  camara?: boolean;
   onCambio?: () => void;
   className?: string;
 }) {
-  const inputId = useId();
-  const inputRef = useRef<HTMLInputElement>(null);
+  const archivoId = useId();
+  const fotoId = useId();
+  const [camaraAbierta, setCamaraAbierta] = useState(false);
   const queryClient = useQueryClient();
   const key = ['evidencias', destino];
   const lista = useQuery({ queryKey: key, queryFn: () => api<EvidenciaDto[]>(ruta(destino)) });
@@ -64,6 +68,12 @@ export function Evidencias({
       onCambio?.();
     },
   });
+
+  function elegir(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (file) subir.mutate(file);
+    event.target.value = '';
+  }
 
   return (
     <div className={cn('flex flex-col gap-3', className)}>
@@ -109,34 +119,68 @@ export function Evidencias({
       )}
 
       {editable && (
-        <div>
+        <div className="flex flex-wrap gap-2" aria-busy={subir.isPending || undefined}>
+          {/* Phones and tablets: the input opens their camera. Computers: the webcam window. */}
           <input
-            ref={inputRef}
-            id={inputId}
+            id={fotoId}
             type="file"
-            accept={camara ? 'image/*' : ACCEPT}
-            capture={camara ? 'environment' : undefined}
+            accept="image/*"
+            capture="environment"
             className="sr-only"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) subir.mutate(file);
-              event.target.value = '';
-            }}
+            tabIndex={-1}
+            onChange={elegir}
           />
           <label
-            htmlFor={inputId}
-            className={cn(
-              'etiqueta inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border-[1.5px] border-linea bg-blanco px-4 text-sm text-teal-profundo hover:border-teal-profundo',
-              subir.isPending && 'pointer-events-none opacity-60',
-            )}
+            htmlFor={fotoId}
+            onClick={(event) => {
+              if (tieneCamaraNativa()) return;
+              event.preventDefault();
+              setCamaraAbierta(true);
+            }}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter' && event.key !== ' ') return;
+              event.preventDefault();
+              event.currentTarget.click();
+            }}
+            tabIndex={0}
+            role="button"
+            className={cn(BOTON, subir.isPending && 'pointer-events-none opacity-60')}
           >
-            {camara ? (
-              <Camera aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
-            ) : (
-              <Paperclip aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
-            )}
-            {subir.isPending ? 'Subiendo evidencia…' : 'Registrar evidencia'}
+            <Camera aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+            Tomar foto
           </label>
+
+          <input
+            id={archivoId}
+            type="file"
+            accept={ACCEPT}
+            className="sr-only"
+            tabIndex={-1}
+            onChange={elegir}
+          />
+          <label
+            htmlFor={archivoId}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter' && event.key !== ' ') return;
+              event.preventDefault();
+              event.currentTarget.click();
+            }}
+            tabIndex={0}
+            role="button"
+            className={cn(BOTON, subir.isPending && 'pointer-events-none opacity-60')}
+          >
+            <Paperclip aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+            Adjuntar archivo
+          </label>
+
+          {subir.isPending && (
+            <p role="status" className="flex min-h-11 items-center text-sm text-texto-secundario">
+              Subiendo evidencia…
+            </p>
+          )}
+          {camaraAbierta && (
+            <CamaraFoto onFoto={(f) => subir.mutate(f)} onCerrar={() => setCamaraAbierta(false)} />
+          )}
         </div>
       )}
       {(subir.error || retirar.error) && (
