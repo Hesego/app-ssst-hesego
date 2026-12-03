@@ -5,9 +5,7 @@ import {
   type CriterioEjecucionDto,
   type EjecucionDetalleDto,
   type RespuestaValor,
-  type UserDto,
 } from '@hesego/shared';
-import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2, FilePlus2, History, Scale, TriangleAlert, Undo2 } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -16,7 +14,7 @@ import { Boton } from '@/components/ui/button';
 import { Tarjeta } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
 import { BarraProgreso, CifraApoyo, CifraHeroe, NumeroSeccion } from '@/components/ui/figures';
-import { AreaTexto, Aviso, Campo, Selector } from '@/components/ui/form';
+import { AreaTexto, Aviso, Campo } from '@/components/ui/form';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/cn';
@@ -32,7 +30,7 @@ import {
 import { Evidencias } from './evidencias';
 import { NormaMarcoLegal } from './marco-legal';
 import { RespuestaBotones } from './respuesta-botones';
-import { QUERY_AUDITADOS } from './selector-auditado';
+import { SelectorResponsable } from './selector-responsable';
 
 /** Legal audit, desktop layout: blocks with progress on the left, requirements with their expected evidence on the right. */
 export function AuditoriaDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDto }) {
@@ -61,7 +59,6 @@ export function AuditoriaDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDto
           <p className="mt-4 text-texto-secundario">
             {textoUbicacion(ejecucion.sede, ejecucion.area)} · {formatoFecha(ejecucion.fecha)} ·{' '}
             Auditor: {ejecucion.responsable.nombre}
-            {ejecucion.auditado && <> · Auditado: {ejecucion.auditado.nombre}</>}
           </p>
         </div>
         <div className="flex flex-wrap gap-x-12 gap-y-4">
@@ -173,7 +170,7 @@ export function AuditoriaDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDto
               // Remounts when the saved answer changes, so the inputs show the stored values.
               <CriterioAuditoria
                 key={`${c.id}-${c.respuesta?.updatedAt ?? 'nueva'}`}
-                ejecucionId={ejecucion.id}
+                ejecucion={ejecucion}
                 criterio={c}
                 enCurso={enCurso}
                 puedeAjustar={puedeAjustar}
@@ -190,12 +187,12 @@ export function AuditoriaDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDto
 }
 
 function CriterioAuditoria({
-  ejecucionId,
+  ejecucion,
   criterio,
   enCurso,
   puedeAjustar,
 }: {
-  ejecucionId: string;
+  ejecucion: EjecucionDetalleDto;
   criterio: CriterioEjecucionDto;
   enCurso: boolean;
   puedeAjustar: boolean;
@@ -203,12 +200,7 @@ function CriterioAuditoria({
   const r = criterio.respuesta;
   const [observaciones, setObservaciones] = useState(r?.observaciones ?? '');
   const [responsableId, setResponsableId] = useState(r?.responsable?.id ?? '');
-  // Only people with role AUDITADO answer for a requirement (same list as the audited picker).
-  const usuarios = useQuery({
-    queryKey: QUERY_AUDITADOS,
-    queryFn: () => api<UserDto[]>('/users?role=AUDITADO'),
-    enabled: enCurso,
-  });
+  const ejecucionId = ejecucion.id;
 
   const responder = useEjecucionMutation(ejecucionId, (valor: RespuestaValor) =>
     api<EjecucionDetalleDto>(`/ejecuciones/${ejecucionId}/respuestas/${criterio.id}`, {
@@ -295,40 +287,20 @@ function CriterioAuditoria({
           )}
 
           <div className="grid gap-4 md:grid-cols-2">
-            <Campo
-              etiqueta="Responsable"
-              ayuda={
-                r?.responsableTexto && !r.responsable
-                  ? `Antes se escribió a mano: “${r.responsableTexto}”. Elige a la persona registrada.`
-                  : enCurso && usuarios.data?.length === 0
-                    ? 'Aún no hay personas con rol Auditado. Regístralas desde “Crear auditoría” o pídeselo al administrador.'
+            <div className="md:col-span-2">
+              <SelectorResponsable
+                value={responsableId}
+                onChange={setResponsableId}
+                editable={enCurso}
+                guardado={r?.responsable ?? null}
+                ubicacion={{ sedeId: ejecucion.sede.id, areaId: ejecucion.area?.id ?? '' }}
+                ayuda={
+                  r?.responsableTexto && !r.responsable
+                    ? `Antes se escribió a mano: “${r.responsableTexto}”. Elige a la persona registrada o regístrala.`
                     : undefined
-              }
-              error={usuarios.error?.message}
-            >
-              {(props) => (
-                <Selector
-                  {...props}
-                  value={responsableId}
-                  disabled={!enCurso}
-                  onChange={(e) => setResponsableId(e.target.value)}
-                >
-                  <option value="">
-                    {enCurso ? 'Quién responde por el requisito' : 'Sin responsable'}
-                  </option>
-                  {/* Keeps showing the saved person even if they left the active list. */}
-                  {r?.responsable && !usuarios.data?.some((u) => u.id === r.responsable!.id) && (
-                    <option value={r.responsable.id}>{r.responsable.nombre}</option>
-                  )}
-                  {usuarios.data?.map((u) => (
-                    <option key={u.id} value={u.id}>
-                      {u.nombre}
-                      {u.cargo ? ` · ${u.cargo}` : ''}
-                    </option>
-                  ))}
-                </Selector>
-              )}
-            </Campo>
+                }
+              />
+            </div>
             <Campo etiqueta="Observaciones" className="md:col-span-2">
               {(props) => (
                 <AreaTexto

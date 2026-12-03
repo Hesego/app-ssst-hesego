@@ -35,13 +35,13 @@ const NAV: NavItem[] = [
     href: '/auditorias',
     label: 'Auditorías',
     icon: ClipboardCheck,
-    // Audited users see only the ones where they are the audited person (the API filters).
+    // Audited users see only the ones where they answer for a requirement (the API filters).
   },
   {
     href: '/inspecciones',
     label: 'Inspecciones',
     icon: HardHat,
-    // Audited users see only the ones where they are the audited person (the API filters).
+    roles: ['ADMIN', 'AUDITOR'],
   },
   { href: '/hallazgos', label: 'Hallazgos', icon: TriangleAlert },
   { href: '/reportes', label: 'Reportes', icon: ChartColumn, roles: ['ADMIN', 'AUDITOR'] },

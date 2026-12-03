@@ -108,12 +108,14 @@ export class EjecucionesService {
     if (!vigente) throw new ReglaNegocioError('TRANSICION_INVALIDA', SIN_VERSION_VIGENTE);
     // Site required, area optional; the area must belong to the site.
     await assertUbicacion(this.prisma, input.sedeId, input.areaId);
-    // The audited person is a registered AUDITADO (an invited one, without password yet, is fine).
-    const auditado = await this.prisma.user.findFirst({
-      where: { id: input.auditadoId, role: 'AUDITADO', activo: true, deletedAt: null },
-      select: { id: true },
-    });
-    if (!auditado) throw new BadRequestException(AUDITADO_INVALIDO);
+    // Optional single audited person: a registered AUDITADO (an invited one is fine).
+    if (input.auditadoId) {
+      const auditado = await this.prisma.user.findFirst({
+        where: { id: input.auditadoId, role: 'AUDITADO', activo: true, deletedAt: null },
+        select: { id: true },
+      });
+      if (!auditado) throw new BadRequestException(AUDITADO_INVALIDO);
+    }
 
     const id = await this.prisma.$transaction(async (tx) => {
       const ejecucion = await tx.ejecucion.create({
@@ -123,7 +125,7 @@ export class EjecucionesService {
           sedeId: input.sedeId,
           areaId: input.areaId ?? null,
           responsableId: actor.id,
-          auditadoId: auditado.id,
+          auditadoId: input.auditadoId,
           observaciones: input.observaciones,
         },
       });
@@ -139,7 +141,7 @@ export class EjecucionesService {
             versionId: vigente.id,
             sedeId: input.sedeId,
             areaId: input.areaId ?? null,
-            auditadoId: auditado.id,
+            auditadoId: input.auditadoId,
           },
         },
         tx,
@@ -157,10 +159,17 @@ export class EjecucionesService {
         deletedAt: null,
         ...(filtros.tipo ? { tipo: filtros.tipo } : {}),
         ...(filtros.estado ? { estado: filtros.estado } : {}),
-        // Others see the ones they run and the ones where they are the audited person.
+        // Others see the ones they run, and the ones where they are the audited person or answer
+        // for a requirement.
         ...(ROLES_SUPERVISAN_EJECUCIONES.includes(actor.role)
           ? {}
-          : { OR: [{ responsableId: actor.id }, { auditadoId: actor.id }] }),
+          : {
+              OR: [
+                { responsableId: actor.id },
+                { auditadoId: actor.id },
+                { respuestas: { some: { responsableId: actor.id } } },
+              ],
+            }),
       },
       include: resumenInclude,
       orderBy: { consecutivo: 'desc' },
@@ -177,7 +186,11 @@ export class EjecucionesService {
       include: resumenInclude,
     });
     if (!ejecucion) throw new NotFoundException(EJECUCION_NOT_FOUND);
-    if (!puedeVerEjecucion(actor, ejecucion)) {
+    const esResponsableDeRequisito =
+      !puedeVerEjecucion(actor, ejecucion) &&
+      (await this.prisma.respuesta.count({ where: { ejecucionId: id, responsableId: actor.id } })) >
+        0;
+    if (!puedeVerEjecucion(actor, ejecucion, esResponsableDeRequisito)) {
       throw new ForbiddenException('Esta auditoría o inspección es de otra persona.');
     }
 

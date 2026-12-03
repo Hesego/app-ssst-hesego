@@ -175,7 +175,23 @@ describe('EjecucionesService', () => {
       expect(prisma.ejecucion.create).not.toHaveBeenCalled();
     });
 
-    it('only accepts a registered, active user with role AUDITADO as the audited person', async () => {
+    it('creates the execution without a single audited person', async () => {
+      prisma.formato.findUnique.mockResolvedValue(formato('AUDITORIA_LEGAL'));
+      prisma.sede.findFirst.mockResolvedValue({ id: 'sede-1' });
+      prisma.ejecucion.create.mockResolvedValue({ id: 'e-new' });
+
+      await service.crear(
+        { formatoId: 'f-1', sedeId: 'sede-1', observaciones: null, auditadoId: null },
+        SST,
+      );
+
+      expect(prisma.user.findFirst).not.toHaveBeenCalled();
+      expect(prisma.ejecucion.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({ auditadoId: null }),
+      });
+    });
+
+    it('an optional audited person must be a registered, active user with role AUDITADO', async () => {
       prisma.formato.findUnique.mockResolvedValue(formato('INSPECCION'));
       prisma.sede.findFirst.mockResolvedValue({ id: 'sede-1' });
       prisma.user.findFirst.mockResolvedValue(null);

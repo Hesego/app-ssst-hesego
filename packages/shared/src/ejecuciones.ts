@@ -31,12 +31,20 @@ export function puedeDiligenciarEjecucion(
   return actor.id === ejecucion.responsableId || ROLES_SUPERVISAN_EJECUCIONES.includes(actor.role);
 }
 
-/** Whoever can fill it in can see it; the audited person can also see it (read only). */
+/**
+ * Whoever can fill it in can see it. The audited person and the responsibles of its requirements
+ * can also see it (read only).
+ */
 export function puedeVerEjecucion(
   actor: { id: string; role: Role },
   ejecucion: { responsableId: string; auditadoId: string | null },
+  esResponsableDeRequisito = false,
 ): boolean {
-  return puedeDiligenciarEjecucion(actor, ejecucion) || actor.id === ejecucion.auditadoId;
+  return (
+    puedeDiligenciarEjecucion(actor, ejecucion) ||
+    actor.id === ejecucion.auditadoId ||
+    esResponsableDeRequisito
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -134,8 +142,15 @@ export const crearEjecucionSchema = z.object({
   sedeId: z.uuid({ error: 'Elige la sede.' }),
   /** Optional; when present it must belong to the chosen site. */
   areaId: z.uuid({ error: 'Elige un área válida de la sede.' }).optional().nullable(),
-  /** Registered user with role AUDITADO. If they are not in the platform, register them first. */
-  auditadoId: z.uuid({ error: 'Elige a la persona auditada o regístrala si no aparece.' }),
+  /**
+   * Optional single audited person (kept for compatibility). The people who answer for the
+   * audit are the responsibles of each requirement, one or many per audit.
+   */
+  auditadoId: z
+    .uuid({ error: 'Elige una persona registrada con rol Auditado.' })
+    .optional()
+    .nullable()
+    .transform((v) => v ?? null),
   observaciones: textoOpcional(2000),
 });
 export type CrearEjecucionInput = z.infer<typeof crearEjecucionSchema>;

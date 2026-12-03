@@ -22,7 +22,6 @@ import { api, ApiError, errorDeCampo } from '@/lib/api';
 import { formatoFecha, formatoPorcentaje } from '@/lib/format';
 import { textoUbicacion } from '@/lib/ubicacion';
 import { CamposUbicacion, type Ubicacion } from './campos-ubicacion';
-import { SelectorAuditado } from './selector-auditado';
 
 const TEXTOS: Record<
   TipoFormato,
@@ -34,7 +33,7 @@ const TEXTOS: Record<
     vacioTexto:
       'Crea la primera para revisar el cumplimiento de los requisitos legales del SG-SST.',
     vacioAuditado:
-      'Aquí verás las auditorías legales en las que eres la persona auditada, con su avance y sus hallazgos.',
+      'Aquí verás las auditorías legales en las que eres responsable de algún requisito, con su avance y sus hallazgos.',
     ruta: '/auditorias',
   },
   INSPECCION: {
@@ -113,11 +112,6 @@ export function EjecucionesLista({ tipo, puedeCrear }: { tipo: TipoFormato; pued
                       <p className="text-sm text-metadatos">
                         {e.formato.codigo} · versión {e.version.version} · {e.responsable.nombre}
                       </p>
-                      {e.auditado && (
-                        <p className="text-sm text-texto-secundario">
-                          Auditado: {e.auditado.nombre}
-                        </p>
-                      )}
                     </div>
                     <Chip variante={e.estado === 'FINALIZADA' ? 'verde' : 'neutro'}>
                       {ejecucionEstadoLabel[e.estado]}
@@ -169,7 +163,6 @@ function FormularioCrear({ tipo, onCancelar }: { tipo: TipoFormato; onCancelar: 
 
   const [formatoId, setFormatoId] = useState('');
   const [ubicacion, setUbicacion] = useState<Ubicacion>({ sedeId: '', areaId: '' });
-  const [auditadoId, setAuditadoId] = useState('');
   const [observaciones, setObservaciones] = useState('');
   const formatoElegido = formatoId || disponibles[0]?.id || '';
 
@@ -181,7 +174,6 @@ function FormularioCrear({ tipo, onCancelar }: { tipo: TipoFormato; onCancelar: 
           formatoId: formatoElegido,
           sedeId: ubicacion.sedeId,
           areaId: ubicacion.areaId || null,
-          auditadoId,
           observaciones: observaciones || null,
         },
       }),
@@ -233,13 +225,6 @@ function FormularioCrear({ tipo, onCancelar }: { tipo: TipoFormato; onCancelar: 
           errorSede={errorDeCampo(crear.error, 'sedeId')}
           errorArea={errorDeCampo(crear.error, 'areaId')}
         />
-        <SelectorAuditado
-          className="md:col-span-2"
-          value={auditadoId}
-          onChange={setAuditadoId}
-          ubicacion={ubicacion}
-          error={errorDeCampo(crear.error, 'auditadoId')}
-        />
         <Campo etiqueta="Observaciones (opcional)" className="md:col-span-2">
           {(props) => (
             <AreaTexto
@@ -258,7 +243,7 @@ function FormularioCrear({ tipo, onCancelar }: { tipo: TipoFormato; onCancelar: 
           <Boton
             type="submit"
             cargando={crear.isPending}
-            disabled={!formatoElegido || !ubicacion.sedeId || !auditadoId}
+            disabled={!formatoElegido || !ubicacion.sedeId}
           >
             {textos.crear}
           </Boton>

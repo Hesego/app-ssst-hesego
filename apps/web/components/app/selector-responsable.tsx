@@ -8,7 +8,7 @@ import {
 } from '@hesego/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { UserPlus } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Boton } from '@/components/ui/button';
 import { Aviso, Campo, Entrada, Selector } from '@/components/ui/form';
 import { api, ApiError, errorDeCampo } from '@/lib/api';
@@ -17,62 +17,68 @@ import { ResultadoInvitacion } from './invitacion';
 
 export const QUERY_AUDITADOS = ['users', { role: 'AUDITADO' }] as const;
 
-/** "Ana Gómez · ana@… (invitada)": the email tells apart two people with the same name. */
+/** "Ana Gómez · Supervisora": the job title tells apart two people with the same name. */
 const opcion = (u: UserDto) =>
-  `${u.nombre} · ${u.email}${u.estadoCuenta === 'INVITADO' ? ' (aún no crea su contraseña)' : ''}`;
+  `${u.nombre}${u.cargo ? ` · ${u.cargo}` : ''}${u.estadoCuenta === 'INVITADO' ? ' (invitación pendiente)' : ''}`;
 
 /**
- * Picks the audited person among registered users with role AUDITADO. When the person is not in
- * the platform yet, "Registrar auditado" opens a short form right here: the person gets an email
- * to set their password and is selected at once, so the audit can start.
+ * "Responsable" of a legal requirement: a registered person with role AUDITADO. An audit has one
+ * auditor and one or many responsibles, so each requirement picks its own. When the person is not
+ * in the platform yet, "Registrar responsable" opens a short form right here: they get an email
+ * to set their password and are selected for this requirement.
  */
-export function SelectorAuditado({
+export function SelectorResponsable({
   value,
   onChange,
   ubicacion,
-  error,
-  className,
+  editable,
+  guardado,
+  ayuda,
 }: {
   value: string;
   onChange: (userId: string) => void;
   /** Site and area of the audit: the new person's defaults. */
   ubicacion: Ubicacion;
-  error?: string;
-  className?: string;
+  editable: boolean;
+  /** The saved responsible, still shown if they left the active list. */
+  guardado: { id: string; nombre: string } | null;
+  ayuda?: string;
 }) {
   const [registrando, setRegistrando] = useState(false);
   const [resultado, setResultado] = useState<InvitacionResultadoDto | null>(null);
   const auditados = useQuery({
     queryKey: QUERY_AUDITADOS,
     queryFn: () => api<UserDto[]>('/users?role=AUDITADO'),
+    enabled: editable,
   });
-  const sinAuditados = auditados.data?.length === 0;
+  const ausente = guardado && !auditados.data?.some((u) => u.id === guardado.id);
 
   return (
-    <div className={className}>
+    <div className="flex flex-col gap-3">
       <Campo
-        etiqueta="Persona auditada"
+        etiqueta="Responsable"
         ayuda={
-          sinAuditados
-            ? 'Todavía no hay personas con rol Auditado. Regístrala con el botón de abajo.'
-            : '¿No aparece? Regístrala con el botón de abajo.'
+          ayuda ??
+          (editable && auditados.data?.length === 0
+            ? 'Aún no hay personas con rol Auditado. Regístrala con “Registrar responsable”.'
+            : undefined)
         }
-        error={error ?? auditados.error?.message}
+        error={auditados.error?.message}
       >
         {(props) => (
           <Selector
             {...props}
-            required
             value={value}
-            disabled={auditados.isLoading}
+            disabled={!editable}
             onChange={(e) => {
               setResultado(null);
               onChange(e.target.value);
             }}
           >
             <option value="">
-              {auditados.isLoading ? 'Cargando personas…' : 'Elige a la persona auditada'}
+              {editable ? 'Quién responde por el requisito' : 'Sin responsable'}
             </option>
+            {ausente && <option value={guardado.id}>{guardado.nombre}</option>}
             {auditados.data?.map((u) => (
               <option key={u.id} value={u.id}>
                 {opcion(u)}
@@ -82,40 +88,38 @@ export function SelectorAuditado({
         )}
       </Campo>
 
-      {resultado && (
-        <div className="mt-3">
-          <ResultadoInvitacion resultado={resultado} />
-        </div>
-      )}
+      {resultado && <ResultadoInvitacion resultado={resultado} />}
 
-      {registrando ? (
-        <RegistrarAuditado
-          ubicacion={ubicacion}
-          onCancelar={() => setRegistrando(false)}
-          onRegistrado={(r) => {
-            setRegistrando(false);
-            setResultado(r);
-            onChange(r.user.id);
-          }}
-        />
-      ) : (
-        <div className="mt-3">
-          <Boton
-            type="button"
-            variante="secundario"
-            onClick={() => setRegistrando(true)}
-            icono={<UserPlus aria-hidden="true" className="h-4 w-4" strokeWidth={2} />}
-          >
-            Registrar auditado
-          </Boton>
-        </div>
-      )}
+      {editable &&
+        (registrando ? (
+          <RegistrarResponsable
+            ubicacion={ubicacion}
+            onCancelar={() => setRegistrando(false)}
+            onRegistrado={(r) => {
+              setRegistrando(false);
+              setResultado(r);
+              onChange(r.user.id);
+            }}
+          />
+        ) : (
+          <div>
+            <Boton
+              type="button"
+              variante="fantasma"
+              className="px-0"
+              onClick={() => setRegistrando(true)}
+              icono={<UserPlus aria-hidden="true" className="h-4 w-4" strokeWidth={2} />}
+            >
+              Registrar responsable
+            </Boton>
+          </div>
+        ))}
     </div>
   );
 }
 
-/** Not a <form>: it lives inside the audit form, and nested forms are not valid HTML. */
-function RegistrarAuditado({
+/** Not a <form>: it lives inside the requirement card, next to other controls. */
+function RegistrarResponsable({
   ubicacion: inicial,
   onCancelar,
   onRegistrado,
@@ -149,16 +153,17 @@ function RegistrarAuditado({
       onRegistrado(r);
     },
   });
+  const tituloId = useId();
   const errorGeneral =
     registrar.error instanceof ApiError && !registrar.error.errors ? registrar.error.message : null;
 
   return (
     <section
-      aria-labelledby="registrar-auditado"
-      className="mt-4 rounded-xl border-[1.5px] border-dashed border-teal-profundo/40 bg-blanco p-4 sm:p-5"
+      aria-labelledby={tituloId}
+      className="rounded-xl border-[1.5px] border-dashed border-teal-profundo/40 bg-blanco p-4 sm:p-5"
     >
-      <h3 id="registrar-auditado" className="etiqueta text-sm text-teal-profundo">
-        Registrar auditado
+      <h3 id={tituloId} className="etiqueta text-sm text-teal-profundo">
+        Registrar responsable
       </h3>
       <p className="mt-1 text-sm text-texto-secundario">
         Le llegará un correo para crear su contraseña. Con ella podrá entrar a ver sus hallazgos y

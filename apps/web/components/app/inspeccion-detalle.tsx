@@ -99,7 +99,6 @@ export function InspeccionDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDt
           <p className="mt-4 text-texto-secundario">
             Inspección de seguridad · {formatoFecha(ejecucion.fecha)} · Inspector:{' '}
             {ejecucion.responsable.nombre}
-            {ejecucion.auditado && <> · Auditado: {ejecucion.auditado.nombre}</>}
           </p>
         </div>
         <div className="flex flex-wrap gap-x-10 gap-y-4">

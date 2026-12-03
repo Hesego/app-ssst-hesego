@@ -87,6 +87,10 @@ describe('puedeVerEjecucion', () => {
     expect(puedeVerEjecucion({ id: 'audt-2', role: 'AUDITADO' }, ejecucion)).toBe(false);
     expect(puedeVerEjecucion({ id: 'aud-1', role: 'AUDITOR' }, ejecucion)).toBe(true);
   });
+
+  it('the responsible of any requirement sees the execution', () => {
+    expect(puedeVerEjecucion({ id: 'resp-1', role: 'AUDITADO' }, ejecucion, true)).toBe(true);
+  });
 });
 
 describe('registered people only', () => {
@@ -95,8 +99,8 @@ describe('registered people only', () => {
     sedeId: '0190a000-0000-7000-8000-000000000002',
   };
 
-  it('an execution needs the audited person', () => {
-    expect(crearEjecucionSchema.safeParse(base).success).toBe(false);
+  it('an execution does not need a single audited person (responsibles go per requirement)', () => {
+    expect(crearEjecucionSchema.parse(base).auditadoId).toBeNull();
     expect(
       crearEjecucionSchema.safeParse({
         ...base,

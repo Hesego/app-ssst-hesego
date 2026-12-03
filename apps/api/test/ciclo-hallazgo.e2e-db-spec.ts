@@ -305,7 +305,7 @@ describe('Finding cycle (e2e, real database)', () => {
     ).rejects.toThrow();
   });
 
-  it('an auditor registers an audited person, who sets a password from the link and sees the audit', async () => {
+  it('an auditor registers the responsible of a requirement, who sets a password from the link and sees the audit', async () => {
     const email = `invitada-${RUN}@e2e.test`;
     // Mail is off in tests, so the API hands the link back to the auditor.
     const invitada = (
@@ -332,10 +332,19 @@ describe('Finding cycle (e2e, real database)', () => {
       await http()
         .post('/api/ejecuciones')
         .set(as('inspector'))
-        .send({ formatoId, sedeId, auditadoId: invitada.user.id })
+        .send({ formatoId, sedeId })
         .expect(201)
     ).body as EjecucionDetalleDto;
-    expect(creada.auditado?.id).toBe(invitada.user.id);
+    expect(creada.auditado).toBeNull();
+
+    // An auditor is not a valid responsible; the invited audited person is.
+    const responder = (responsableId: string) =>
+      http()
+        .put(`/api/ejecuciones/${creada.id}/respuestas/${itemId}`)
+        .set(as('inspector'))
+        .send({ valor: 'SI', responsableId });
+    await responder(users.sstB.id).expect(400);
+    await responder(invitada.user.id).expect(200);
 
     await http().post('/api/auth/invitacion').send({ token }).expect(200);
     const sesion = (
