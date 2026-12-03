@@ -73,14 +73,15 @@ export function refreshSession(): Promise<LoginResponse | null> {
   return refreshing;
 }
 
-export async function login(email: string, password: string): Promise<LoginResponse> {
+/** POSTs to an endpoint that starts a session (login or account activation) and keeps it. */
+async function iniciarSesion(path: string, body: unknown): Promise<LoginResponse> {
   let response: Response;
   try {
-    response = await fetch('/api/auth/login', {
+    response = await fetch(`/api${path}`, {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, SIN_CONEXION);
@@ -89,6 +90,15 @@ export async function login(email: string, password: string): Promise<LoginRespo
   const session = (await response.json()) as LoginResponse;
   setSession(session);
   return session;
+}
+
+export function login(email: string, password: string): Promise<LoginResponse> {
+  return iniciarSesion('/auth/login', { email, password });
+}
+
+/** The invited person sets their password with the link token; they are signed in right away. */
+export function activarCuenta(token: string, password: string): Promise<LoginResponse> {
+  return iniciarSesion('/auth/activar', { token, password });
 }
 
 export async function logout(): Promise<void> {

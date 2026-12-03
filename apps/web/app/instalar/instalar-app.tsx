@@ -13,7 +13,11 @@ import { Logo, MarcaDeAgua, ReglaColor } from '@/components/ui/brand';
 import { Boton, BotonEnlace } from '@/components/ui/button';
 import { Tarjeta } from '@/components/ui/card';
 import { Aviso } from '@/components/ui/form';
-import { detectarPlataforma, esNavegadorIosSinInstalacion, type Plataforma } from '@/lib/instalacion';
+import {
+  detectarPlataforma,
+  esNavegadorIosSinInstalacion,
+  type Plataforma,
+} from '@/lib/instalacion';
 
 /** Chromium's install prompt event (not yet in the DOM typings). */
 interface BeforeInstallPromptEvent extends Event {

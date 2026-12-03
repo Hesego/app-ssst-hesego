@@ -1,6 +1,11 @@
 'use client';
 
-import type { CriterioEjecucionDto, EjecucionDetalleDto, RespuestaValor } from '@hesego/shared';
+import {
+  puedeDiligenciarEjecucion,
+  type CriterioEjecucionDto,
+  type EjecucionDetalleDto,
+  type RespuestaValor,
+} from '@hesego/shared';
 import {
   Camera,
   CheckCircle2,
@@ -40,7 +45,7 @@ import { RespuestaBotones } from './respuesta-botones';
 
 /** Field inspection, mobile first: one item at a time, thumb-sized answers, camera capture. */
 export function InspeccionDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDto }) {
-  const { tieneRol } = useAuth();
+  const { tieneRol, user } = useAuth();
   const [posicion, setPosicion] = useState<Posicion>(() => posicionInicial(ejecucion));
   const tarjetaRef = useRef<HTMLDivElement>(null);
 
@@ -50,7 +55,13 @@ export function InspeccionDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDt
   const criterio = bloque?.criterios[indice];
   const bloqueIdx = bloque ? ejecucion.bloques.indexOf(bloque) : -1;
 
-  const enCurso = ejecucion.estado === 'EN_CURSO';
+  const finalizada = ejecucion.estado !== 'EN_CURSO';
+  // The audited person sees the inspection but does not fill it in.
+  const puedeDiligenciar = Boolean(
+    user && puedeDiligenciarEjecucion(user, { responsableId: ejecucion.responsable.id }),
+  );
+  /** Open and editable by this user. */
+  const enCurso = !finalizada && puedeDiligenciar;
   const puedeAjustar = enCurso && tieneRol('ADMIN', 'AUDITOR');
   const pendientes = ejecucion.progreso.total - ejecucion.progreso.respondidos;
 
@@ -86,8 +97,9 @@ export function InspeccionDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDt
           </h1>
           <ReglaColor className="mt-4" />
           <p className="mt-4 text-texto-secundario">
-            Inspección de seguridad · {formatoFecha(ejecucion.fecha)} ·{' '}
+            Inspección de seguridad · {formatoFecha(ejecucion.fecha)} · Inspector:{' '}
             {ejecucion.responsable.nombre}
+            {ejecucion.auditado && <> · Auditado: {ejecucion.auditado.nombre}</>}
           </p>
         </div>
         <div className="flex flex-wrap gap-x-10 gap-y-4">
@@ -115,7 +127,18 @@ export function InspeccionDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDt
         </p>
       </header>
 
-      {!enCurso && (
+      {!finalizada && !puedeDiligenciar && (
+        <Aviso titulo="Vista de consulta">
+          {ejecucion.responsable.nombre} diligencia esta inspección. Aquí ves cómo avanza; tus
+          acciones y evidencias están en la{' '}
+          <Link href="/hallazgos" className="font-bold text-teal-profundo underline">
+            tabla de hallazgos
+          </Link>
+          .
+        </Aviso>
+      )}
+
+      {finalizada && (
         <Aviso tono="exito" titulo="Inspección finalizada">
           Los hallazgos siguen su ciclo en la{' '}
           <Link href="/hallazgos" className="font-bold text-teal-profundo underline">
@@ -288,7 +311,8 @@ function CriterioInspeccion({
         valor,
         observaciones: observaciones || null,
         textoAbierto: criterio.esAbierto ? textoAbierto || null : null,
-        responsableTexto: r?.responsableTexto ?? null,
+        // Inspections have no responsible column: keep whatever is stored.
+        responsableId: r?.responsable?.id ?? null,
       },
     }),
   );

@@ -1,6 +1,13 @@
 'use client';
 
-import type { CriterioEjecucionDto, EjecucionDetalleDto, RespuestaValor } from '@hesego/shared';
+import {
+  puedeDiligenciarEjecucion,
+  type CriterioEjecucionDto,
+  type EjecucionDetalleDto,
+  type RespuestaValor,
+  type UserDto,
+} from '@hesego/shared';
+import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2, FilePlus2, History, Scale, TriangleAlert, Undo2 } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -9,7 +16,7 @@ import { Boton } from '@/components/ui/button';
 import { Tarjeta } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
 import { BarraProgreso, CifraApoyo, CifraHeroe, NumeroSeccion } from '@/components/ui/figures';
-import { AreaTexto, Aviso, Campo, Entrada } from '@/components/ui/form';
+import { AreaTexto, Aviso, Campo, Selector } from '@/components/ui/form';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/cn';
@@ -28,10 +35,16 @@ import { RespuestaBotones } from './respuesta-botones';
 
 /** Legal audit, desktop layout: blocks with progress on the left, requirements with their expected evidence on the right. */
 export function AuditoriaDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDto }) {
-  const { tieneRol } = useAuth();
+  const { tieneRol, user } = useAuth();
   const [bloqueId, setBloqueId] = useState(ejecucion.bloques[0]?.id);
   const bloque = ejecucion.bloques.find((b) => b.id === bloqueId) ?? ejecucion.bloques[0];
-  const enCurso = ejecucion.estado === 'EN_CURSO';
+  const finalizada = ejecucion.estado !== 'EN_CURSO';
+  // The audited person sees the audit but does not fill it in.
+  const puedeDiligenciar = Boolean(
+    user && puedeDiligenciarEjecucion(user, { responsableId: ejecucion.responsable.id }),
+  );
+  /** Open and editable by this user. */
+  const enCurso = !finalizada && puedeDiligenciar;
   const puedeAjustar = enCurso && tieneRol('ADMIN', 'AUDITOR');
   const pendientes = ejecucion.progreso.total - ejecucion.progreso.respondidos;
 
@@ -46,7 +59,8 @@ export function AuditoriaDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDto
           <ReglaColor className="mt-4" />
           <p className="mt-4 text-texto-secundario">
             {textoUbicacion(ejecucion.sede, ejecucion.area)} · {formatoFecha(ejecucion.fecha)} ·{' '}
-            {ejecucion.responsable.nombre}
+            Auditor: {ejecucion.responsable.nombre}
+            {ejecucion.auditado && <> · Auditado: {ejecucion.auditado.nombre}</>}
           </p>
         </div>
         <div className="flex flex-wrap gap-x-12 gap-y-4">
@@ -78,7 +92,18 @@ export function AuditoriaDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDto
         <CifraApoyo valor={ejecucion.progreso.noCerrados} etiqueta="Hallazgos cerrados" />
       </div>
 
-      {!enCurso && (
+      {!finalizada && !puedeDiligenciar && (
+        <Aviso titulo="Vista de consulta">
+          {ejecucion.responsable.nombre} diligencia esta auditoría. Aquí ves cómo avanza; tus
+          acciones y evidencias están en la{' '}
+          <Link href="/hallazgos" className="font-bold text-teal-profundo underline">
+            tabla de hallazgos
+          </Link>
+          .
+        </Aviso>
+      )}
+
+      {finalizada && (
         <Aviso tono="exito" titulo="Auditoría finalizada">
           Los hallazgos siguen su ciclo en la{' '}
           <Link href="/hallazgos" className="font-bold text-teal-profundo underline">
@@ -176,7 +201,13 @@ function CriterioAuditoria({
 }) {
   const r = criterio.respuesta;
   const [observaciones, setObservaciones] = useState(r?.observaciones ?? '');
-  const [responsable, setResponsable] = useState(r?.responsableTexto ?? '');
+  const [responsableId, setResponsableId] = useState(r?.responsable?.id ?? '');
+  // Same query (and cache) as the action assignment picker.
+  const usuarios = useQuery({
+    queryKey: ['users'],
+    queryFn: () => api<UserDto[]>('/users'),
+    enabled: enCurso,
+  });
 
   const responder = useEjecucionMutation(ejecucionId, (valor: RespuestaValor) =>
     api<EjecucionDetalleDto>(`/ejecuciones/${ejecucionId}/respuestas/${criterio.id}`, {
@@ -184,7 +215,7 @@ function CriterioAuditoria({
       body: {
         valor,
         observaciones: observaciones || null,
-        responsableTexto: responsable || null,
+        responsableId: responsableId || null,
         textoAbierto: null,
       },
     }),
@@ -193,7 +224,7 @@ function CriterioAuditoria({
 
   const cambiosSinGuardar =
     r !== null &&
-    (observaciones !== (r.observaciones ?? '') || responsable !== (r.responsableTexto ?? ''));
+    (observaciones !== (r.observaciones ?? '') || responsableId !== (r.responsable?.id ?? ''));
   const error = responder.error ?? excluir.error ?? incluir.error ?? quitar.error;
 
   if (criterio.exclusion) {
@@ -263,15 +294,36 @@ function CriterioAuditoria({
           )}
 
           <div className="grid gap-4 md:grid-cols-2">
-            <Campo etiqueta="Responsable">
+            <Campo
+              etiqueta="Responsable"
+              ayuda={
+                r?.responsableTexto && !r.responsable
+                  ? `Antes se escribió a mano: “${r.responsableTexto}”. Elige a la persona registrada.`
+                  : undefined
+              }
+              error={usuarios.error?.message}
+            >
               {(props) => (
-                <Entrada
+                <Selector
                   {...props}
-                  value={responsable}
+                  value={responsableId}
                   disabled={!enCurso}
-                  onChange={(e) => setResponsable(e.target.value)}
-                  placeholder="Quién responde por el requisito"
-                />
+                  onChange={(e) => setResponsableId(e.target.value)}
+                >
+                  <option value="">
+                    {enCurso ? 'Quién responde por el requisito' : 'Sin responsable'}
+                  </option>
+                  {/* Keeps showing the saved person even if they left the active list. */}
+                  {r?.responsable && !usuarios.data?.some((u) => u.id === r.responsable!.id) && (
+                    <option value={r.responsable.id}>{r.responsable.nombre}</option>
+                  )}
+                  {usuarios.data?.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.nombre}
+                      {u.cargo ? ` · ${u.cargo}` : ''}
+                    </option>
+                  ))}
+                </Selector>
               )}
             </Campo>
             <Campo etiqueta="Observaciones" className="md:col-span-2">
@@ -292,7 +344,7 @@ function CriterioAuditoria({
                 cargando={responder.isPending}
                 onClick={() => responder.mutate(r.valor)}
               >
-                Guardar observaciones
+                Guardar cambios
               </Boton>
             </div>
           )}

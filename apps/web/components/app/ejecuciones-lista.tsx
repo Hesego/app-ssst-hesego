@@ -22,22 +22,27 @@ import { api, ApiError, errorDeCampo } from '@/lib/api';
 import { formatoFecha, formatoPorcentaje } from '@/lib/format';
 import { textoUbicacion } from '@/lib/ubicacion';
 import { CamposUbicacion, type Ubicacion } from './campos-ubicacion';
+import { SelectorAuditado } from './selector-auditado';
 
 const TEXTOS: Record<
   TipoFormato,
-  { crear: string; vacio: string; vacioTexto: string; ruta: string }
+  { crear: string; vacio: string; vacioTexto: string; vacioAuditado: string; ruta: string }
 > = {
   AUDITORIA_LEGAL: {
     crear: 'Crear auditoría',
     vacio: 'Aún no hay auditorías legales',
     vacioTexto:
       'Crea la primera para revisar el cumplimiento de los requisitos legales del SG-SST.',
+    vacioAuditado:
+      'Aquí verás las auditorías legales en las que eres la persona auditada, con su avance y sus hallazgos.',
     ruta: '/auditorias',
   },
   INSPECCION: {
     crear: 'Crear inspección',
     vacio: 'Aún no hay inspecciones',
     vacioTexto: 'Crea la primera para tu sede o tu área.',
+    vacioAuditado:
+      'Aquí verás las inspecciones en las que eres la persona inspeccionada, con su avance y sus hallazgos.',
     ruta: '/inspecciones',
   },
 };
@@ -81,7 +86,7 @@ export function EjecucionesLista({ tipo, puedeCrear }: { tipo: TipoFormato; pued
             )
           }
         >
-          {textos.vacioTexto}
+          {puedeCrear ? textos.vacioTexto : textos.vacioAuditado}
         </PantallaVacia>
       )}
 
@@ -108,6 +113,11 @@ export function EjecucionesLista({ tipo, puedeCrear }: { tipo: TipoFormato; pued
                       <p className="text-sm text-metadatos">
                         {e.formato.codigo} · versión {e.version.version} · {e.responsable.nombre}
                       </p>
+                      {e.auditado && (
+                        <p className="text-sm text-texto-secundario">
+                          Auditado: {e.auditado.nombre}
+                        </p>
+                      )}
                     </div>
                     <Chip variante={e.estado === 'FINALIZADA' ? 'verde' : 'neutro'}>
                       {ejecucionEstadoLabel[e.estado]}
@@ -159,6 +169,7 @@ function FormularioCrear({ tipo, onCancelar }: { tipo: TipoFormato; onCancelar: 
 
   const [formatoId, setFormatoId] = useState('');
   const [ubicacion, setUbicacion] = useState<Ubicacion>({ sedeId: '', areaId: '' });
+  const [auditadoId, setAuditadoId] = useState('');
   const [observaciones, setObservaciones] = useState('');
   const formatoElegido = formatoId || disponibles[0]?.id || '';
 
@@ -170,6 +181,7 @@ function FormularioCrear({ tipo, onCancelar }: { tipo: TipoFormato; onCancelar: 
           formatoId: formatoElegido,
           sedeId: ubicacion.sedeId,
           areaId: ubicacion.areaId || null,
+          auditadoId,
           observaciones: observaciones || null,
         },
       }),
@@ -219,12 +231,14 @@ function FormularioCrear({ tipo, onCancelar }: { tipo: TipoFormato; onCancelar: 
           {...ubicacion}
           onChange={setUbicacion}
           errorSede={errorDeCampo(crear.error, 'sedeId')}
-          errorArea={
-            errorDeCampo(crear.error, 'areaId') ??
-            (crear.error instanceof ApiError && crear.error.status === 400
-              ? crear.error.message
-              : undefined)
-          }
+          errorArea={errorDeCampo(crear.error, 'areaId')}
+        />
+        <SelectorAuditado
+          className="md:col-span-2"
+          value={auditadoId}
+          onChange={setAuditadoId}
+          ubicacion={ubicacion}
+          error={errorDeCampo(crear.error, 'auditadoId')}
         />
         <Campo etiqueta="Observaciones (opcional)" className="md:col-span-2">
           {(props) => (
@@ -235,7 +249,7 @@ function FormularioCrear({ tipo, onCancelar }: { tipo: TipoFormato; onCancelar: 
             />
           )}
         </Campo>
-        {crear.error && !(crear.error instanceof ApiError && crear.error.status === 400) && (
+        {crear.error && !(crear.error instanceof ApiError && crear.error.errors) && (
           <div className="md:col-span-2">
             <Aviso tono="error">{crear.error.message}</Aviso>
           </div>
@@ -244,7 +258,7 @@ function FormularioCrear({ tipo, onCancelar }: { tipo: TipoFormato; onCancelar: 
           <Boton
             type="submit"
             cargando={crear.isPending}
-            disabled={!formatoElegido || !ubicacion.sedeId}
+            disabled={!formatoElegido || !ubicacion.sedeId || !auditadoId}
           >
             {textos.crear}
           </Boton>

@@ -1,6 +1,12 @@
 'use client';
 
-import { PASSWORD_MIN_LENGTH, Role, roleLabel, type UserDto } from '@hesego/shared';
+import {
+  estadoCuentaLabel,
+  PASSWORD_MIN_LENGTH,
+  Role,
+  roleLabel,
+  type UserDto,
+} from '@hesego/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { KeyRound, Pencil, Scale, Trash2, UserPlus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
@@ -14,6 +20,7 @@ import { useAuth } from '@/lib/auth';
 import { formatoFechaHora } from '@/lib/format';
 import { textoUbicacion } from '@/lib/ubicacion';
 import { CamposUbicacion } from './campos-ubicacion';
+import { ReenviarInvitacion } from './invitacion';
 
 const ROLES = Object.values(Role);
 
@@ -54,7 +61,10 @@ export function AdminUsuarios() {
       )}
       <ul className="grid gap-3">
         {usuarios.data?.map((u) => (
-          <FilaUsuario key={`${u.id}-${u.activo}-${u.role}-${u.puedeValidarNormas}`} usuario={u} />
+          <FilaUsuario
+            key={`${u.id}-${u.activo}-${u.role}-${u.puedeValidarNormas}-${u.estadoCuenta}`}
+            usuario={u}
+          />
         ))}
       </ul>
     </div>
@@ -289,6 +299,9 @@ function FilaUsuario({ usuario }: { usuario: UserDto }) {
                 </Chip>
               )}
               {!usuario.activo && <Chip variante="naranja">Inactivo</Chip>}
+              {usuario.estadoCuenta === 'INVITADO' && (
+                <Chip variante="naranja">{estadoCuentaLabel.INVITADO}</Chip>
+              )}
             </div>
             <p className="mt-1 text-sm text-metadatos">
               {usuario.email}
@@ -297,10 +310,17 @@ function FilaUsuario({ usuario }: { usuario: UserDto }) {
               {usuario.sede ? textoUbicacion(usuario.sede, usuario.area) : 'Sin sede asignada'}
             </p>
             <p className="text-sm text-metadatos">
-              {usuario.lastLoginAt
-                ? `Último ingreso: ${formatoFechaHora(usuario.lastLoginAt)}`
-                : 'Aún no ha ingresado'}
+              {usuario.estadoCuenta === 'INVITADO'
+                ? 'Aún no crea su contraseña con el enlace del correo'
+                : usuario.lastLoginAt
+                  ? `Último ingreso: ${formatoFechaHora(usuario.lastLoginAt)}`
+                  : 'Aún no ha ingresado'}
             </p>
+            {modo === 'ver' && usuario.estadoCuenta === 'INVITADO' && usuario.activo && (
+              <div className="mt-3">
+                <ReenviarInvitacion userId={usuario.id} />
+              </div>
+            )}
           </div>
           {modo === 'ver' && (
             <div className="flex flex-wrap gap-2">
