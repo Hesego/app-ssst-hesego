@@ -31,6 +31,11 @@ export function puedeDiligenciarEjecucion(
   return actor.id === ejecucion.responsableId || ROLES_SUPERVISAN_EJECUCIONES.includes(actor.role);
 }
 
+/** Only the administrator can delete an audit or inspection (soft delete, with its findings). */
+export function puedeEliminarEjecucion(role: Role): boolean {
+  return role === 'ADMIN';
+}
+
 /**
  * Whoever can fill it in can see it. The audited person and the responsibles of its requirements
  * can also see it (read only).
@@ -170,6 +175,17 @@ export type ResponderInput = z.infer<typeof responderSchema>;
 
 export const finalizarEjecucionSchema = z.object({ observaciones: textoOpcional(2000) });
 export type FinalizarEjecucionInput = z.infer<typeof finalizarEjecucionSchema>;
+
+const MOTIVO_ELIMINAR =
+  'Explica por qué eliminas esta auditoría o inspección (mínimo 5 caracteres).';
+export const eliminarEjecucionSchema = z.object({
+  motivo: z
+    .string({ error: MOTIVO_ELIMINAR })
+    .trim()
+    .min(5, { error: MOTIVO_ELIMINAR })
+    .max(500, { error: 'El texto puede tener máximo 500 caracteres.' }),
+});
+export type EliminarEjecucionInput = z.infer<typeof eliminarEjecucionSchema>;
 
 // ---------------------------------------------------------------------------
 // DTOs

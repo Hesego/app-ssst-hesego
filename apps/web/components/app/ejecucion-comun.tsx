@@ -2,7 +2,8 @@
 
 import type { BloqueEjecucionDto, EjecucionDetalleDto, TipoFormato } from '@hesego/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { Boton } from '@/components/ui/button';
 import { Tarjeta } from '@/components/ui/card';
@@ -232,6 +233,91 @@ export function Finalizar({ ejecucion }: { ejecucion: EjecucionDetalleDto }) {
       >
         Finalizar {singular}
       </Boton>
+    </Tarjeta>
+  );
+}
+
+/**
+ * Administrator only: deletes the audit or inspection (soft delete) with its findings and actions.
+ * Asks for the reason, which stays in the history.
+ */
+export function EliminarEjecucion({ ejecucion }: { ejecucion: EjecucionDetalleDto }) {
+  const { singular } = SUSTANTIVO[ejecucion.tipo];
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const [abierto, setAbierto] = useState(false);
+  const [motivo, setMotivo] = useState('');
+  const eliminar = useMutation({
+    mutationFn: () =>
+      api<void>(`/ejecuciones/${ejecucion.id}`, { method: 'DELETE', body: { motivo } }),
+    onSuccess: () => {
+      router.push(ejecucion.tipo === 'AUDITORIA_LEGAL' ? '/auditorias' : '/inspecciones');
+      // Lists, findings, panel and alerts change; the deleted detail must not be fetched again.
+      void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'ejecucion' });
+      queryClient.removeQueries({ queryKey: ['ejecucion', ejecucion.id] });
+    },
+  });
+  const hallazgos =
+    ejecucion.hallazgos === 1 ? 'su hallazgo' : `sus ${ejecucion.hallazgos} hallazgos`;
+
+  return (
+    <Tarjeta acento="ninguno" className="p-5 pt-6">
+      <p className="titular text-xl">Eliminar {singular}</p>
+      <p className="mt-1 text-texto-secundario">
+        Solo el administrador puede hacerlo.{' '}
+        {ejecucion.hallazgos > 0
+          ? `También se eliminan ${hallazgos} y sus acciones.`
+          : 'No tiene hallazgos.'}{' '}
+        Nada se borra físicamente: queda en el historial con el motivo.
+      </p>
+      {!abierto ? (
+        <div className="mt-4">
+          <Boton
+            variante="peligro"
+            icono={<Trash2 aria-hidden="true" className="h-4 w-4" strokeWidth={2} />}
+            onClick={() => setAbierto(true)}
+          >
+            Eliminar {singular}
+          </Boton>
+        </div>
+      ) : (
+        <form
+          className="mt-4 flex flex-col gap-3"
+          onSubmit={(e: FormEvent) => {
+            e.preventDefault();
+            eliminar.mutate();
+          }}
+        >
+          <Campo etiqueta={`¿Por qué eliminas esta ${singular}?`}>
+            {(props) => (
+              <Entrada
+                {...props}
+                value={motivo}
+                onChange={(e) => setMotivo(e.target.value)}
+                required
+                minLength={5}
+                maxLength={500}
+              />
+            )}
+          </Campo>
+          {eliminar.error && <Aviso tono="error">{eliminar.error.message}</Aviso>}
+          <div className="flex flex-wrap gap-3">
+            <Boton type="submit" variante="peligro" cargando={eliminar.isPending}>
+              Eliminar {singular}
+            </Boton>
+            <Boton
+              type="button"
+              variante="fantasma"
+              onClick={() => {
+                setAbierto(false);
+                setMotivo('');
+              }}
+            >
+              Cancelar
+            </Boton>
+          </div>
+        </form>
+      )}
     </Tarjeta>
   );
 }

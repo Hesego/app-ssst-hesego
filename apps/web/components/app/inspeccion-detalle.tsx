@@ -28,6 +28,7 @@ import { cn } from '@/lib/cn';
 import { formatoFecha, formatoPorcentaje } from '@/lib/format';
 import {
   AgregarCriterio,
+  EliminarEjecucion,
   Finalizar,
   FormularioNoAplica,
   useEjecucionMutation,
@@ -254,6 +255,8 @@ export function InspeccionDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDt
       )}
 
       {enCurso && <Finalizar ejecucion={ejecucion} />}
+
+      {tieneRol('ADMIN') && <EliminarEjecucion ejecucion={ejecucion} />}
 
       <div className="sticky bottom-0 z-10 -mx-4 mt-2 border-t-[1.5px] border-linea bg-blanco px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:mx-0 sm:rounded-t-xl sm:border-x-[1.5px]">
         <div className="flex items-center justify-between gap-3">

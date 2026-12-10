@@ -22,6 +22,7 @@ import { formatoFecha, formatoPorcentaje } from '@/lib/format';
 import { textoUbicacion } from '@/lib/ubicacion';
 import {
   AgregarCriterio,
+  EliminarEjecucion,
   Finalizar,
   FormularioNoAplica,
   useEjecucionMutation,
@@ -197,6 +198,8 @@ export function AuditoriaDetalle({ ejecucion }: { ejecucion: EjecucionDetalleDto
       </div>
 
       {enCurso && <Finalizar ejecucion={ejecucion} />}
+
+      {tieneRol('ADMIN') && <EliminarEjecucion ejecucion={ejecucion} />}
     </div>
   );
 }

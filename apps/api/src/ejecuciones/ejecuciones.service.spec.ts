@@ -10,11 +10,13 @@ import {
   CRITERIO_YA_RESPONDIDO,
   EjecucionesService,
   RESPONSABLE_INVALIDO,
+  SIN_PERMISO_ELIMINAR,
   SIN_VERSION_VIGENTE,
 } from './ejecuciones.service';
 import { AREA_FUERA_DE_SEDE, SEDE_INVALIDA } from '../sedes/ubicacion';
 
 const SST: Actor = { id: 'sst-1', role: 'AUDITOR' };
+const ADMIN: Actor = { id: 'admin-1', role: 'ADMIN' };
 const INSP: Actor = { id: 'insp-1', role: 'AUDITOR' };
 /** Neither the owner of the execution nor an auditor. */
 const AUDITADO: Actor = { id: 'audt-1', role: 'AUDITADO' };
@@ -480,6 +482,48 @@ describe('EjecucionesService', () => {
         data: { estado: 'FINALIZADA', finalizadaAt: expect.any(Date) },
       });
       expect(historialTipos()).toEqual(['FINALIZADA']);
+    });
+  });
+
+  describe('eliminar', () => {
+    it('only the administrator can delete an audit (not even an auditor)', async () => {
+      await expect(service.eliminar('e-1', 'Creada por error', SST)).rejects.toThrow(
+        SIN_PERMISO_ELIMINAR,
+      );
+      await expect(service.eliminar('e-1', 'Creada por error', AUDITADO)).rejects.toThrow(
+        ReglaNegocioError,
+      );
+      expect(prisma.ejecucion.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('soft-deletes the execution with its findings and actions, and records the history', async () => {
+      prisma.ejecucion.findFirst.mockResolvedValue(ejecucion({ estado: 'FINALIZADA' }));
+      prisma.hallazgo.findMany.mockResolvedValue([{ id: 'h-1' }, { id: 'h-2' }]);
+      prisma.ejecucion.updateMany.mockResolvedValue({ count: 1 });
+
+      await service.eliminar('e-1', 'Creada por error', ADMIN);
+
+      expect(prisma.accion.updateMany).toHaveBeenCalledWith({
+        where: { hallazgoId: { in: ['h-1', 'h-2'] }, deletedAt: null },
+        data: { deletedAt: expect.any(Date) },
+      });
+      expect(prisma.hallazgo.updateMany).toHaveBeenCalledWith({
+        where: { id: { in: ['h-1', 'h-2'] } },
+        data: { deletedAt: expect.any(Date) },
+      });
+      expect(prisma.ejecucion.updateMany).toHaveBeenCalledWith({
+        where: { id: 'e-1', deletedAt: null },
+        data: { deletedAt: expect.any(Date) },
+      });
+      expect(prisma.ejecucion.delete).not.toHaveBeenCalled();
+      expect(historialTipos()).toEqual(['HALLAZGO_ANULADO', 'HALLAZGO_ANULADO', 'ELIMINADO']);
+    });
+
+    it('fails when the execution does not exist or was already deleted', async () => {
+      prisma.ejecucion.findFirst.mockResolvedValue(null);
+      await expect(service.eliminar('e-1', 'Creada por error', ADMIN)).rejects.toThrow(
+        'No encontramos esa auditoría',
+      );
     });
   });
 });

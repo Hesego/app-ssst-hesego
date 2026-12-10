@@ -1,8 +1,20 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   crearEjecucionSchema,
   criterioAdicionalSchema,
+  eliminarEjecucionSchema,
   excluirCriterioSchema,
   finalizarEjecucionSchema,
   responderSchema,
@@ -11,12 +23,13 @@ import {
   type CriterioAdicionalInput,
   type EjecucionDetalleDto,
   type EjecucionResumenDto,
+  type EliminarEjecucionInput,
   type ExcluirCriterioInput,
   type FinalizarEjecucionInput,
   type ResponderInput,
 } from '@hesego/shared';
 import { z } from 'zod';
-import { CurrentUser, type RequestUser } from '../auth/decorators';
+import { CurrentUser, Roles, type RequestUser } from '../auth/decorators';
 import { ApiZodBody, ZodValidationPipe } from '../common/validation';
 import { EjecucionesService } from './ejecuciones.service';
 
@@ -58,6 +71,22 @@ export class EjecucionesController {
     @CurrentUser() actor: RequestUser,
   ): Promise<EjecucionDetalleDto> {
     return this.ejecuciones.get(id, actor);
+  }
+
+  @Delete(':id')
+  @Roles('ADMIN')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary:
+      'Elimina una auditoría o inspección con sus hallazgos y acciones (borrado lógico, solo administrador)',
+  })
+  @ApiZodBody(eliminarEjecucionSchema)
+  eliminar(
+    @Param('id', idPipe) id: string,
+    @Body(new ZodValidationPipe(eliminarEjecucionSchema)) body: EliminarEjecucionInput,
+    @CurrentUser() actor: RequestUser,
+  ): Promise<void> {
+    return this.ejecuciones.eliminar(id, body.motivo, actor);
   }
 
   @Put(':id/respuestas/:itemId')

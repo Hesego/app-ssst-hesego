@@ -4,6 +4,7 @@ import {
   assertRespuestaValida,
   calcularProgreso,
   puedeCrearEjecucion,
+  puedeEliminarEjecucion,
   puedeDiligenciarEjecucion,
   puedeVerEjecucion,
 } from './ejecuciones';
@@ -134,5 +135,13 @@ describe('registered people only', () => {
     expect(activarCuentaSchema.safeParse({ token, password: 'una-clave-larga' }).success).toBe(
       true,
     );
+  });
+});
+
+describe('puedeEliminarEjecucion', () => {
+  it('only the administrator can delete audits and inspections', () => {
+    expect(puedeEliminarEjecucion('ADMIN')).toBe(true);
+    expect(puedeEliminarEjecucion('AUDITOR')).toBe(false);
+    expect(puedeEliminarEjecucion('AUDITADO')).toBe(false);
   });
 });

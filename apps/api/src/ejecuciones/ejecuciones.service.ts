@@ -14,6 +14,7 @@ import {
   codigoHallazgo,
   puedeCrearEjecucion,
   puedeDiligenciarEjecucion,
+  puedeEliminarEjecucion,
   puedeGestionarCatalogo,
   puedeVerEjecucion,
   ReglaNegocioError,
@@ -54,6 +55,9 @@ export const RESPONSABLE_INVALIDO =
   'El responsable debe ser una persona registrada con rol Auditado y activa. Elígela de la lista.';
 export const SIN_PERMISO_AJUSTES =
   'Solo un administrador o un auditor puede ajustar los criterios de una auditoría.';
+
+export const SIN_PERMISO_ELIMINAR =
+  'Solo el administrador puede eliminar auditorías e inspecciones.';
 
 const sinPermiso = (message: string) => new ReglaNegocioError('SIN_PERMISO', message);
 
@@ -549,6 +553,68 @@ export class EjecucionesService {
       );
     });
     return this.get(id, actor);
+  }
+
+  // ------------------------------------------------------------------ delete
+
+  /**
+   * Soft-deletes an audit or inspection (ADMIN only) together with its findings and their actions,
+   * so they stop appearing in the findings table, the panel, alerts and reports. Nothing is
+   * physically deleted and every step is recorded in the history.
+   */
+  async eliminar(id: string, motivo: string, actor: Actor): Promise<void> {
+    if (!puedeEliminarEjecucion(actor.role)) throw sinPermiso(SIN_PERMISO_ELIMINAR);
+    await this.prisma.$transaction(async (tx) => {
+      const ejecucion = await tx.ejecucion.findFirst({ where: { id, deletedAt: null } });
+      if (!ejecucion) throw new NotFoundException(EJECUCION_NOT_FOUND);
+      const ahora = new Date();
+      const hallazgos = await tx.hallazgo.findMany({
+        where: { ejecucionId: id, deletedAt: null },
+        select: { id: true },
+      });
+      const hallazgoIds = hallazgos.map((h) => h.id);
+      if (hallazgoIds.length > 0) {
+        await tx.accion.updateMany({
+          where: { hallazgoId: { in: hallazgoIds }, deletedAt: null },
+          data: { deletedAt: ahora },
+        });
+        await tx.hallazgo.updateMany({
+          where: { id: { in: hallazgoIds } },
+          data: { deletedAt: ahora },
+        });
+      }
+      const updated = await tx.ejecucion.updateMany({
+        where: { id, deletedAt: null },
+        data: { deletedAt: ahora },
+      });
+      if (updated.count === 0) throw new NotFoundException(EJECUCION_NOT_FOUND);
+
+      for (const hallazgoId of hallazgoIds) {
+        await this.historial.record(
+          {
+            entidad: 'HALLAZGO',
+            entidadId: hallazgoId,
+            hallazgoId,
+            tipo: 'HALLAZGO_ANULADO',
+            comentario: `Se eliminó ${codigoEjecucion(ejecucion.tipo, ejecucion.consecutivo)}: ${motivo}`,
+            userId: actor.id,
+          },
+          tx,
+        );
+      }
+      await this.historial.record(
+        {
+          entidad: 'EJECUCION',
+          entidadId: id,
+          tipo: 'ELIMINADO',
+          estadoAnterior: ejecucion.estado,
+          comentario: motivo,
+          userId: actor.id,
+          datos: { hallazgosAnulados: hallazgoIds.length },
+        },
+        tx,
+      );
+    });
   }
 
   // ----------------------------------------------------------------- helpers
